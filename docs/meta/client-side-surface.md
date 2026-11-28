@@ -627,6 +627,26 @@ extent at all. A consumer that needs the width should take it from the aspect, n
 `hideInactive` to `HideInactive` (default true), `cell_alignment` to `CellAlignment`, and `pivot`
 to `UITable.pivot`, which is the block's pivot rather than a widget pivot.
 
+### A grid's cell size defaults to the grid's own size (verified from the decompiled client)
+
+`UIGrid` declares `cellWidth = 200f` and `cellHeight = 200f`, and that default never
+reaches a 7DTD grid: `XUiV_Grid` assigns its own `CellWidth`/`CellHeight` to the
+component unconditionally in `InitView` and `updateData`, and parses them from
+`cell_width`/`cell_height`. The attributes are optional
+(`[XuiXmlAttribute("cell_width", false)]`):
+
+* `XUiV_Grid.SetDefaults` initialises both to `int.MinValue`;
+* `XUiV_Grid.SetPostParsingDefaults` then fills an unstated one with `base.Width` or
+  `base.Height`, the *view's own* rectangle, which is itself the parent's inner size when
+  the XML states none;
+* `UIGrid.ResetPosition` places cell *n* at `cellWidth * n` (`-cellHeight * n` on the other
+  axis, `maxPerLine` cells per line), with no zero fallback, and `OnGridSizeChanged` then sets
+  the view's size to `cells * cell`, so a one-column list is exactly as wide as its grid.
+
+So a `<grid rows="9" cell_height="67">` with no `cell_width` is a full-width list whose
+cells are as wide as the grid, not 200 units and not "unset". `sandboxOptions`,
+`continueGame`, `dataManagement`, `bugReport` and the other menu lists are that shape.
+
 ### The tab selector pairs buttons with tabs at runtime
 
 `XUiC_TabSelector.Init` (IL=105) pairs its `tabButtons` with its `Tabs` array by index and warns
