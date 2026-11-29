@@ -420,14 +420,30 @@ and a gamma-like power (`_pow 2.2`). A renderer that samples only two weather
 cubes and applies the raw coverage leaves the base sky to whatever stands behind
 the deck, which a port's first cloud material did: the gaps between clouds showed
 the physical atmosphere's blue instead of the background the shader names.
-Nothing here pins the blend order, the background's own blend weight, or the exact
-`CloudTransition` wiring: `SkyManager.UpdateShaderGlobals`, `SetCloudTextures` and
-`SetCloudTransition` are the writers (section 5), and their IL is the next reading.
+**The writers (IL, decoded 2026-11-29).** The side that feeds those materials is
+small and fully readable:
+
+| Method | What it does |
+|---|---|
+| `SkyManager.SetCloudTextures(Texture main, Texture blend)` (IL=5) | stores the two statics `cloudMainTex`, `cloudBlendTex` |
+| `SkyManager.SetCloudTransition(float t)` (IL=3) | stores the static `cloudTransition` |
+| `SkyManager.Update` (IL=456), the render branch | on `cloudsSphereMtrl` sets `_CloudTransition` (the static), `_LightIntensity`, `_SkyColor`, `_SunColor` (the sun light's colour), `_SunDir`, `_SunMoonDir`, and `_MoonColor` (alpha = `moonBright * 0.4`); pushes `_CloudMainTex`/`_CloudBlendTex` only when they changed; on `atmosphereMtrl` sets `_SkyColor`, `_Stars` (`starIntensity`) and `_SunDir` |
+| `WorldEnvironment.SpectrumsFrameUpdate` (IL=194) | calls `BiomeAtmosphereEffects.GetSkyColorSpectrum(dayTimeScalar)` and hands the result to `SkyManager.SetSkyColor`, so `_SkyColor` is the **biome's** sky ramp, `default` for a biome without its own spectrum |
+| `SkyManager.UpdateShaderGlobals` (IL=48) | `RenderSettings.fogDensity = GetFogDensity()³`, `RenderSettings.fogColor`, `_FogParams = (density³, fogStart, fogEnd, 0)`, `_FogColor` (linear), `SunColor`, `FogColor`, `_HighResViewDistance = GetViewDistance() * 16`, `_DayPercent` |
+| `SkyManager.UpdateFogShader` (IL=19) | `fogParams = (GetFogStart(), GetFogEnd(), 1, GetFogDensity()²)` |
+
+So the cloud material's colour inputs are the **sky colour ramp** (per biome), the
+sun light's colour and directions, and the moon's brightness, not a cloud colour of
+its own; `_CloudTransition` is the weather's own value handed straight through. The
+shader body still decides how those combine with the three cloud textures, which
+remains not decoded; what is now pinned is the input set and where each value comes
+from.
 
 Method: values are the extracted objects' serialized fields (`material_53.txt`,
 `material_54.txt`, `shader_451_Game_SkyboxClouds.shader`); path ids resolve
 through `unityz info --objects` on `7DaysToDie_Data/data.unity3d`, where 580 is
-`WhispyClouds` and 581 the star cube.
+`WhispyClouds` and 581 the star cube. The writer methods are from
+`il/full-v3.1.0/_global/SkyManager.il.txt` and `WorldEnvironment.il.txt`.
 
 ---
 
@@ -528,8 +544,15 @@ emitter.
 - **2026-11-29:** the skybox materials' serialized surface recorded: `SkyboxAtmosphere`
   and `SkyboxClouds` properties, `_CloudBGTex` bound to the `WhispyClouds` cube, the
   cloud alpha curve (`0.36 * pow(x, 0.45)`, capped at 1), the transition scalar and the
-  atmosphere's star cube and `_pow 2.2`. The shader bodies and the client writers'
-  IL remain not decoded.
+  atmosphere's star cube and `_pow 2.2`.
+- **2026-11-29:** the skybox **writers** decoded: `SetCloudTextures`/`SetCloudTransition`
+  are statics, `SkyManager.Update` pushes `_CloudTransition`, `_LightIntensity`,
+  `_SkyColor`, `_SunColor`, `_SunDir`, `_SunMoonDir` and `_MoonColor` to the cloud
+  material (and `_SkyColor`/`_Stars`/`_SunDir` to the atmosphere), `_SkyColor` comes
+  from `BiomeAtmosphereEffects.GetSkyColorSpectrum(dayTimeScalar)` via
+  `WorldEnvironment.SpectrumsFrameUpdate`, and `UpdateShaderGlobals` sets the fog
+  globals (`fogDensity = density³`, `_FogParams`) and `_DayPercent`. The shader bodies
+  remain not decoded.
 
 - **2026-08-25:** verified against the zdtd clone: the dedicated server's
   temperature input leg is the per-biome weather params (slot 0 temperature
