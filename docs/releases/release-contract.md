@@ -141,7 +141,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**72 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
+**73 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -232,6 +232,12 @@ section described is published under the tag and in
   `VoxelMeshTerrain`, `isRenderFace` is false except for a decal face, the full-face bitfield
   is 0, and the constructor sets `IsOmitTerrainSnappingUp`. A `Shape="Terrain"` cell that
   looks like a box was drawn by another shape.
+
+- A terrain-filler prefab cell is never stamped as itself
+  (`docs/admin/server-browser-prefabs.md`): `CopyBlocksIntoChunkNoEntities` replaces it with
+  the destination cell's block, falls back to the block at the chunk's column height, and
+  skips the cell when neither is terrain. That is how a filler takes the local biome's
+  texture, and `terrainFiller2Type` is the air-filling twin.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.5.0`.
