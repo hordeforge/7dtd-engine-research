@@ -391,6 +391,44 @@ brightness (then `LerpUnclamped(scale, 1, insideCurrent)` and
 Server-side relevance: the stealth-light ambient leg and night-time AI
 sight can fold `moonBright` without any client channel.
 
+### 5.1 The skybox material surface (properties, not the blend math)
+
+The client's sky is two materials, `SkyboxAtmosphere` and `SkyboxClouds` (shader
+objects `shader_364` and `shader_451` in `resources.assets`). The extracted shader
+objects carry the property declarations and the pass tags; their compiled programs
+are not source, so **the blend math itself is not decoded**. What the assets do
+state, read from the extracted material and shader objects:
+
+| Asset | Property | Value |
+|---|---|---|
+| `SkyboxAtmosphere` material (`material_53`) | `_OuterSpaceCube` | texture path 581 |
+| | `_StarStrength` | 0.32 |
+| | `_2nd` / `_Brightness` / `_Contrast` / `_pow` / `_pixOffset` | 500 / 1 / 1 / 2.2 / 1 |
+| `SkyboxClouds` material (`material_54`) | `_CloudBGTex` | texture path 580 (`WhispyClouds` cube) |
+| | `_CloudMainTex`, `_CloudBlendTex` | path 0: assigned at runtime |
+| | `_CloudAlpha`, `_CloudAlphaPow`, `_MaxCloudAlpha` | 0.36, 0.45, 1 |
+| | `_Brightness`, `_Contrast` | 1.53, 1.21 |
+| | `_CloudTransition` | 0 (runtime writer `SkyManager.SetCloudTransition`) |
+| | `_SunTint` / `_SunColor` | (1, 1, 0.88, 1) / (1, 1, 1, 1) |
+| | queue / render type | `Transparent-4` / `Transparent` |
+
+So the cloud pass has **three** textures (main, blend, and a persistent background
+`WhispyClouds`), an alpha curve rather than a raw coverage channel
+(`_CloudAlpha * pow(x, _CloudAlphaPow)`, capped by `_MaxCloudAlpha`), and a
+transition scalar the weather drives; the atmosphere pass carries the star cube
+and a gamma-like power (`_pow 2.2`). A renderer that samples only two weather
+cubes and applies the raw coverage leaves the base sky to whatever stands behind
+the deck, which a port's first cloud material did: the gaps between clouds showed
+the physical atmosphere's blue instead of the background the shader names.
+Nothing here pins the blend order, the background's own blend weight, or the exact
+`CloudTransition` wiring: `SkyManager.UpdateShaderGlobals`, `SetCloudTextures` and
+`SetCloudTransition` are the writers (section 5), and their IL is the next reading.
+
+Method: values are the extracted objects' serialized fields (`material_53.txt`,
+`material_54.txt`, `shader_451_Game_SkyboxClouds.shader`); path ids resolve
+through `unityz info --objects` on `7DaysToDie_Data/data.unity3d`, where 580 is
+`WhispyClouds` and 581 the star cube.
+
 ---
 
 ## 6. Save/load and dedicated relevance
@@ -486,6 +524,12 @@ emitter.
 | `BiomeAtmosphereEffects` | Object | Update, getColorFromSpectrum, Init |
 
 ## Changelog
+
+- **2026-11-29:** the skybox materials' serialized surface recorded: `SkyboxAtmosphere`
+  and `SkyboxClouds` properties, `_CloudBGTex` bound to the `WhispyClouds` cube, the
+  cloud alpha curve (`0.36 * pow(x, 0.45)`, capped at 1), the transition scalar and the
+  atmosphere's star cube and `_pow 2.2`. The shader bodies and the client writers'
+  IL remain not decoded.
 
 - **2026-08-25:** verified against the zdtd clone: the dedicated server's
   temperature input leg is the per-biome weather params (slot 0 temperature
