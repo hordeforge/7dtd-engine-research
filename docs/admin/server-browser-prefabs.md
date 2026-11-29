@@ -338,6 +338,26 @@ inside positions (`IsInsidePrefab` -> `AddInsideDevicePosition`), copies water
 `SetBlock`, clones `IsTileEntitySavedInPrefab` tile entities and
 `BlockTrigger`s into the chunk, and finishes with `SetTerrainHeight` +
 `SetTopSoilBroken` per column.
+**A terrain-filler cell is replaced by the local terrain, never stamped as itself
+(V3.4.0 b10, `CopyBlocksIntoChunkNoEntities`).** `terrainFillerType` names
+`Constants.cTerrainFillerBlockName` (`terrainFiller`, extended by
+`terrainFillerAdaptive`) and `terrainFiller2Type` names the second constant. Per prefab
+cell whose type is a filler, the stamp resolves the cell it would occupy in the
+destination chunk (`chunkSync.GetBlock(x, y, z)`):
+
+* if that block is air or its shape is not terrain, it takes the block at the chunk's
+  own column height (`chunkSync.GetTerrainHeight(x, z)`) instead;
+* if that one is air or not terrain either, the cell is **skipped** (`continue`), so
+  the generated ground stands and no filler is written;
+* otherwise the destination block replaces the prefab's cell, which is how a filler
+  takes the local biome's texture instead of the filler block's own `Texture` id.
+
+`terrainFiller2Type` is the air-filling twin: it takes the destination block when that
+is terrain, otherwise writes air with `MarchingCubes.DensityAir`. The pair of ids is
+resolved once in `InitTerrainFillers()` (IL=17) from the two `Constants` names, and the
+substitution happens before `BlockPlaceholderMap.Replace` and `SetBlock` in the same
+per-cell body.
+
 `InitTerrainFillers()` (IL=17) resolves the two terrain-filler block ids
 (`terrainFillerType` / `terrainFiller2Type`) from the
 `Constants.cTerrainFiller*BlockName` names; `IsCullThisPrefab()` (IL=5) is
