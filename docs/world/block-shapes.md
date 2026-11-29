@@ -275,6 +275,36 @@ Full hierarchy as present in the dedicated assembly:
 | `BlockShapeModelEntity` | Invisible | whole-cell Unity prefab: `OnBlockAdded/OnBlockLoaded` create a `BlockEntityData` and hand it to `Chunk.AddEntityBlockStub`, plus `registerSleepers` -> `Prefab.TransientSleeperBlockIncrement`; damage-state model swapping (`GetDamageStateIndex`, `UpdateDamageState`, `UseRepairDamageState`); removal unhooks the stub and `SleeperVolumeToolManager.UnRegisterSleeperBlock` |
 | `BlockShapeDistantDeco`, `BlockShapeDistantDecoTree` | ModelEntity | additionally register with `DecoManager` so the block exists as a distant decoration |
 
+### 4.1 `BlockShapeTerrain` has no cube path
+
+`BlockShapeTerrain` (V3.4.0 b10, decompiled `Assembly-CSharp`) derives from
+`BlockShapeCube` but overrides every draw entry, so a cell whose block states
+`Shape="Terrain"` is never rendered as a box:
+
+* **Geometry is the cell's surface, not its faces.** The class holds six
+  face-centre points, `(0.5,0,0.5)`, `(0.5,0.5,0)`, `(1,0.5,0.5)`,
+  `(0.5,0.5,1)`, `(0,0.5,0.5)`, `(0.5,1,0.5)`, and `renderFull` emits eight
+  triangles through them into `VoxelMeshTerrain` (`_meshes[5]`), the bottom
+  four coloured `COLOR_BOTTOM` and the top four `COLOR_TOP`. The eight
+  triangles form the octahedron joining the six face centres, which is the
+  per-cell unit of the smooth terrain surface.
+* **No side quads.** `isRenderFace` returns false for every face unless the
+  cell carries a decal (`hasdecal`), and then only for `decalface`; the
+  full-face bitfield is 0. `renderFace` draws just that decal quad, moved out
+  along the face by the cell's height above its vertices.
+* **Submesh keying.** The emitted triangles go into one submesh keyed
+  `(top_texture << 16) | south_texture` from `Block.GetSideTextureId`, so two
+  terrain blocks sharing those ids share a draw call.
+* **Placement flag.** The constructor sets `IsOmitTerrainSnappingUp`, so the
+  shape is not snapped up when placed, which is what lets a placed terrain
+  block keep an authored height instead of taking the ground's.
+
+Consequence for a reading of a frame: a terrain-shaped cell that looks like a
+cube is a cell some other shape or the block's own mesh drew, not this shape.
+The shape also answers `IsTerrain() == true`, the flag the id pipeline and the
+entity-decoration offset read through `block.shape.IsTerrain()`
+([blocks.md](blocks.md), [entity-ai.md](../entities/entity-ai.md)).
+
 ## 5. BlockFace and BlockFaceFlags
 
 `BlockFace` enumerates `Top=0, Bottom=1, North=2, West=3, South=4, East=5,
