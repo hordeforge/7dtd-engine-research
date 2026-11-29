@@ -141,7 +141,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**73 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
+**74 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -238,6 +238,12 @@ section described is published under the tag and in
   the destination cell's block, falls back to the block at the chunk's column height, and
   skips the cell when neither is terrain. That is how a filler takes the local biome's
   texture, and `terrainFiller2Type` is the air-filling twin.
+
+- The biome weather particle is decoded (`docs/gameplay/weather-environment.md` §7): the
+  burnt forest's `p_smokestorm` prefab in `effects_assets_all.bundle` reads through
+  `unityz extract --json` as a 150-particle ellipsoid haze (`m_Scale 180, 80, 180`,
+  emission 10..22/s, lifetime 4..6 s, start size 40..50, alpha 0 to 0.45 to 0, texture
+  `p_dust_storm`), which is the group's grey haze beside its 0..5 fog.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.5.0`.
