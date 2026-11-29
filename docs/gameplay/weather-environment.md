@@ -425,6 +425,43 @@ sight can fold `moonBright` without any client channel.
   rendering; the biome and `weathersurvival.xml` content (data, not loop IL, see
   [residuals.md](../meta/residuals.md)).
 
+## 7. A group's `<ParticleEffect>`, read from the shipped prefab
+
+A biome's `<weather>` entry may name a particle effect
+(`<ParticleEffect prefab="@:ParticleEffects/p_smokestorm.prefab" ChunkMargin="7"/>`),
+which the client draws around the player for the group's life. This is how the burnt
+forest gets its grey haze; the group's fog is only 0..5.
+
+The prefab is in `Data/Addressables/Standalone/effects_assets_all.bundle`, and
+`unityz extract <bundle> --path-id <id> --json` decodes the components in place: the
+GameObject's `m_Component` list names its Transform, ParticleSystem (class 198) and
+ParticleSystemRenderer (class 199).
+
+**`p_smokestorm` (V3.4.0 b10, path ids from `unityz info --objects`):**
+
+| Field | Value |
+|---|---|
+| GameObject | `5525559947033484835`, name `p_smokestorm` |
+| ParticleSystem | `-6520687619795935709`: `lengthInSec 5`, `looping true`, `scalingMode 2` (hierarchy) |
+| start lifetime | 4..6 s (`minMaxState 3`) |
+| start speed | 0 (constant) |
+| start size | 40..50 (`minMaxState 3`), no 3D size |
+| start colour | grey `(0.764, 0.764, 0.764, 0.714)` to brown `(0.45, 0.45, 0.224, 1)` |
+| max particles | 150, gravity 0 |
+| emission | 10..22 per second, no distance rate |
+| shape | `type 0` (sphere) with `m_Scale (180, 80, 180)` and `radiusThickness 1`: an ellipsoid around the emitter |
+| velocity over lifetime | x 7..9, y 0..1 (local) |
+| colour over lifetime | `(0.32, 0.32, 0.32)` with alpha 0 at birth, 0.45 at the first key, 0 at death |
+| size over lifetime | curve 0.2 at birth to 1 at death, multiplied by the start size |
+| renderer | `2042844339929456163`: shadows off, light probes off, material `-5122056921044481746` (`Smokestorm_sunlit`) |
+| material | `_MainTex` `p_dust_storm` (`2421507005060128965`), `_Color` white, blend source 5 / dest 10 (src-alpha, one-minus-src-alpha), depth writes 0, `_Cutoff 0.5`, `_SoftParticleFadeParams` 0.0625, cull 2 |
+
+Read with `unityz extract` on the bundle; the class trees for 1, 21, 28, 198 and 199 are
+built in, so no `--trees` file is needed. The group's `ChunkMargin` (7 for the burnt
+forest) is the radius in blocks within which the client spawns and repositions the
+emitter.
+
+
 ---
 
 ## Related docs
