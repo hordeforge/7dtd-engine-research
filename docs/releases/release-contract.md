@@ -141,7 +141,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**70 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
+**72 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -222,6 +222,16 @@ section described is published under the tag and in
   reader matches on is pinned with the values it needs, and a writable sign's
   payload is pinned beside the canvas's, and a canvas is measured in a shipped
   POI prefab with its sign library id.
+
+- A catalogue grid's unstated cell size is the view's own rectangle, not `UIGrid`'s 200:
+  `XUiV_Grid` sets `CellWidth`/`CellHeight` unconditionally, seeds them with `int.MinValue`
+  and fills them from `base.Width`/`base.Height` in `SetPostParsingDefaults` (this change
+  landed as `c09aefec` and was not listed here when it did).
+- `BlockShapeTerrain` has no cube path (`docs/world/block-shapes.md` §4.1): the class holds
+  six face-centre points and `renderFull` emits eight triangles through them into
+  `VoxelMeshTerrain`, `isRenderFace` is false except for a decal face, the full-face bitfield
+  is 0, and the constructor sets `IsOmitTerrainSnappingUp`. A `Shape="Terrain"` cell that
+  looks like a box was drawn by another shape.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.5.0`.
