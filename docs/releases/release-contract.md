@@ -141,7 +141,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**76 commits after `v3.4.0` (2026-11-05) as of 2026-11-29.** The build retarget this
+**78 commits after `v3.4.0` (2026-11-05) as of 2026-11-30.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -252,6 +252,17 @@ section described is published under the tag and in
   `_SkyColor` is `BiomeAtmosphereEffects.GetSkyColorSpectrum(dayTimeScalar)` through
   `WorldEnvironment.SpectrumsFrameUpdate`, and `UpdateShaderGlobals` sets the fog globals
   (`fogDensity = density³`, `_FogParams`, `_DayPercent`). The shader bodies remain not decoded.
+
+- The combine station's acceptance gate is pinned (`docs/gameplay/items.md`)
+  (`cabc2740`, listed here when the count was corrected): `ItemAction.RepairType` is a
+  static `Both`, so every item takes the merge branch, and the grid's rule is same type,
+  not both-modded, not both-cosmetic, not already `EqualsForMerging`, then `MergeBest` on a
+  clone with `Meta` zeroed.
+- The sign info page's buttons are read from the V3.4.0 client IL
+  (`docs/gameplay/signs.md` §5, "The info page's four buttons"): `SetSignInfo` IL=65 gates
+  Edit/Delete on `CheckEditsAllowed` IL=29 and Duplicate/Export on `CheckCopyAllowed` IL=34,
+  a duplicate copies into `GetCurrentSaveTargetLibraryName` IL=9, and the V3.1.0
+  prefab-editor-only messages for Duplicate and Delete are not in this build.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.5.0`.

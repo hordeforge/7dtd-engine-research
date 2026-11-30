@@ -602,6 +602,39 @@ drawings; the stock UI merely hides them from the gallery. For a
 reimplementation the sharing value is data a client can forge: it arrives inside
 a server-accepted blob (§7) and the server has no rule about who may set it.
 
+### The info page's four buttons
+
+`XUiC_SignInfoWindow.SetSignInfo` IL=65 drives the whole page from two
+predicates. The `signMaterial` preview is visible when the id is valid and its
+blob resolves; Edit and Delete are enabled by `CheckEditsAllowed` IL=29, and
+Duplicate and Export by `CheckCopyAllowed` IL=34 (its rule is the paragraph
+above). For the shipped `[D]` designs that means read-only but copyable:
+`CheckEditsAllowed` returns false for an invalid id, for `[D]`, for the local
+libraries `[I]`/`[U]`, and for a prefab library unless
+`PrefabEditModeManager.IsActive`; a player library passes only through
+`IsLocallyOwned` IL=6, which compares the library id with
+`Platform.PlatformManager.InternalLocalUserIdentifier.CombinedString()`.
+
+The four paths, each guarded as above:
+
+| Button | Guard fails with | Passes to |
+|---|---|---|
+| `btnExport` (`BtnExport_OnPressed` IL=25) | nothing, it returns silently | `SignTextureExporter.ExportSignToTexture`, then `Log.Out("Sign png saved to:" + path)`; the file is `{name}_{yyyyMMdd_HHmmss}.png` beside the executable, `Unnamed Sign` for an empty name |
+| `btnEdit` (`BtnEdit_OnPressed` IL=15) | `Failed to edit sign with ID: {0}. Local user does not have permission over this sign.` | `XUiC_SignGalleryWindow.LaunchEditor` |
+| `btnDuplicate` (`DuplicateSign` IL=34) | `Failed to duplicate sign with ID: {0}. Local user does not have permission to copy this sign.` | `SignDataManager.CopySignToLibrary` with `GetCurrentSaveTargetLibraryName` IL=9, which is the loaded prefab's `FileNameNoExtension` when the gallery was opened in edit mode and the local user's combined id otherwise |
+| `btnDelete` (`DeleteSign` IL=34) | `Failed to delete sign with ID: {0}. Local user does not have permission over this sign.` | the `confirmation_prompt` (`lblSignDeleteTitle`/`lblSignDeleteMessage`, then `TryDeleteSign`) |
+
+The V3.1.0 messages `Duplicate function can only be used in the Prefab Editor.`
+and `Delete function can only be used in the Prefab Editor.` are gone: these
+buttons check permission instead, a prefab library is editable only while the
+editor is active, and a `[D]` design can be copied into the local user's
+library from a live game.
+
+The sharing row binds `visible="{showsharing}"`; `get_ShowSharing` IL=14 is the
+id valid, its blob found and `SignDataManager.IsPlayerLibraryId` true, so a
+`[D]` design never draws it. `get_SharingLevel` IL=16 draws `-` while the row
+is hidden and `lblSignSharing` plus the enum's name when it is not.
+
 ## 6. Ownership, deletion, and retention
 
 A player deletes one of their signs from the gallery
@@ -860,6 +893,17 @@ composite tile entity. Everything visual is client territory.
 
 ## Changelog
 
+- **2026-11-30:** The info page's enablement read from the V3.4.0 client IL:
+  `SetSignInfo` IL=65 gates Edit/Delete on `CheckEditsAllowed` IL=29 and
+  Duplicate/Export on `CheckCopyAllowed` IL=34, with `IsLocallyOwned` IL=6
+  deciding a player library. Added the four buttons' guards and messages, the
+  duplicate target (`GetCurrentSaveTargetLibraryName` IL=9), and the sharing
+  row's `get_ShowSharing` IL=14. The V3.1.0 `Duplicate function can only be
+  used in the Prefab Editor.` and `Delete function can only be used in the
+  Prefab Editor.` messages are not in this build. IL: XUiC_SignInfoWindow
+  Init/SetSignInfo/CheckEditsAllowed/CheckCopyAllowed/IsLocallyOwned/
+  BtnExport_OnPressed/BtnEdit_OnPressed/DuplicateSign/DeleteSign/get_ShowSharing/
+  get_SharingLevel, XUiC_SignGalleryWindow.GetCurrentSaveTargetLibraryName.
 - **2026-10-24:** V3.3.0 b18 retarget. Added the player sign library system
   (`PlayerSignStore`, `DeletedSignStore`, `SignStoreIO`, the
   `playerSignStates` write-debounce lifecycle), `SignSharing` with its three
