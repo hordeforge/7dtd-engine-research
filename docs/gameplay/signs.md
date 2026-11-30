@@ -813,6 +813,19 @@ The same `GeneratedTextManager` entry points serve chat, Twitch, waypoint
 invites, player names (`PersistentPlayerName`), and server messages; only the
 `TEFeatureSignable` call sites are in scope here.
 
+**The second text page is declared and unopened.** `XUi_InGame/xui.xml` also
+declares `windowSignEditSeparateLines` (306 by 166, the same `SignWindow`
+controller) in the group `signSeparateLines`. `XUiC_SignWindow.Init` IL=82 is
+what makes one class serve both: it looks up `input1`, `input2` and `input3`, and
+when `input2` exists it wires the three fields' `SelectOnTab` chain and sets
+`separateLineMode`. `TextInput_OnSubmitHandler` IL=29 then moves the selection to
+the next field and returns, where the single-field page closes the window group
+instead. Nothing in the V3.4.0 assembly opens that group: a scan of the client
+`Assembly-CSharp.dll`'s string heap finds `signMultiline` twice (both in
+`TEFeatureSignable`'s open path) and no `signSeparateLines`, and a group can only
+be opened by name through `GUIWindowManager.Open`. The page is drawable by the
+controller but has no door in this build.
+
 ## 9. Server-authoritative vs client-render split
 
 Server-relevant (runs or matters on the dedicated server):
@@ -893,6 +906,11 @@ composite tile entity. Everything visual is client territory.
 
 ## Changelog
 
+- **2026-11-30:** `windowSignEditSeparateLines` recorded as declared and unopened:
+  `XUiC_SignWindow.Init` IL=82 switches the class into `separateLineMode` when the
+  window has `input2`, `TextInput_OnSubmitHandler` IL=29 moves the selection instead
+  of closing, and no method in the V3.4.0 assembly names the `signSeparateLines`
+  group (`signMultiline` appears only in `TEFeatureSignable`).
 - **2026-11-30:** The info page's enablement read from the V3.4.0 client IL:
   `SetSignInfo` IL=65 gates Edit/Delete on `CheckEditsAllowed` IL=29 and
   Duplicate/Export on `CheckCopyAllowed` IL=34, with `IsLocallyOwned` IL=6
