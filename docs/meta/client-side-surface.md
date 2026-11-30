@@ -557,6 +557,26 @@ Two consequences a consumer has to keep:
 `XUi.GetAnchor` resolves the anchor name to a transform created by the XUi root; a missing anchor
 logs `Specified window anchor "<name>" not found for window "<id>"` and throws.
 
+### The options selector has two video modes, and the console build is the simplified one
+
+`optionsPaging` (the options tab strip) draws `optionsVideo` with
+`visible="{% !video_options_simplified or is_unityeditor %}"` and `optionsVideoSimplified` with
+`visible="{% video_options_simplified or is_unityeditor %}"`. The binding is
+`XUiC_OptionsMenuNew.get_VideoOptionsSimplified` (IL=19), not a game stat: it reads the static
+`UIOptions.optionsVideoWindow`, returns true for `OptionsVideoWindowMode.Simplified` (0) and false
+for `Detailed` (1), and logs `Unknown video options menu {0}` for anything else.
+
+`UIOptions.Init` (IL=8) is what chooses between them: it sets `Simplified` when
+`Platform.DeviceFlags.IsCurrent(56)` and `Detailed` otherwise, so a PC build opens the detailed
+page and a console build the simplified one.
+
+The mode is also a client console command. `ConsoleCmdUIOptions` (`uioptions`, `uio`; client-side
+and allowed in the main menu) toggles `Simplified`/`Detailed` with no argument and sets it from
+`uioptions optionsvideowindow <value>` (names accepted case-insensitively through
+`EnumUtils.TryParse`); `UIOptions.set_OptionsVideoWindow` invokes `OnOptionsVideoWindowChanged`,
+which `XUiC_OptionsMenuNew` listens to and turns into a page rebuild. On a PC build this console
+command is the only door to the simplified page.
+
 ### A font face is an NGUI font looked up by name (verified from IL)
 
 The catalogue's `font_face` attribute does not index a font table. `NGuiHUDText.OnEnable` (IL=41)

@@ -141,7 +141,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**78 commits after `v3.4.0` (2026-11-05) as of 2026-11-30.** The build retarget this
+**79 commits after `v3.4.0` (2026-11-05) as of 2026-11-30.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -263,6 +263,11 @@ section described is published under the tag and in
   Edit/Delete on `CheckEditsAllowed` IL=29 and Duplicate/Export on `CheckCopyAllowed` IL=34,
   a duplicate copies into `GetCurrentSaveTargetLibraryName` IL=9, and the V3.1.0
   prefab-editor-only messages for Duplicate and Delete are not in this build.
+- The options selector's two video modes are decoded
+  (`docs/meta/client-side-surface.md`, "The options selector has two video modes"): the
+  binding is `XUiC_OptionsMenuNew.get_VideoOptionsSimplified` IL=19 over the static
+  `UIOptions.optionsVideoWindow`, `UIOptions.Init` IL=8 chooses `Simplified` only when
+  `Platform.DeviceFlags.IsCurrent(56)`, and the `uioptions` console command is the other door.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.5.0`.
