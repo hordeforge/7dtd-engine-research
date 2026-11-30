@@ -1854,6 +1854,37 @@ now goes through a button press and marks the result. The mechanics:
   with live durability/icon bindings and an explicit `btnCombine` button
   (previously the grid auto-combined). See `il/full-v3.2.0/_global/XUiC_CombineGrid.il.txt`.
 
+**Which items the station accepts (verified, V3.1.0 IL).** The gate is
+`ItemAction.RepairType`, and it is a **static** field: `ItemAction::.cctor`
+(IL=22) sets it with `ldc.i4.3` / `stsfld RepairTypes ItemAction::RepairType`,
+so it holds `ItemAction/RepairTypes.Both` (the enum is `None`, `RepairOnly`,
+`CombineOnly`, `Both` in that order, `il/full-v3.1.0/_global/ItemAction_RepairTypes.il.txt`).
+No item in `items.xml` states a `RepairType` property, so every action is
+`Both` and `ItemValue.EqualsForMerging` and `ItemValue.MergeBest` take their
+`CombineOnly`/`Both` branch. `ItemActionRepair/EnumRepairType` (`None`,
+`Repair`, `Upgrade`) is a different enum, on the repair action's inventory
+data, and is not this gate.
+
+**The grid's own rule (verified, `XUiC_CombineGrid.Merge_SlotChangedEvent` IL=161,
+`il/full-v3.1.0/_global/XUiC_CombineGrid.il.txt`).** With both merge slots
+filled:
+
+1. the two `ItemValue.type` values must be equal (`IL_0024`-`IL_004E`); a
+   mismatch clears the result and shows `ttCombineSameItem`;
+2. if **both** items carry mods, or **both** carry cosmetics, the grid shows
+   `ttCombineRemoveMods` and leaves the result empty (`IL_00BD`-`IL_011B`);
+3. `v1.EqualsForMerging(v2)` true (the same item at the same durability
+   extreme with equal stats) shows `ttCombineSameItem` and no result
+   (`IL_011E`-`IL_0125`);
+4. otherwise the result is `v2.MergeBest` on a clone of `v1`
+   (`IL_012A`-`IL_013A`) with `Meta` zeroed (`IL_019E`) and shown in the
+   result slot.
+
+So one modded plus one plain item combines (the donor's mods come across
+through `MergeBest`), two modded items do not, and a pristine or a fully spent
+pair is refused as "same item". The V3.1.0 grid carries no `WasCombined`
+marker; that bit is the V3.2.0 rework above.
+
 ---
 
 ## 8. Items apply buffs and fire MinEvents
