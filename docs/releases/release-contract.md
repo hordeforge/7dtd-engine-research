@@ -152,10 +152,17 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**82 commits after `v3.4.0` (2026-11-05) as of 2026-12-01.** The build retarget this
+**84 commits after `v3.4.0` (2026-11-05) as of 2026-12-01.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
+- The sandbox options page's code and name-literal readings are corrected in
+  `docs/gameplay/sandbox-options-page.md`: the `ABEABTBBWADFP` template is 13
+  characters and decodes as `BEA`, `BTB`, `BWA` and `DFP`; the Adventurer code's
+  last group is `AISmellMode` (39), not `ZombieFeralSense` (38);
+  `StoreOptionsInPresetFromCode` rejects an empty or non-`A` code only for a user
+  preset; the option tables carry the 165 constructor name literals; and
+  `SkillGainRate`'s disable link is marked unreachable.
 - The UI root's canvas is 1080 units tall (`docs/meta/client-side-surface.md`, "The UI root's canvas
   is 1080 units tall"): the `UI Root (2D)` component in `level0` carries 1080 beside 320 and 1536,
   NGUI's stock `UIRoot` minimum and maximum, so a layout in catalogue units scales by
