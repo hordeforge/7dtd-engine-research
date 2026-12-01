@@ -228,6 +228,7 @@ The gameplay systems the dedicated server simulates.
 | [progression.md](gameplay/progression.md) | Player XP/level, skill points, perk purchase, calculated level |
 | [signs.md](gameplay/signs.md) | Layered canvas drawing model, `SignData` blob v3 + `SignSharing`, server-side player libraries (`<save>/Player/<id>.signs`, `deletedSigns.dat`), and the upload/join-download trust gaps |
 | [map-objects.md](gameplay/map-objects.md) | Map/compass markers: MapObject + NavObject registries (client-derived) |
+| [sandbox-options-page.md](gameplay/sandbox-options-page.md) | Sandbox options page: 165-option registry in page order, labels/value sets, preset code codec, server/client split |
 
 ### Content and scripting (`docs/content/`)
 

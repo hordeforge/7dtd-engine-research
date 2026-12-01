@@ -54,6 +54,17 @@ new number.
 
 ## Unreleased
 
+- The New Game sandbox page's data model is written down in
+  `docs/gameplay/sandbox-options-page.md`: `SandboxOptionManager.SetupOptions`
+  registers 165 options (81 float, 52 int, 32 bool) in 8 categories, with page
+  order, label keys and defaults; 65 discrete value sets give the allowed
+  values and the `%`/day/enemy wording; the `'A'` sandbox code is base-26
+  option ids plus a value-index letter, and the dedicated Adventurer code
+  `AAAJABJACJADJARFBNC` is decoded group by group. The page draws 2 x 30 entry
+  slots per tab, the in-game window is a changed-options list, and no
+  client-to-server package carries the code. Four V3.4.0 differences from the
+  V3.2.0-era `tools/sandbox/sandbox_tables.json` are recorded (the three `-1`
+  tier defaults and the `ItemTierOptions` `-1` entry).
 - `ItemActionRanged`'s damage falloff is measured: `GetExecuteActionTarget` sets the action data's
   `damageFalloffPercent` to 1 inside `DamageFalloffRange` (passive 10) and, past it, to
   `1 - (distanceSq - range²) / (maxRange² - range²)`, so damage falls linearly to zero at `MaxRange`.
@@ -141,7 +152,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**80 commits after `v3.4.0` (2026-11-05) as of 2026-11-30.** The build retarget this
+**82 commits after `v3.4.0` (2026-11-05) as of 2026-12-01.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
