@@ -152,9 +152,18 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**84 commits after `v3.4.0` (2026-11-05) as of 2026-12-01.** The build retarget this
+**85 commits after `v3.4.0` (2026-11-05) as of 2026-12-01.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
+
+- The sandbox apply pass is mapped option by option:
+  `docs/admin/sandbox-options.md` 5.1 carries a 165-row table for
+  `UpdateInGameValuesWithSandboxOptions`, each row naming the static field or the
+  `GameStats`/`GamePrefs` write and its `IL_xxxx` site, or saying `unwired` with
+  the consumer found elsewhere; the section also corrects the option 23 /
+  `DropOnDeath` mix-up from the IL. `tools/tests/test_sandbox_option_fanout.py`
+  keeps all 165 ids, sites and option names in step with
+  `docs/gameplay/sandbox-options-page.md` 2.
 
 - The sandbox options page's code and name-literal readings are corrected in
   `docs/gameplay/sandbox-options-page.md`: the `ABEABTBBWADFP` template is 13
