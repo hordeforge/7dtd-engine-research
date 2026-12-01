@@ -115,9 +115,12 @@ around line 2758). The visual result is a blank row between sections
 Each row's values are the six argument pushes immediately before the
 `newobj SandboxOption*::.ctor` at the cited address in `SetupOptions`:
 option id (enum value), name literal (fallback label), category literal, value
-set name, default primitive, `newUISection` flag. The enum name in the second
-column is resolved from the `SandboxOptions` enum by that id; the engine itself
-only stores the name literal and the id.
+set name, default primitive, `newUISection` flag. The Option column is the enum
+name resolved from the `SandboxOptions` enum by that id; the engine itself only
+stores the name literal and the id. The Literal column is that name literal,
+which is the `"*" + OptionName` fallback section 3.1 resolves when the label key
+is missing. Every Literal value is the `ldstr` push at the row's own IL address,
+cross-checked against the V3.4.0 `SetupOptions` dump.
 
 The label key column is the key the option actually resolves, which is
 `go<EnumName>` unless the option overrides it (section 3.1). Defaults are
@@ -126,208 +129,208 @@ written as the source literals; the three `-1` tier defaults and the
 
 ### General (33 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 0 | RangedDamage | `goRangedDamage` | `1` | DamageValues |  | `IL_1640` |
-| 2 | 1 | MeleeDamage | `goMeleeDamage` | `1` | DamageValues |  | `IL_1662` |
-| 3 | 2 | BlockDamage | `goBlockDamagePlayer` | `1` | DamageValues |  | `IL_1684` |
-| 4 | 3 | TerrainDamage | `goTerrainDamage` | `1` | DamageValues |  | `IL_16BC` |
-| 5 | 4 | HeadshotMultiplier | `goHeadshotMultiplier` | `1` | DamageValues |  | `IL_16DE` |
-| 6 | 17 | IncomingDamage | `goIncomingDamage` | `1` | DamageValues |  | `IL_1701` |
-| 7 | 6 | WalkSpeed | `goWalkSpeed` | `1` | PlayerSpeedValuesWithNone | yes | `IL_1723` |
-| 8 | 7 | RunSpeed | `goRunSpeed` | `1` | PlayerSpeedValues |  | `IL_1745` |
-| 9 | 5 | CrouchSpeed | `goCrouchSpeed` | `1` | PlayerSpeedValues |  | `IL_1767` |
-| 10 | 112 | CrouchRunSpeed | `goCrouchRunSpeed` | `1` | PlayerSpeedValues |  | `IL_178A` |
-| 11 | 8 | JumpStrength | `goJumpStrength` | `1` | JumpStrength |  | `IL_17AC` |
-| 12 | 10 | StaminaRegen | `goStaminaRegen` | `1` | StaminaRegen |  | `IL_17E7` |
-| 13 | 9 | StaminaUsage | `goStaminaUsage` | `1` | StaminaUsage |  | `IL_180A` |
-| 14 | 18 | XPMultiplier | `goXPMultiplier` | `1` | XPGain | yes | `IL_1845` |
-| 15 | 19 | ShowXP | `goShowXP` | `0` | ShowXP |  | `IL_1864` |
-| 16 | 11 | PlayerLevelBonusApplied | `goPlayerLevelBonusApplied` | `1` | YesNo |  | `IL_1897` |
-| 17 | 116 | SkillGainRate | `goSkillGainRate` | `1` | SkillGainRate |  | `IL_18B6` |
-| 18 | 117 | SkillPointsPerLevel | `goSkillPointsPerLevel` | `1` | PointsPer |  | `IL_18D5` |
-| 19 | 15 | NewbieCoat | `goNewbieCoat` | `1` | YesNo | yes | `IL_1908` |
-| 20 | 26 | DeathPenalty | `goDeathPenalty` | `1` | DeathPenalty |  | `IL_1927` |
-| 21 | 22 | LoseItemsOnDeathType | `goLoseItemsOnDeathType` | `0` | LoseItemsOnDeathType |  | `IL_195A` |
-| 22 | 23 | LoseItemsOnDeathCount | `goLoseItemsOnDeathCount` | `1` | LoseItemCount |  | `IL_1979` |
-| 23 | 24 | DegradeItemsOnDeath | `goDegradeItemsOnDeath` | `0` | DegradeItemsOnDeath |  | `IL_19AC` |
-| 24 | 25 | DegradeAmountOnDeath | `goDegradeAmountOnDeath` | `0.1` | MaxDegradationAmounts |  | `IL_19CF` |
-| 25 | 27 | DropOnDeath | `goDropOnDeath` | `1` | DropOnDeath |  | `IL_19EE` |
-| 26 | 28 | DropOnQuit | `goDropOnQuit` | `0` | DropOnQuit |  | `IL_1A0D` |
-| 27 | 161 | HungerMultiplier | `goHungerMultiplier` | `1` | StaminaUsage | yes | `IL_1A33` |
-| 28 | 162 | ThirstMultiplier | `goThirstMultiplier` | `1` | StaminaUsage |  | `IL_1A59` |
-| 29 | 160 | InfectionChance | `goInfectionChance` | `1` | SpeedValues |  | `IL_1A7F` |
-| 30 | 29 | InfectionRate | `goInfectionRate` | `1` | SpeedValues |  | `IL_1AA2` |
-| 31 | 163 | StackSizeMultiplier | `goStackSizeMultiplier` | `1` | MaxStackSize | yes | `IL_1AC8` |
-| 32 | 20 | EncumbranceModifier | `goEncumbranceModifier` | `1` | Encumbrance |  | `IL_1AEB` |
-| 33 | 12 | JarRefund | `goJarRefund` | `0.6` | JarRefund |  | `IL_1B0E` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | RangedDamage | Ranged Damage | `goRangedDamage` | `1` | DamageValues |  | `IL_1640` |
+| 2 | 1 | MeleeDamage | Melee Damage | `goMeleeDamage` | `1` | DamageValues |  | `IL_1662` |
+| 3 | 2 | BlockDamage | Block Damage | `goBlockDamagePlayer` | `1` | DamageValues |  | `IL_1684` |
+| 4 | 3 | TerrainDamage | Terrain Damage | `goTerrainDamage` | `1` | DamageValues |  | `IL_16BC` |
+| 5 | 4 | HeadshotMultiplier | Headshot Multiplier | `goHeadshotMultiplier` | `1` | DamageValues |  | `IL_16DE` |
+| 6 | 17 | IncomingDamage | Incoming Damage | `goIncomingDamage` | `1` | DamageValues |  | `IL_1701` |
+| 7 | 6 | WalkSpeed | Walk Speed | `goWalkSpeed` | `1` | PlayerSpeedValuesWithNone | yes | `IL_1723` |
+| 8 | 7 | RunSpeed | Run Speed | `goRunSpeed` | `1` | PlayerSpeedValues |  | `IL_1745` |
+| 9 | 5 | CrouchSpeed | Crouch Speed | `goCrouchSpeed` | `1` | PlayerSpeedValues |  | `IL_1767` |
+| 10 | 112 | CrouchRunSpeed | Crouch Run Speed | `goCrouchRunSpeed` | `1` | PlayerSpeedValues |  | `IL_178A` |
+| 11 | 8 | JumpStrength | Jump Height | `goJumpStrength` | `1` | JumpStrength |  | `IL_17AC` |
+| 12 | 10 | StaminaRegen | Stamina Regen | `goStaminaRegen` | `1` | StaminaRegen |  | `IL_17E7` |
+| 13 | 9 | StaminaUsage | Stamina Usage | `goStaminaUsage` | `1` | StaminaUsage |  | `IL_180A` |
+| 14 | 18 | XPMultiplier | XP Multiplier | `goXPMultiplier` | `1` | XPGain | yes | `IL_1845` |
+| 15 | 19 | ShowXP | Show XP | `goShowXP` | `0` | ShowXP |  | `IL_1864` |
+| 16 | 11 | PlayerLevelBonusApplied | Level Health/Stam Bonus | `goPlayerLevelBonusApplied` | `1` | YesNo |  | `IL_1897` |
+| 17 | 116 | SkillGainRate | Skill Gain Rate | `goSkillGainRate` | `1` | SkillGainRate |  | `IL_18B6` |
+| 18 | 117 | SkillPointsPerLevel | Skill Gain Amount | `goSkillPointsPerLevel` | `1` | PointsPer |  | `IL_18D5` |
+| 19 | 15 | NewbieCoat | Allow Newbie Coat | `goNewbieCoat` | `1` | YesNo | yes | `IL_1908` |
+| 20 | 26 | DeathPenalty | Death Penalty | `goDeathPenalty` | `1` | DeathPenalty |  | `IL_1927` |
+| 21 | 22 | LoseItemsOnDeathType | Lose Items Death Type | `goLoseItemsOnDeathType` | `0` | LoseItemsOnDeathType |  | `IL_195A` |
+| 22 | 23 | LoseItemsOnDeathCount | Lose Items Death Count | `goLoseItemsOnDeathCount` | `1` | LoseItemCount |  | `IL_1979` |
+| 23 | 24 | DegradeItemsOnDeath | Degrade Items On Death | `goDegradeItemsOnDeath` | `0` | DegradeItemsOnDeath |  | `IL_19AC` |
+| 24 | 25 | DegradeAmountOnDeath | Degrade Amount On Death | `goDegradeAmountOnDeath` | `0.1` | MaxDegradationAmounts |  | `IL_19CF` |
+| 25 | 27 | DropOnDeath | Drop On Death | `goDropOnDeath` | `1` | DropOnDeath |  | `IL_19EE` |
+| 26 | 28 | DropOnQuit | Drop On Quit | `goDropOnQuit` | `0` | DropOnQuit |  | `IL_1A0D` |
+| 27 | 161 | HungerMultiplier | Hunger Multiplier | `goHungerMultiplier` | `1` | StaminaUsage | yes | `IL_1A33` |
+| 28 | 162 | ThirstMultiplier | Thirst Multiplier | `goThirstMultiplier` | `1` | StaminaUsage |  | `IL_1A59` |
+| 29 | 160 | InfectionChance | Infection Chance | `goInfectionChance` | `1` | SpeedValues |  | `IL_1A7F` |
+| 30 | 29 | InfectionRate | Infection Rate | `goInfectionRate` | `1` | SpeedValues |  | `IL_1AA2` |
+| 31 | 163 | StackSizeMultiplier | Stack Size Multiplier | `goStackSizeMultiplier` | `1` | MaxStackSize | yes | `IL_1AC8` |
+| 32 | 20 | EncumbranceModifier | Encumbrance Modifier | `goEncumbranceModifier` | `1` | Encumbrance |  | `IL_1AEB` |
+| 33 | 12 | JarRefund | Jar Refund | `goJarRefund` | `0.6` | JarRefund |  | `IL_1B0E` |
 
 ### Entities (26 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 30 | EnemySpawnMode | `goEnemySpawnMode` | `1` | YesNo |  | `IL_1B48` |
-| 2 | 43 | MaxEnemyTier | `goMaxEnemyTier` | `5` | MaxEnemyType |  | `IL_1B67` |
-| 3 | 46 | BiomeDayEnemyDensity | `goBiomeDayEnemyDensity` | `0` | BiomeEnemyDensity |  | `IL_1B86` |
-| 4 | 44 | BiomeDayZombieRespawn | `goBiomeDayZombieRespawn` | `0` | SlowToFast |  | `IL_1BA5` |
-| 5 | 155 | BiomeDayAnimalDensity | `goBiomeDayAnimalDensity` | `0` | BiomeEnemyDensity |  | `IL_1BC7` |
-| 6 | 45 | BiomeDayAnimalRespawn | `goBiomeDayAnimalRespawn` | `0` | SlowToFast |  | `IL_1BE6` |
-| 7 | 158 | BiomeNightEnemyDensity | `goBiomeNightEnemyDensity` | `0` | BiomeEnemyDensity |  | `IL_1C08` |
-| 8 | 156 | BiomeNightZombieRespawn | `goBiomeNightZombieRespawn` | `0` | SlowToFast |  | `IL_1C2A` |
-| 9 | 159 | BiomeNightAnimalDensity | `goBiomeNightAnimalDensity` | `0` | BiomeEnemyDensity |  | `IL_1C4C` |
-| 10 | 157 | BiomeNightAnimalRespawn | `goBiomeNightAnimalRespawn` | `0` | SlowToFast |  | `IL_1C6E` |
-| 11 | 31 | EntityDamage | `goEntityDamage` | `1` | DamageValues | yes | `IL_1C91` |
-| 12 | 42 | EntityIncomingDamage | `goEntityIncomingDamage` | `1` | DamageValuesNoNone |  | `IL_1CB4` |
-| 13 | 32 | BlockDamageAI | `goBlockDamageAI` | `1` | DamageValues |  | `IL_1CD7` |
-| 14 | 33 | BlockDamageAIBM | `goBlockDamageAIBM` | `1` | DamageValues |  | `IL_1CFA` |
-| 15 | 16 | HeadshotMode | `goHeadshotMode` | `0` | HeadshotMode |  | `IL_1D19` |
-| 16 | 13 | ShowHealthBars | `goShowHealthBars` | `0` | YesNo |  | `IL_1D38` |
-| 17 | 14 | ShowEnemyDamage | `goShowEnemyDamage` | `0` | YesNo |  | `IL_1D57` |
-| 18 | 34 | ZombieMove | `goZombieMove` | `0` | ZombieSpeeds | yes | `IL_1D76` |
-| 19 | 35 | ZombieMoveNight | `goZombieMoveNight` | `3` | ZombieSpeeds |  | `IL_1D95` |
-| 20 | 36 | ZombieFeralMove | `goZombieFeralMove` | `3` | ZombieSpeeds |  | `IL_1DB4` |
-| 21 | 37 | ZombieBMMove | `goZombieBMMove` | `3` | ZombieSpeeds |  | `IL_1DD3` |
-| 22 | 38 | ZombieFeralSense | `goZombieFeralSense` | `0` | ZombieFeralSense | yes | `IL_1DF2` |
-| 23 | 39 | AISmellMode | `goAISmellMode` | `3` | AISmellMode |  | `IL_1E11` |
-| 24 | 41 | ZombieRageChance | `goZombieRageChance` | `0.15` | ZombieRageChance |  | `IL_1E34` |
-| 25 | 40 | AllowZombieDigging | `goAllowZombieDigging` | `1` | YesNo |  | `IL_1E53` |
-| 26 | 47 | ZombiesEatAnimals | `goZombiesEatAnimals` | `1` | YesNo |  | `IL_1E72` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 30 | EnemySpawnMode | Enemy Spawn | `goEnemySpawnMode` | `1` | YesNo |  | `IL_1B48` |
+| 2 | 43 | MaxEnemyTier | Max Enemy Type | `goMaxEnemyTier` | `5` | MaxEnemyType |  | `IL_1B67` |
+| 3 | 46 | BiomeDayEnemyDensity | Day Enemy Density | `goBiomeDayEnemyDensity` | `0` | BiomeEnemyDensity |  | `IL_1B86` |
+| 4 | 44 | BiomeDayZombieRespawn | Day Enemy Respawn | `goBiomeDayZombieRespawn` | `0` | SlowToFast |  | `IL_1BA5` |
+| 5 | 155 | BiomeDayAnimalDensity | Day Animal Density | `goBiomeDayAnimalDensity` | `0` | BiomeEnemyDensity |  | `IL_1BC7` |
+| 6 | 45 | BiomeDayAnimalRespawn | Day Animal Respawn | `goBiomeDayAnimalRespawn` | `0` | SlowToFast |  | `IL_1BE6` |
+| 7 | 158 | BiomeNightEnemyDensity | Night Enemy Density | `goBiomeNightEnemyDensity` | `0` | BiomeEnemyDensity |  | `IL_1C08` |
+| 8 | 156 | BiomeNightZombieRespawn | Night Enemy Respawn | `goBiomeNightZombieRespawn` | `0` | SlowToFast |  | `IL_1C2A` |
+| 9 | 159 | BiomeNightAnimalDensity | Night Animal Density | `goBiomeNightAnimalDensity` | `0` | BiomeEnemyDensity |  | `IL_1C4C` |
+| 10 | 157 | BiomeNightAnimalRespawn | Night Animal Respawn | `goBiomeNightAnimalRespawn` | `0` | SlowToFast |  | `IL_1C6E` |
+| 11 | 31 | EntityDamage | Entity Damage | `goEntityDamage` | `1` | DamageValues | yes | `IL_1C91` |
+| 12 | 42 | EntityIncomingDamage | Entity Incoming Damage | `goEntityIncomingDamage` | `1` | DamageValuesNoNone |  | `IL_1CB4` |
+| 13 | 32 | BlockDamageAI | Entity Block Damage | `goBlockDamageAI` | `1` | DamageValues |  | `IL_1CD7` |
+| 14 | 33 | BlockDamageAIBM | Blood Moon Block Damage | `goBlockDamageAIBM` | `1` | DamageValues |  | `IL_1CFA` |
+| 15 | 16 | HeadshotMode | Headshot Mode | `goHeadshotMode` | `0` | HeadshotMode |  | `IL_1D19` |
+| 16 | 13 | ShowHealthBars | Entity Health Bars | `goShowHealthBars` | `0` | YesNo |  | `IL_1D38` |
+| 17 | 14 | ShowEnemyDamage | Show Entity Damage | `goShowEnemyDamage` | `0` | YesNo |  | `IL_1D57` |
+| 18 | 34 | ZombieMove | Zombie Day Speed | `goZombieMove` | `0` | ZombieSpeeds | yes | `IL_1D76` |
+| 19 | 35 | ZombieMoveNight | Zombie Night Speed | `goZombieMoveNight` | `3` | ZombieSpeeds |  | `IL_1D95` |
+| 20 | 36 | ZombieFeralMove | Zombie Feral Speed | `goZombieFeralMove` | `3` | ZombieSpeeds |  | `IL_1DB4` |
+| 21 | 37 | ZombieBMMove | Zombie Blood Moon Speed | `goZombieBMMove` | `3` | ZombieSpeeds |  | `IL_1DD3` |
+| 22 | 38 | ZombieFeralSense | Zombie Feral Sense | `goZombieFeralSense` | `0` | ZombieFeralSense | yes | `IL_1DF2` |
+| 23 | 39 | AISmellMode | Zombie AI Smell Mode | `goAISmellMode` | `3` | AISmellMode |  | `IL_1E11` |
+| 24 | 41 | ZombieRageChance | Zombie Rage Chance | `goZombieRageChance` | `0.15` | ZombieRageChance |  | `IL_1E34` |
+| 25 | 40 | AllowZombieDigging | Allow Zombie Digging | `goAllowZombieDigging` | `1` | YesNo |  | `IL_1E53` |
+| 26 | 47 | ZombiesEatAnimals | Zombies Eat Animals | `goZombiesEatAnimals` | `1` | YesNo |  | `IL_1E72` |
 
 ### World (23 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 60 | GlobalGSModifier | `goGlobalGSModifier` | `1` | LowDefaultHigh |  | `IL_1E95` |
-| 2 | 61 | BiomeGSModifier | `goBiomeGSModifier` | `1` | LowDefaultHigh |  | `IL_1EB8` |
-| 3 | 55 | BiomeProgression | `goBiomeProgression` | `1` | YesNo |  | `IL_1ED7` |
-| 4 | 56 | TemperatureSurvival | `goTemperatureSurvival` | `1` | YesNo |  | `IL_1EF6` |
-| 5 | 74 | MaxTechType | `goMaxTechType` | `4` | MaxTechType |  | `IL_1F15` |
-| 6 | 73 | WorkstationsInTheWild | `goWorkstationsInTheWild` | `0` | JarRefund |  | `IL_1F38` |
-| 7 | 48 | BloodMoonFrequency | `goBloodMoonFrequency` | `7` | BloodMoonFrequency | yes | `IL_1F71` |
-| 8 | 49 | BloodMoonRange | `goBloodMoonRange` | `0` | BloodMoonRange |  | `IL_1F90` |
-| 9 | 51 | BloodMoonEnemyCount | `goBloodMoonEnemyCount` | `8` | BloodMoonCount |  | `IL_1FAF` |
-| 10 | 50 | BloodMoonWarning | `goBloodMoonWarning` | `1` | BloodMoonWarning |  | `IL_1FCE` |
-| 11 | 52 | AirDropFrequency | `goAirDropFrequency` | `3` | AirDrops |  | `IL_2006` |
-| 12 | 54 | AirDropRandomTime | `goAirDropRandomTime` | `0` | AirDropRandomTime |  | `IL_2025` |
-| 13 | 57 | StormFreq | `goStormFreq` | `1` | StormFrequency | yes | `IL_2060` |
-| 14 | 58 | StormWarning | `goStormWarning` | `1` | YesNo |  | `IL_207F` |
-| 15 | 59 | HeatMapSensitivity | `goHeatMapSensitivity` | `1` | DisabledLowDefaultHigh |  | `IL_20A2` |
-| 16 | 66 | DayNightLength | `goDayNightLength` | `60` | DayNightLength |  | `IL_20C2` |
-| 17 | 67 | DayLightLength | `goDayLightLength` | `18` | DayLightLength |  | `IL_20E2` |
-| 18 | 53 | AirDropMarker | `goMarkAirDrops` | `1` | YesNo | yes | `IL_2101` |
-| 19 | 68 | AllowMap | `goAllowMap` | `1` | YesNo |  | `IL_2136` |
-| 20 | 69 | AllowCompass | `goAllowCompass` | `1` | YesNo |  | `IL_2155` |
-| 21 | 70 | AllowScreenMarkers | `goAllowScreenMarkers` | `1` | YesNo |  | `IL_2174` |
-| 22 | 71 | ShowLocationInfo | `goShowLocationInfo` | `1` | ShowLocationTypes |  | `IL_2193` |
-| 23 | 72 | ShowDayTime | `goShowDayTime` | `1` | YesNo |  | `IL_21C6` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 60 | GlobalGSModifier | Global GameStage | `goGlobalGSModifier` | `1` | LowDefaultHigh |  | `IL_1E95` |
+| 2 | 61 | BiomeGSModifier | Biome GameStage | `goBiomeGSModifier` | `1` | LowDefaultHigh |  | `IL_1EB8` |
+| 3 | 55 | BiomeProgression | Biome Progression | `goBiomeProgression` | `1` | YesNo |  | `IL_1ED7` |
+| 4 | 56 | TemperatureSurvival | Temperature Survival | `goTemperatureSurvival` | `1` | YesNo |  | `IL_1EF6` |
+| 5 | 74 | MaxTechType | Max Tech Type | `goMaxTechType` | `4` | MaxTechType |  | `IL_1F15` |
+| 6 | 73 | WorkstationsInTheWild | Workstations in the Wild | `goWorkstationsInTheWild` | `0` | JarRefund |  | `IL_1F38` |
+| 7 | 48 | BloodMoonFrequency | Blood Moon Frequency | `goBloodMoonFrequency` | `7` | BloodMoonFrequency | yes | `IL_1F71` |
+| 8 | 49 | BloodMoonRange | Blood Moon Range | `goBloodMoonRange` | `0` | BloodMoonRange |  | `IL_1F90` |
+| 9 | 51 | BloodMoonEnemyCount | Blood Moon Count | `goBloodMoonEnemyCount` | `8` | BloodMoonCount |  | `IL_1FAF` |
+| 10 | 50 | BloodMoonWarning | Blood Moon Warning | `goBloodMoonWarning` | `1` | BloodMoonWarning |  | `IL_1FCE` |
+| 11 | 52 | AirDropFrequency | Air Drops | `goAirDropFrequency` | `3` | AirDrops |  | `IL_2006` |
+| 12 | 54 | AirDropRandomTime | Air Drop Random Time | `goAirDropRandomTime` | `0` | AirDropRandomTime |  | `IL_2025` |
+| 13 | 57 | StormFreq | Storm Frequency | `goStormFreq` | `1` | StormFrequency | yes | `IL_2060` |
+| 14 | 58 | StormWarning | Storm Warning | `goStormWarning` | `1` | YesNo |  | `IL_207F` |
+| 15 | 59 | HeatMapSensitivity | Heatmap Sensitivity | `goHeatMapSensitivity` | `1` | DisabledLowDefaultHigh |  | `IL_20A2` |
+| 16 | 66 | DayNightLength | 24 Day Cycle | `goDayNightLength` | `60` | DayNightLength |  | `IL_20C2` |
+| 17 | 67 | DayLightLength | Day Light Length | `goDayLightLength` | `18` | DayLightLength |  | `IL_20E2` |
+| 18 | 53 | AirDropMarker | Mark Air Drops | `goMarkAirDrops` | `1` | YesNo | yes | `IL_2101` |
+| 19 | 68 | AllowMap | Allow Map | `goAllowMap` | `1` | YesNo |  | `IL_2136` |
+| 20 | 69 | AllowCompass | Allow Compass | `goAllowCompass` | `1` | YesNo |  | `IL_2155` |
+| 21 | 70 | AllowScreenMarkers | Allow Screen Markers | `goAllowScreenMarkers` | `1` | YesNo |  | `IL_2174` |
+| 22 | 71 | ShowLocationInfo | Show Location Info | `goShowLocationInfo` | `1` | ShowLocationTypes |  | `IL_2193` |
+| 23 | 72 | ShowDayTime | Show Day/Time | `goShowDayTime` | `1` | YesNo |  | `IL_21C6` |
 
 ### Resources (25 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 77 | LootMaxTier | `goLootMaxTier` | `-1` | ItemTierOptions |  | `IL_21E5` |
-| 2 | 62 | GlobalLSModifier | `goGlobalLSModifier` | `1` | LowDefaultHigh |  | `IL_2208` |
-| 3 | 63 | BiomeLSModifier | `goBiomeLSModifier` | `1` | LowDefaultHigh |  | `IL_222B` |
-| 4 | 64 | POITierLSModifier | `goPOITierLSModifier` | `1` | LowDefaultHigh |  | `IL_224E` |
-| 5 | 75 | LootRespawnDays | `goLootRespawnDays` | `7` | LootRespawnDays | yes | `IL_226D` |
-| 6 | 76 | LootTimer | `goLootTimer` | `1` | SpeedValues |  | `IL_2290` |
-| 7 | 90 | LootBagChance | `goLootBagChance` | `1` | LootAbundanceValues |  | `IL_22B3` |
-| 8 | 78 | GlobalLootCount | `goLootAbundance` | `1` | LootAbundanceValues | yes | `IL_22F5` |
-| 9 | 79 | FoodLootCount | `goFoodLootCount` | `1` | LootAbundanceValues |  | `IL_232E` |
-| 10 | 80 | DrinkLootCount | `goDrinkLootCount` | `1` | LootAbundanceValues |  | `IL_2351` |
-| 11 | 81 | MedicalLootCount | `goMedicalLootCount` | `1` | LootAbundanceValues |  | `IL_2374` |
-| 12 | 82 | AmmoLootCount | `goAmmoLootCount` | `1` | LootAbundanceValues |  | `IL_2397` |
-| 13 | 83 | ResourceLootCount | `goResourceLootCount` | `1` | LootAbundanceValues |  | `IL_23BA` |
-| 14 | 84 | ArmorLootCount | `goArmorLootCount` | `1` | LootAbundanceValues |  | `IL_23DD` |
-| 15 | 85 | MeleeLootCount | `goMeleeLootCount` | `1` | LootAbundanceValues |  | `IL_2400` |
-| 16 | 86 | RangedLootCount | `goRangedLootCount` | `1` | LootAbundanceValues |  | `IL_2423` |
-| 17 | 87 | DukesLootCount | `goDukesLootCount` | `1` | LootAbundanceValues |  | `IL_2446` |
-| 18 | 88 | CraftingMagazinesLootCount | `goCraftingMagazinesLootCount` | `1` | LootAbundanceValues |  | `IL_2469` |
-| 19 | 111 | BookLootCount | `goBookLootCount` | `1` | LootAbundanceValues |  | `IL_248C` |
-| 20 | 89 | TreasureMapChance | `goTreasureMapChance` | `1` | PlayerSpeedValues |  | `IL_24AF` |
-| 21 | 101 | MiningOutput | `goMiningOutput` | `1` | LootAbundanceValues | yes | `IL_24D2` |
-| 22 | 91 | CropOutput | `goCropOutput` | `1` | LootAbundanceValues |  | `IL_24F5` |
-| 23 | 92 | SeedDropOutput | `goSeedDropOutput` | `1` | LootAbundanceValues |  | `IL_2518` |
-| 24 | 102 | HarvestingOutput | `goHarvestingOutput` | `1` | LootAbundanceValues |  | `IL_253B` |
-| 25 | 93 | CropGrowthSpeed | `goCropGrowthSpeed` | `1` | CropGrowthSpeed |  | `IL_255E` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 77 | LootMaxTier | Loot Max Tier | `goLootMaxTier` | `-1` | ItemTierOptions |  | `IL_21E5` |
+| 2 | 62 | GlobalLSModifier | Global LootStage | `goGlobalLSModifier` | `1` | LowDefaultHigh |  | `IL_2208` |
+| 3 | 63 | BiomeLSModifier | Biome LootStage | `goBiomeLSModifier` | `1` | LowDefaultHigh |  | `IL_222B` |
+| 4 | 64 | POITierLSModifier | POI Tier LootStage | `goPOITierLSModifier` | `1` | LowDefaultHigh |  | `IL_224E` |
+| 5 | 75 | LootRespawnDays | Loot Respawn Days | `goLootRespawnDays` | `7` | LootRespawnDays | yes | `IL_226D` |
+| 6 | 76 | LootTimer | Loot Time | `goLootTimer` | `1` | SpeedValues |  | `IL_2290` |
+| 7 | 90 | LootBagChance | Loot Bag Chance | `goLootBagChance` | `1` | LootAbundanceValues |  | `IL_22B3` |
+| 8 | 78 | GlobalLootCount | Global Loot Abundance | `goLootAbundance` | `1` | LootAbundanceValues | yes | `IL_22F5` |
+| 9 | 79 | FoodLootCount | Food Abundance | `goFoodLootCount` | `1` | LootAbundanceValues |  | `IL_232E` |
+| 10 | 80 | DrinkLootCount | Drink Abundance | `goDrinkLootCount` | `1` | LootAbundanceValues |  | `IL_2351` |
+| 11 | 81 | MedicalLootCount | Medical Abundance | `goMedicalLootCount` | `1` | LootAbundanceValues |  | `IL_2374` |
+| 12 | 82 | AmmoLootCount | Ammo Abundance | `goAmmoLootCount` | `1` | LootAbundanceValues |  | `IL_2397` |
+| 13 | 83 | ResourceLootCount | Resource Abundance | `goResourceLootCount` | `1` | LootAbundanceValues |  | `IL_23BA` |
+| 14 | 84 | ArmorLootCount | Armor Abundance | `goArmorLootCount` | `1` | LootAbundanceValues |  | `IL_23DD` |
+| 15 | 85 | MeleeLootCount | Melee Abundance | `goMeleeLootCount` | `1` | LootAbundanceValues |  | `IL_2400` |
+| 16 | 86 | RangedLootCount | Ranged Abundance | `goRangedLootCount` | `1` | LootAbundanceValues |  | `IL_2423` |
+| 17 | 87 | DukesLootCount | Dukes Abundance | `goDukesLootCount` | `1` | LootAbundanceValues |  | `IL_2446` |
+| 18 | 88 | CraftingMagazinesLootCount | Magazines Abundance | `goCraftingMagazinesLootCount` | `1` | LootAbundanceValues |  | `IL_2469` |
+| 19 | 111 | BookLootCount | Book Abundance | `goBookLootCount` | `1` | LootAbundanceValues |  | `IL_248C` |
+| 20 | 89 | TreasureMapChance | Treasure Map Chance | `goTreasureMapChance` | `1` | PlayerSpeedValues |  | `IL_24AF` |
+| 21 | 101 | MiningOutput | Mining Output | `goMiningOutput` | `1` | LootAbundanceValues | yes | `IL_24D2` |
+| 22 | 91 | CropOutput | Crop Output | `goCropOutput` | `1` | LootAbundanceValues |  | `IL_24F5` |
+| 23 | 92 | SeedDropOutput | Seed Drop Output | `goSeedDropOutput` | `1` | LootAbundanceValues |  | `IL_2518` |
+| 24 | 102 | HarvestingOutput | Harvesting Output | `goHarvestingOutput` | `1` | LootAbundanceValues |  | `IL_253B` |
+| 25 | 93 | CropGrowthSpeed | Crop Growth | `goCropGrowthSpeed` | `1` | CropGrowthSpeed |  | `IL_255E` |
 
 ### Crafting (23 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 96 | CraftingProgression | `goCraftingProgression` | `1` | YesNo |  | `IL_257D` |
-| 2 | 100 | CraftingMaxTier | `goCraftingMaxTier` | `-1` | ItemTierOptions |  | `IL_259C` |
-| 3 | 115 | PointsPerMagazine | `goPointsPerMagazine` | `1` | PointsPer |  | `IL_25BB` |
-| 4 | 94 | BackpackCrafting | `goBackpackCrafting` | `1` | BackpackCrafting |  | `IL_25DA` |
-| 5 | 95 | WorkstationCrafting | `goWorkstationCrafting` | `1` | YesNo |  | `IL_25F9` |
-| 6 | 104 | SmeltingType | `goSmeltingType` | `0` | SmeltingType |  | `IL_2618` |
-| 7 | 97 | CraftingTime | `goCraftingTime` | `1` | SpeedValues |  | `IL_263B` |
-| 8 | 98 | CraftingInput | `goCraftingInput` | `1` | SpeedValues |  | `IL_265E` |
-| 9 | 99 | CraftingOutput | `goCraftingOutput` | `1` | StaminaRegen |  | `IL_2681` |
-| 10 | 103 | ScrappingOutput | `goScrappingOutput` | `1` | SpeedValues |  | `IL_26A4` |
-| 11 | 105 | DewCollectorTime | `goDewCollectorTime` | `1` | SpeedValues | yes | `IL_26C7` |
-| 12 | 106 | DewCollectorOutput | `goDewCollectorOutput` | `1` | CollectorOutput |  | `IL_26EA` |
-| 13 | 107 | DewCollectorInput | `goDewCollectorInput` | `1` | DewCollectorInput |  | `IL_270D` |
-| 14 | 108 | ApiaryTime | `goApiaryTime` | `1` | SpeedValues |  | `IL_2730` |
-| 15 | 109 | ApiaryOutput | `goApiaryOutput` | `1` | CollectorOutput |  | `IL_2753` |
-| 16 | 110 | ApiaryInput | `goApiaryInput` | `1` | ApiaryInput |  | `IL_2776` |
-| 17 | 152 | ChickenCoopTime | `goChickenCoopTime` | `1` | SpeedValues |  | `IL_279C` |
-| 18 | 153 | ChickenCoopOutput | `goChickenCoopOutput` | `1` | CollectorOutput |  | `IL_27C2` |
-| 19 | 154 | ChickenCoopInput | `goChickenCoopInput` | `1` | ApiaryInput |  | `IL_27E8` |
-| 20 | 164 | FullChickenStressEvent | `goFullChickenStressEvent` | `1` | FullChickenStressEvent |  | `IL_280A` |
-| 21 | 21 | ItemDegradation | `goItemDegradation` | `1` | DisabledLowDefaultHigh | yes | `IL_282D` |
-| 22 | 113 | RepairTypes | `goRepairTypes` | `3` | RepairTypes |  | `IL_284C` |
-| 23 | 114 | MaxDegradationAmount | `goMaxDegradationAmount` | `0` | MaxDegradationAmounts |  | `IL_286F` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 96 | CraftingProgression | Crafting Progression | `goCraftingProgression` | `1` | YesNo |  | `IL_257D` |
+| 2 | 100 | CraftingMaxTier | Crafting Max Tier | `goCraftingMaxTier` | `-1` | ItemTierOptions |  | `IL_259C` |
+| 3 | 115 | PointsPerMagazine | Magazine Points | `goPointsPerMagazine` | `1` | PointsPer |  | `IL_25BB` |
+| 4 | 94 | BackpackCrafting | Backpack Crafting | `goBackpackCrafting` | `1` | BackpackCrafting |  | `IL_25DA` |
+| 5 | 95 | WorkstationCrafting | Workstation Crafting | `goWorkstationCrafting` | `1` | YesNo |  | `IL_25F9` |
+| 6 | 104 | SmeltingType | Smelter Type | `goSmeltingType` | `0` | SmeltingType |  | `IL_2618` |
+| 7 | 97 | CraftingTime | Crafting Time | `goCraftingTime` | `1` | SpeedValues |  | `IL_263B` |
+| 8 | 98 | CraftingInput | Crafting Input | `goCraftingInput` | `1` | SpeedValues |  | `IL_265E` |
+| 9 | 99 | CraftingOutput | Crafting Output | `goCraftingOutput` | `1` | StaminaRegen |  | `IL_2681` |
+| 10 | 103 | ScrappingOutput | Scrapping Output | `goScrappingOutput` | `1` | SpeedValues |  | `IL_26A4` |
+| 11 | 105 | DewCollectorTime | Dew Collector Time | `goDewCollectorTime` | `1` | SpeedValues | yes | `IL_26C7` |
+| 12 | 106 | DewCollectorOutput | Dew Collector Output | `goDewCollectorOutput` | `1` | CollectorOutput |  | `IL_26EA` |
+| 13 | 107 | DewCollectorInput | Dew Collector Input | `goDewCollectorInput` | `1` | DewCollectorInput |  | `IL_270D` |
+| 14 | 108 | ApiaryTime | Apiary Time | `goApiaryTime` | `1` | SpeedValues |  | `IL_2730` |
+| 15 | 109 | ApiaryOutput | Apiary Output | `goApiaryOutput` | `1` | CollectorOutput |  | `IL_2753` |
+| 16 | 110 | ApiaryInput | Apiary Input | `goApiaryInput` | `1` | ApiaryInput |  | `IL_2776` |
+| 17 | 152 | ChickenCoopTime | Chicken Coop Time | `goChickenCoopTime` | `1` | SpeedValues |  | `IL_279C` |
+| 18 | 153 | ChickenCoopOutput | Chicken Coop Output | `goChickenCoopOutput` | `1` | CollectorOutput |  | `IL_27C2` |
+| 19 | 154 | ChickenCoopInput | Chicken Coop Input | `goChickenCoopInput` | `1` | ApiaryInput |  | `IL_27E8` |
+| 20 | 164 | FullChickenStressEvent | Full Chicken Stress Event | `goFullChickenStressEvent` | `1` | FullChickenStressEvent |  | `IL_280A` |
+| 21 | 21 | ItemDegradation | Item Degradation | `goItemDegradation` | `1` | DisabledLowDefaultHigh | yes | `IL_282D` |
+| 22 | 113 | RepairTypes | Item Repair Types | `goRepairTypes` | `3` | RepairTypes |  | `IL_284C` |
+| 23 | 114 | MaxDegradationAmount | Max Degrade Amount | `goMaxDegradationAmount` | `0` | MaxDegradationAmounts |  | `IL_286F` |
 
 ### Traders (14 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 128 | TradersEnabled | `goTradersEnabled` | `1` | YesNo |  | `IL_28AB` |
-| 2 | 129 | VendingEnabled | `goVendingEnabled` | `1` | YesNo |  | `IL_28EC` |
-| 3 | 127 | TraderHours | `goTraderHours` | `0` | TraderHourPresets |  | `IL_290B` |
-| 4 | 132 | TraderProtection | `goTraderProtection` | `0` | TraderArea |  | `IL_292D` |
-| 5 | 126 | TraderDialog | `goTraderDialog` | `1` | YesNo |  | `IL_294C` |
-| 6 | 65 | GlobalTSModifier | `goGlobalTSModifier` | `1` | LowDefaultHigh | yes | `IL_296F` |
-| 7 | 136 | TraderMaxTier | `goTraderMaxTier` | `-1` | ItemTierOptions |  | `IL_2991` |
-| 8 | 134 | TraderItemAbundance | `goTraderItemAbundance` | `1` | LowDefaultHigh |  | `IL_29B7` |
-| 9 | 138 | VendingItemAbundance | `goVendingItemAbundance` | `1` | LowDefaultHigh |  | `IL_29DD` |
-| 10 | 133 | TraderResetInterval | `goTraderResetInterval` | `-1` | TraderResetInterval |  | `IL_29FF` |
-| 11 | 137 | VendingResetInterval | `goVendingResetInterval` | `-1` | TraderResetInterval |  | `IL_2A21` |
-| 12 | 130 | TraderSellPrices | `goTraderSellPrices` | `1` | BarterValues |  | `IL_2A47` |
-| 13 | 131 | TraderBuyPrices | `goTraderBuyPrices` | `1` | BarterValues |  | `IL_2A6D` |
-| 14 | 135 | TraderBuyLimit | `goTraderBuyLimit` | `3` | StarterSkillPoints |  | `IL_2A8F` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 128 | TradersEnabled | Trading Enabled | `goTradersEnabled` | `1` | YesNo |  | `IL_28AB` |
+| 2 | 129 | VendingEnabled | Vending Machines Enabled | `goVendingEnabled` | `1` | YesNo |  | `IL_28EC` |
+| 3 | 127 | TraderHours | Trader Hours | `goTraderHours` | `0` | TraderHourPresets |  | `IL_290B` |
+| 4 | 132 | TraderProtection | Trader Protection | `goTraderProtection` | `0` | TraderArea |  | `IL_292D` |
+| 5 | 126 | TraderDialog | Trading Dialog | `goTraderDialog` | `1` | YesNo |  | `IL_294C` |
+| 6 | 65 | GlobalTSModifier | Global TraderStage | `goGlobalTSModifier` | `1` | LowDefaultHigh | yes | `IL_296F` |
+| 7 | 136 | TraderMaxTier | Trader Max Tier | `goTraderMaxTier` | `-1` | ItemTierOptions |  | `IL_2991` |
+| 8 | 134 | TraderItemAbundance | Trader Item Abundance | `goTraderItemAbundance` | `1` | LowDefaultHigh |  | `IL_29B7` |
+| 9 | 138 | VendingItemAbundance | Vending Item Abundance | `goVendingItemAbundance` | `1` | LowDefaultHigh |  | `IL_29DD` |
+| 10 | 133 | TraderResetInterval | Trader Reset Interval | `goTraderResetInterval` | `-1` | TraderResetInterval |  | `IL_29FF` |
+| 11 | 137 | VendingResetInterval | Vending Reset Interval | `goVendingResetInterval` | `-1` | TraderResetInterval |  | `IL_2A21` |
+| 12 | 130 | TraderSellPrices | Traders Sell Price | `goTraderSellPrices` | `1` | BarterValues |  | `IL_2A47` |
+| 13 | 131 | TraderBuyPrices | Traders Buy Price | `goTraderBuyPrices` | `1` | BarterValues |  | `IL_2A6D` |
+| 14 | 135 | TraderBuyLimit | Trader Buy Limit | `goTraderBuyLimit` | `3` | StarterSkillPoints |  | `IL_2A8F` |
 
 ### Tasks (10 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 139 | ChallengesEnabled | `goChallengesEnabled` | `1` | YesNo |  | `IL_2AC8` |
-| 2 | 118 | QuestsEnabled | `goQuestsEnabled` | `1` | YesNo |  | `IL_2B01` |
-| 3 | 140 | IntroChallengesEnabled | `goIntroChallengesEnabled` | `1` | YesNo |  | `IL_2B23` |
-| 4 | 119 | IntroQuestEnabled | `goIntroQuestEnabled` | `1` | YesNo |  | `IL_2B42` |
-| 5 | 120 | TraderToTraderQuestsEnabled | `goTraderToTraderQuestsEnabled` | `1` | YesNo |  | `IL_2B61` |
-| 6 | 124 | BuriedQuestsEnabled | `goBuriedQuestsEnabled` | `1` | YesNo |  | `IL_2B80` |
-| 7 | 125 | POIQuestsEnabled | `goPOIQuestsEnabled` | `1` | YesNo |  | `IL_2B9F` |
-| 8 | 122 | QuestsPerTier | `goQuestsPerTier` | `10` | QuestPerTier |  | `IL_2BBF` |
-| 9 | 123 | QuestProgressionDailyLimit | `goQuestProgressionDailyLimit` | `4` | QuestPerDay |  | `IL_2BDE` |
-| 10 | 121 | StarterSkillPoints | `goStarterSkillPoints` | `4` | StarterSkillPoints |  | `IL_2BFD` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 139 | ChallengesEnabled | Challenges Enabled | `goChallengesEnabled` | `1` | YesNo |  | `IL_2AC8` |
+| 2 | 118 | QuestsEnabled | Quests Enabled | `goQuestsEnabled` | `1` | YesNo |  | `IL_2B01` |
+| 3 | 140 | IntroChallengesEnabled | Intro Challenges Enabled | `goIntroChallengesEnabled` | `1` | YesNo |  | `IL_2B23` |
+| 4 | 119 | IntroQuestEnabled | Intro Quest Enabled | `goIntroQuestEnabled` | `1` | YesNo |  | `IL_2B42` |
+| 5 | 120 | TraderToTraderQuestsEnabled | Trader to Trader Quests | `goTraderToTraderQuestsEnabled` | `1` | YesNo |  | `IL_2B61` |
+| 6 | 124 | BuriedQuestsEnabled | Buried Quests Enabled | `goBuriedQuestsEnabled` | `1` | YesNo |  | `IL_2B80` |
+| 7 | 125 | POIQuestsEnabled | POI Quests Enabled | `goPOIQuestsEnabled` | `1` | YesNo |  | `IL_2B9F` |
+| 8 | 122 | QuestsPerTier | Quests per Tier | `goQuestsPerTier` | `10` | QuestPerTier |  | `IL_2BBF` |
+| 9 | 123 | QuestProgressionDailyLimit | Quests per Day | `goQuestProgressionDailyLimit` | `4` | QuestPerDay |  | `IL_2BDE` |
+| 10 | 121 | StarterSkillPoints | Starter Skill Points | `goStarterSkillPoints` | `4` | StarterSkillPoints |  | `IL_2BFD` |
 
 ### Misc (11 options)
 
-| # | id | Option | Label key | Default | Value set | New section | IL |
-|---|---|---|---|---|---|---|---|
-| 1 | 141 | VehicleFuelUsage | `goVehicleFuelUsage` | `1` | DamageValues |  | `IL_2C23` |
-| 2 | 142 | VehicleEntityDamage | `goVehicleEntityDamage` | `1` | DamageValues |  | `IL_2C49` |
-| 3 | 143 | VehicleBlockDamage | `goVehicleBlockDamage` | `1` | DamageValues |  | `IL_2C6F` |
-| 4 | 144 | VehicleSelfDamage | `goVehicleSelfDamage` | `1` | DamageValues |  | `IL_2C95` |
-| 5 | 145 | ElectricalOutput | `goElectricalOutput` | `1` | StaminaRegen | yes | `IL_2CBB` |
-| 6 | 146 | SillyCelebrate | `goSillyCelebrate` | `0` | Celebrate | yes | `IL_2CDD` |
-| 7 | 147 | SillyBigHeads | `goSillyBigHeads` | `0` | YesNo |  | `IL_2CFF` |
-| 8 | 148 | SillyTinyZombies | `goSillyTinyZombies` | `0` | YesNo |  | `IL_2D21` |
-| 9 | 150 | SillyLowGravity | `goSillyLowGravity` | `1` | Gravity |  | `IL_2D47` |
-| 10 | 149 | SillySounds | `goSillySounds` | `0` | YesNo |  | `IL_2D69` |
-| 11 | 151 | SillyBlackandWhite | `goSillyBlackandWhite` | `0` | YesNo |  | `IL_2D8B` |
+| # | id | Option | Literal | Label key | Default | Value set | New section | IL |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 141 | VehicleFuelUsage | Vehicle Fuel Usage | `goVehicleFuelUsage` | `1` | DamageValues |  | `IL_2C23` |
+| 2 | 142 | VehicleEntityDamage | Vehicle Entity Damage | `goVehicleEntityDamage` | `1` | DamageValues |  | `IL_2C49` |
+| 3 | 143 | VehicleBlockDamage | Vehicle Block Damage | `goVehicleBlockDamage` | `1` | DamageValues |  | `IL_2C6F` |
+| 4 | 144 | VehicleSelfDamage | Vehicle Self Damage | `goVehicleSelfDamage` | `1` | DamageValues |  | `IL_2C95` |
+| 5 | 145 | ElectricalOutput | Electrical Output | `goElectricalOutput` | `1` | StaminaRegen | yes | `IL_2CBB` |
+| 6 | 146 | SillyCelebrate | Celebrate Kills | `goSillyCelebrate` | `0` | Celebrate | yes | `IL_2CDD` |
+| 7 | 147 | SillyBigHeads | Big Heads | `goSillyBigHeads` | `0` | YesNo |  | `IL_2CFF` |
+| 8 | 148 | SillyTinyZombies | Tiny Zombies | `goSillyTinyZombies` | `0` | YesNo |  | `IL_2D21` |
+| 9 | 150 | SillyLowGravity | Gravity | `goSillyLowGravity` | `1` | Gravity |  | `IL_2D47` |
+| 10 | 149 | SillySounds | Silly Sounds | `goSillySounds` | `0` | YesNo |  | `IL_2D69` |
+| 11 | 151 | SillyBlackandWhite | Black and White | `goSillyBlackandWhite` | `0` | YesNo |  | `IL_2D8B` |
 
 
 ## 3. Labels, tooltips and the value text
@@ -345,8 +348,13 @@ order (`verified`):
    literal (the "Ranged Damage"-style English fallback).
 
 So a consumer needs the localization key **or** the ctor literal, and the `*`
-prefix means "missing localization". Three options override the key because
-they reuse an older pref label (`SetupOptions`, `verified`):
+prefix means "missing localization". The Literal column in section 2's category
+tables is that ctor literal: it is the string returned after the `*` when the
+key is absent, and each value is the `ldstr` push at the row's own IL address,
+not a display-name guess.
+
+Three options override the key because they reuse an older pref label
+(`SetupOptions`, `verified`):
 
 | id | Option | Label key | Description key | Source |
 |---|---|---|---|---|
@@ -551,10 +559,18 @@ code := <version> ( <option: 2 letters> <valueIndex: 1 letter> )*
 ```
 
 - `<version>` is `SandboxOptionManager.currentVersion`, set to `'A'` (65) in
-  `.cctor` (`IL_0043`-`IL_0045`). A code whose first char is not `'A'` is
-  rejected by `LoadOptionsFromCode` (**IL=68**) and by
-  `StoreOptionsInPresetFromCode` (**IL=82**), except that a user preset may omit
-  the version (`StoreOptionsInPresetFromCode` `IL_0000`-`IL_0024`).
+  `.cctor` (`IL_0043`-`IL_0045`). `LoadOptionsFromCode` (**IL=68**) rejects an
+  empty code and a code whose first char is not `'A'`
+  (`IL_0006`-`IL_0022`). The two-argument overload (**IL=78**) applies the same
+  check and also requires a non-null preset (`IL_0000`-`IL_001F`).
+  `StoreOptionsInPresetFromCode` (**IL=82**) applies the rejection only to a
+  user preset: it returns false when `IsUserPreset` is set and the code is
+  empty or starts with another character (`IL_0000`-`IL_0024`). A non-user
+  preset, which is the internal and mod path, continues in either case and,
+  when the code is non-empty, strips its first character as the version slot
+  (`IL_003B`-`IL_0042`), so a wrong first character is accepted there rather
+  than refused. The shipped Nomad difficulty preset is internal, and its empty
+  code is accepted by that branch.
 - The option group is base-26: `((c0 - 'A') * 26) + (c1 - 'A')`
   (`Alpha2ToIndex`, **IL=50**); ids 0..675 are representable. The currently
   used ids are 0..164, so the first letter is `A`..`G`.
@@ -582,7 +598,12 @@ fill a preset's `PresetValues` without touching live state. All three:
    (`IL_0020`-`IL_0026`); `StoreOptionsInPresetFromCode` also calls
    `ResetAllToDefault` on the live manager (`IL_0025`) before filling the
    preset, so loading a mod preset rebinds live state as a side effect;
-2. require the version char `'A'` (empty string returns false after the reset);
+2. on the live and two-argument paths, require the version char `'A'`; an empty
+   code returns false after `LoadOptionsFromCode` resets the live options, and
+   the two-argument path returns false before it clears the preset.
+   `StoreOptionsInPresetFromCode` requires the same only for a user preset; its
+   non-user branch accepts an empty code as all defaults and strips the first
+   character of a non-empty code (section 6.1);
 3. strip the version char, then read `count = stripped.Length / 3` groups;
 4. for each group, decode the id and index, look the option up by id, and only
    apply it when the id exists (`verified` in `LoadOptionsFromCode`) or when the
@@ -591,28 +612,34 @@ fill a preset's `PresetValues` without touching live state. All three:
 
 Consequences a consumer must reproduce:
 
-- A trailing partial group is ignored. The `ABEABTBBWADFP` template in
-  `sandbox_overrides.xml` is 14 chars, so 13 chars after the version, 4 groups,
-  and the last `P` is dropped.
+- A trailing partial group is ignored: `count = stripped.Length / 3`, and the
+  remainder after the last complete group is not read. A 14-character code is
+  the version plus 13 characters, so four groups are read and the thirteenth
+  character is dropped.
 - A repeated option id is last-wins in `LoadOptionsFromCode` (it just calls
   `SetValueFromIndex` twice) but the preset path calls
   `PresetValues.Add(id, index)`, so a repeated id with two valid indices throws
   `ArgumentException` (`verified` from the missing `ContainsKey` guard at
   `IL_00A6`-`IL_00B0`; whether a caller catches it is `not decoded`).
-- An invalid value index becomes the option's default in the live path and is
-  skipped entirely in the preset path.
+- An invalid value index becomes the option's default in the live path
+  (`SetValueFromIndex`) and is skipped entirely in the preset path
+  (`IsValidIndex`).
 - An unknown option id is skipped in the live path (no dictionary lookup on a
   missing key) and skipped in the preset path.
 - An empty code is all defaults. The shipped Nomad difficulty preset is exactly
   this (`code=""` in `tools/sandbox/sandbox_presets.xml`).
 
-The prefix template code decodes, under those rules, to `MeleeDamage=0.65`
-(group `ABE`: id 1, index 4) and `TerrainDamage=0.75` (`ADF`: id 3, index 5) in
-the **preset** path, where the invalid `ABT` (id 1, index 19) and `BBW` (id 27,
-index 22) groups are skipped. In the **live** path the invalid groups still run
-`SetValueFromIndex`, which falls back to the default, so `ABT` overwrites
-`MeleeDamage` back to 1.0 after `ABE` set it to 0.65 and `BBW` resets
-`DropOnDeath`. The template is a shape example (14 chars, not `1 + 3n`), not a
+The `ABEABTBBWADFP` template in `sandbox_overrides.xml` is 13 characters, so
+the version `A` is followed by exactly four groups and there is no trailing
+character. The groups are `BEA` (id 30, `EnemySpawnMode`, index 0, `false`;
+display `xuiNo`), `BTB` (id 45, `BiomeDayAnimalRespawn`, index 1, display
+`goVerySlow`), `BWA` (id 48, `BloodMoonFrequency`, index 0, display
+`goDisabled`) and `DFP` (id 83, `ResourceLootCount`, index 15).
+`LootAbundanceValues` has 14 members, indices 0..13, so `DFP` is out of range:
+the live path writes the option's default (1.0), and the preset path skips the
+group. The first `A` is the version char, not part of the first group; reading
+the string as `ABE`/`ABT`/`BBW`/`ADF` treats the version as an option letter and
+does not match `LoadOptionsFromCode`. The template is a shape example, not a
 stock preset. Do not ship it as a real preset.
 
 ### 6.3 Worked example: the Adventurer code
@@ -629,7 +656,11 @@ groups), because it does not change the block or terrain damage legs.
 | 3 | `AC` | 2 | `J` | 9 | `BlockDamage` | `DamageValues` | 1.5 |
 | 4 | `AD` | 3 | `J` | 9 | `TerrainDamage` | `DamageValues` | 1.5 |
 | 5 | `AR` | 17 | `F` | 5 | `IncomingDamage` | `DamageValues` | 0.75 |
-| 6 | `BN` | 39 | `C` | 2 | `ZombieFeralSense` | `ZombieFeralSense` | index 2 (`goZMNight`) |
+| 6 | `BN` | 39 | `C` | 2 | `AISmellMode` | `AISmellMode` | index 2 (`goZMJog`) |
+
+The last group is `AISmellMode`, not `ZombieFeralSense`: the option table puts
+`ZombieFeralSense` at id 38 (`BM`), so a code for its index 2 would end `BMC`.
+The dedicated config's `BNC` therefore sets `AISmellMode` to `goZMJog`.
 
 Re-encoding these six changed options in page order (0..3 and 17 are General,
 before 39 in Entities) gives the same string, so the dedicated default is
@@ -866,30 +897,37 @@ and `SandboxCode` (re-encoded on demand by `saveOptionsToCode`).
 
 ### 8.3 Option enable/disable graph
 
-`SetupOptions` builds 14 live `DisabledOptionsOnValue` links. The ctor is
+`SetupOptions` builds 14 `DisabledOptionsOnValue` links, 13 of which the page
+can fire. The ctor is
 `(SandboxOptions[] disabled, T value, bool inverted, bool alwaysShowValuesOnEnabled)`.
 `SandboxOptionManager.SetOption` evaluates the link when the owner's value is
 set, writes each listed option's `IsEnabled` and a `DisabledByText`, and
 `GetAlwaysShowOptions` exposes the list to the display so linked options stay
 visible in an in-game summary. The graph (`verified`, decoded from the
-`DisabledOptionsOnValue` newobj sites):
+`DisabledOptionsOnValue` newobj sites). `SkillGainRate`'s link is built but
+unreachable: its value set is 1..5 and the trigger is 0, so no page value can
+fire it. It stays in the graph as stock builds it:
 
-| Owner (id) | Trigger value | Disables | Always show |
-|---|---|---|---|
-| `StaminaUsage` (9) | 0 | `StaminaRegen` (10) | no |
-| `XPMultiplier` (18) | 0 | `ShowXP` (19) | no |
-| `SkillGainRate` (116) | 0 | `SkillPointsPerLevel` (117) | no |
-| `LoseItemsOnDeathType` (22) | 0 | `LoseItemsOnDeathCount` (23) | yes |
-| `DegradeItemsOnDeath` (24) | 0 | `DegradeAmountOnDeath` (25) | yes |
-| `EnemySpawnMode` (30) | 0 | `MaxEnemyTier` (43), `BiomeDayEnemyDensity` (46), `BiomeDayZombieRespawn` (44), `BiomeNightEnemyDensity` (158), `BiomeNightZombieRespawn` (156), `EntityDamage` (31), `EntityIncomingDamage` (42), `BlockDamageAI` (32), `BlockDamageAIBM` (33), `ZombieMove` (34), `ZombieMoveNight` (35), `ZombieFeralMove` (36), `ZombieBMMove` (37), `ZombieFeralSense` (38), `AISmellMode` (39), `ZombieRageChance` (41), `AllowZombieDigging` (40), `ZombiesEatAnimals` (47), `HeadshotMode` (16) | no |
-| `BloodMoonFrequency` (48) | 0 | `BloodMoonRange` (49), `BloodMoonEnemyCount` (51), `BloodMoonWarning` (50) | no |
-| `AirDropFrequency` (52) | 0 | `AirDropRandomTime` (54), `AirDropMarker` (53) | no |
-| `StormFreq` (57) | 0 | `StormWarning` (58) | no |
-| `ShowDayTime` (72) | 0 | `BloodMoonWarning` (50) | no |
-| `GlobalLootCount` (78) | 0 | `FoodLootCount` (79), `DrinkLootCount` (80), `MedicalLootCount` (81), `AmmoLootCount` (82), `ResourceLootCount` (83), `ArmorLootCount` (84), `MeleeLootCount` (85), `RangedLootCount` (86), `DukesLootCount` (87), `CraftingMagazinesLootCount` (88), `BookLootCount` (111), `TreasureMapChance` (89) | no |
-| `TradersEnabled` (128) | 0 | `TraderMaxTier` (136), `TraderItemAbundance` (134), `TraderResetInterval` (133), `TraderSellPrices` (130), `TraderBuyPrices` (131), `TraderBuyLimit` (135), `GlobalTSModifier` (65) | no |
-| `VendingEnabled` (129) | 0 | `VendingItemAbundance` (138), `VendingResetInterval` (137) | no |
-| `ChallengesEnabled` (139) | 0 | `IntroChallengesEnabled` (140) | no |
+| Owner (id) | Trigger value | Disables | Always show | Reachable |
+|---|---|---|---|---|
+| `StaminaUsage` (9) | 0 | `StaminaRegen` (10) | no | yes |
+| `XPMultiplier` (18) | 0 | `ShowXP` (19) | no | yes |
+| `SkillGainRate` (116) | 0 | `SkillPointsPerLevel` (117) | no | no |
+| `LoseItemsOnDeathType` (22) | 0 | `LoseItemsOnDeathCount` (23) | yes | yes |
+| `DegradeItemsOnDeath` (24) | 0 | `DegradeAmountOnDeath` (25) | yes | yes |
+| `EnemySpawnMode` (30) | 0 | `MaxEnemyTier` (43), `BiomeDayEnemyDensity` (46), `BiomeDayZombieRespawn` (44), `BiomeNightEnemyDensity` (158), `BiomeNightZombieRespawn` (156), `EntityDamage` (31), `EntityIncomingDamage` (42), `BlockDamageAI` (32), `BlockDamageAIBM` (33), `ZombieMove` (34), `ZombieMoveNight` (35), `ZombieFeralMove` (36), `ZombieBMMove` (37), `ZombieFeralSense` (38), `AISmellMode` (39), `ZombieRageChance` (41), `AllowZombieDigging` (40), `ZombiesEatAnimals` (47), `HeadshotMode` (16) | no | yes |
+| `BloodMoonFrequency` (48) | 0 | `BloodMoonRange` (49), `BloodMoonEnemyCount` (51), `BloodMoonWarning` (50) | no | yes |
+| `AirDropFrequency` (52) | 0 | `AirDropRandomTime` (54), `AirDropMarker` (53) | no | yes |
+| `StormFreq` (57) | 0 | `StormWarning` (58) | no | yes |
+| `ShowDayTime` (72) | 0 | `BloodMoonWarning` (50) | no | yes |
+| `GlobalLootCount` (78) | 0 | `FoodLootCount` (79), `DrinkLootCount` (80), `MedicalLootCount` (81), `AmmoLootCount` (82), `ResourceLootCount` (83), `ArmorLootCount` (84), `MeleeLootCount` (85), `RangedLootCount` (86), `DukesLootCount` (87), `CraftingMagazinesLootCount` (88), `BookLootCount` (111), `TreasureMapChance` (89) | no | yes |
+| `TradersEnabled` (128) | 0 | `TraderMaxTier` (136), `TraderItemAbundance` (134), `TraderResetInterval` (133), `TraderSellPrices` (130), `TraderBuyPrices` (131), `TraderBuyLimit` (135), `GlobalTSModifier` (65) | no | yes |
+| `VendingEnabled` (129) | 0 | `VendingItemAbundance` (138), `VendingResetInterval` (137) | no | yes |
+| `ChallengesEnabled` (139) | 0 | `IntroChallengesEnabled` (140) | no | yes |
+
+The `SkillGainRate` row's `no` under `Reachable` is the one link the page
+cannot fire; it is kept because `SetupOptions` builds it and the registry holds
+it.
 
 The `EnemySpawnMode` blob is a 19-entry static array
 (`<PrivateImplementationDetails>` `C200...`, block `IL_1B18`-`IL_1B2D`);
@@ -932,9 +970,9 @@ The shipped templates are `[A0A0A0]%0:[-] [E41215]%1[-]\n` for changed rows and
 `verified`: the 165-row registry and its page order, the 65 value sets and
 their display rules, the label/tooltip keys and the three overrides, the
 membership/default behaviour, the code grammar and both decode paths, the 14
-disable links, the XML preset attributes and override element, the pref/stat
-plumbing and package direction, the window sizes and controller names, and the
-templates' `%0`/`%1` substitution.
+disable links (one built but unreachable), the XML preset attributes and
+override element, the pref/stat plumbing and package direction, the window
+sizes and controller names, and the templates' `%0`/`%1` substitution.
 
 `inferred`: the visual effect of the separator padding (blank row between
 sections) from the padding arithmetic and the invisible separator template; the
@@ -945,7 +983,8 @@ it (the callback chain is verified, the user-visible timing is inferred).
 `not decoded`:
 
 - the V3.4.0 **dedicated** assembly's copy of these types (not installed on this
-  host; the client build was used, and the page is client-only);
+  host, so every claim in sections 6.1 to 6.3 and this section was read from the
+  client build; the page is client-only);
 - the writer of `GameStats.SandboxPreset = 70`. The V3.4.0
   `GameModeAbstract.Init` copies only pref 296 into stat 71; stat 70 is a
   persistent string in the table but no startup writer was found. The earlier
@@ -975,6 +1014,13 @@ then.
 
 ## Changelog
 
+- **2026-12-01:** Corrected section 6.2's `ABEABTBBWADFP` split (13 characters,
+  groups `BEA`, `BTB`, `BWA` and `DFP` after the version), section 6.3's last
+  Adventurer group (`BN` is id 39 `AISmellMode`, not `ZombieFeralSense` at 38),
+  and section 6.1's version-check wording (`StoreOptionsInPresetFromCode`
+  rejects an empty or non-`A` code only for a user preset). Added the 165
+  constructor name literals to the option tables, marked `SkillGainRate`'s link
+  unreachable, and confirmed the client-assembly provenance in section 9.
 - **2026-12-01:** First version. Reads the V3.4.0 b10 client assembly: the
   `SetupOptions` registry (165 options, 8 categories, page order), 65 value
   sets and their display keys, label/description resolution and the three key
