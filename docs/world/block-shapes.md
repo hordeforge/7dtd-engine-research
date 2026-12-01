@@ -3,8 +3,10 @@
 **Owns:** the `BlockShape` delegate family (the per-block geometry object that
 answers rotation, bounds, movement blocking, and mesh-emission questions for a
 `BlockValue`), the rotation-band model behind the `rawData` rotation bits, the
-`BlockFace` / `BlockFaceFlags` face math, the `BlockEntityData` spawned-object
-record, and the `BlockTrigger` POI wiring system (per-chunk trigger records,
+`BlockShapeNew` fbx part-name / face-mode encoding and the neighbour cull that
+the mesh generator applies to it, the `BlockFace` / `BlockFaceFlags` face math,
+the `BlockEntityData` spawned-object record, and the `BlockTrigger` POI wiring
+system (per-chunk trigger records,
 `TriggerManager` / `PrefabTriggerData` fan-out, `NetPackageBlockTrigger`, and
 the trigger-consuming `Block` virtuals).
 **Not:** the `BlockValue` word layout, `Block` flyweight registry, and the
@@ -304,6 +306,327 @@ cube is a cell some other shape or the block's own mesh drew, not this shape.
 The shape also answers `IsTerrain() == true`, the flag the id pipeline and the
 entity-decoration offset read through `block.shape.IsTerrain()`
 ([blocks.md](blocks.md), [entity-ai.md](../entities/entity-ai.md)).
+
+### 4.2 Shape model parts, face modes, and the neighbour cull
+
+A `BlockShapeNew` model is a face-slot list, not a mesh with all faces. Each
+LOD0 child of the model names the block face it belongs to and how that face
+interacts with the cell on the other side of it. The mesh generator then runs
+two emission passes: a neighbour-driven pass for the culling modes, and an
+owner-driven decorations pass for the free modes. This subsection decodes both.
+
+**Evidence.** Offsets are from `il/full-v3.1.0/_global/BlockShapeNew.il.txt`,
+`MeshGenerator.il.txt` and `BlockShape.il.txt` (the only bulk dump set here that
+carries `_global`). `BlockShapeNew::ParseModel` (IL=334), `isRenderFace`
+(IL=166), `getFacesDrawnFullBitfield` (IL=37), `renderDecorations` (IL=150),
+`MeshGenerator::CreateMesh` (IL=1083) and `MeshGenerator::DrawSide` (IL=396)
+were re-dumped from the shipped V3.4.0 client `Assembly-CSharp.dll` and are
+instruction-for-instruction identical; `BlockShapeNew::renderFace` is the one
+size that moved (V3.1.0 IL=2291, V3.4.0 IL=2283) with its Transparent branch at
+the same addresses. Part names are from
+`Data/Addressables/Standalone/shapes_assets_all.bundle`, read with `unityz`.
+
+#### Part-name encoding
+
+`ParseModel(MeshData, Arrays, Vector3)` (IL=334) walks the model root's children:
+
+| Child name | Effect |
+|---|---|
+| `Solid` | sets `MeshData.IsSolidCube`; no mesh |
+| `LOD0` | its children are the face parts (below) |
+| `Collider` | its children fill `colliderMeshes` by face character; mode suffixes are not parsed |
+| `SymType_0`, `SymType_2`, `SymType_3`, `SymType_4` | sets `MeshData.symTypeOverride` (see §2.1) |
+| `World` | ignored |
+
+For a LOD0 child, character 0 selects the face (`CharToFaceIndex`, IL=37,
+called at IL_00B1); the mesh is stored in `visualMeshes[face]` (IL_00D2..0x00D7). When
+the name is longer than two characters, characters from index 2 onward are read
+as mode characters (IL_0162 checks the length, IL_016F starts the loop at index
+2) and each recognized one overwrites that face's slot, so the last recognized
+character wins. Index 1 is not checked; the corpus convention is `_`. A name
+with no mode character leaves the slot at the enum default, `None`.
+
+Face characters (IL_0001..0x0049, values are `BlockFace`):
+
+| Char | Face | Value |
+|---|---|---:|
+| B | Bottom | 1 |
+| E | East | 5 |
+| M | Middle | 6 |
+| N | North | 2 |
+| S | South | 4 |
+| T | Top | 0 |
+| W | West | 3 |
+| any other | ignored | -1 |
+
+Mode characters (IL_0182..0x020F; enum values are verified from the V3.4.0
+client `EnumList`):
+
+| Char | `EnumFaceOcclusionInfo` | Value |
+|---|---|---:|
+| none | None | 0 |
+| P | Part | 1 |
+| F | Full | 2 |
+| A | Remove | 3 |
+| G | Continuous | 4 |
+| Y | RemoveIfAny | 5 |
+| O | OwnFaces | 6 |
+| H | HideIfSame | 7 |
+| T | Transparent | 8 |
+
+`Arrays` (`BlockShapeNew/MeshData/Arrays::.ctor`) allocates seven slots for
+`meshes`, `colliderMeshes` and `faceInfo`, one per `BlockFace` including
+`Middle`. A slot can therefore be `None` **and** have no mesh, which matters
+below: the default value alone does not say whether a part exists. `M`
+(`Middle`, value 6) is never requested by the six-face pass; only the
+decorations pass iterates it, so an `M` part is a free model piece. A `Full`
+`M` slot would set bit 6 (64) in the faces-drawn mask, which no consumer tests.
+
+#### The two emission paths
+
+| Mode | `isRenderFace` answer | Emitted by |
+|---|---|---|
+| None (0) | 0 | owner decorations pass, unconditionally when the slot mesh exists |
+| Part (1) | conditional, see below | neighbour-driven pass |
+| Full (2) | 1 | neighbour-driven pass |
+| Remove (3) | 0 iff the adjacent cell's mating mode is Remove | neighbour-driven pass |
+| Continuous (4) | 0 iff the adjacent cell is a non-child `BlockShapeNew` with the same `Block.MeshIndex` and a Full mating mode | neighbour-driven pass |
+| RemoveIfAny (5) | 1 iff the adjacent cell is air | neighbour-driven pass |
+| OwnFaces (6) | 0 iff the adjacent block type equals the own block type | owner decorations pass, gated |
+| HideIfSame (7) | 0 iff the adjacent block type and rotation both equal the own | neighbour-driven pass |
+| Transparent (8) | 1 (the switch has eight arms, 0..7; 8 takes the default) | owner decorations pass, into output mesh 2 and face slot 2 |
+
+`isRenderFace(BlockValue bv, BlockFace face, BlockValue adj)` (IL=166) first
+returns 0 for a multi-block child (IL_0000..0x000A) and for a face whose
+`visualMeshes` slot is null (IL_001E..0x0029). It then reads
+`faceInfo[convertRotationCached[bv.rotation, face]]` (IL_0032..0x003A) and
+switches at IL_003C. The mating face is `OppositeFace(face)` rotated by the
+**adjacent** cell's rotation (`convertRotationCached[adj.rotation,
+OppositeFace(face)]`).
+
+- **Part** (IL_00A6): returns 0 only when the adjacent cell is not a child, the
+  two blocks share `Block.MeshIndex`, the adjacent shape is a `BlockShapeNew`,
+  and either (a) both rotations and both `ShapeName`s match and the adjacent
+  mating slot is Part, or (b) the adjacent mating slot is Full. Every other
+  case returns 1, including a different shape, a different rotation, a
+  different mesh index, a child neighbour, or a non-`BlockShapeNew` neighbour.
+- **Remove** (IL_0068): returns 0 only when the adjacent shape is a
+  `BlockShapeNew` and its mating slot is Remove; otherwise 1.
+- **Continuous** (IL_0143): returns 1 for a child neighbour, a different
+  `Block.MeshIndex`, or a non-`BlockShapeNew` neighbour; otherwise returns 0
+  when the adjacent mating slot is Full, else 1.
+- **RemoveIfAny** (IL_01A4): returns 1 when the adjacent cell is air, else 0.
+- **OwnFaces** (IL_01AF): returns 0 when the adjacent block type equals the own
+  type, else 1.
+- **HideIfSame** (IL_01C1): returns 0 when both the block type and the rotation
+  match, else 1.
+- **None** (IL_0066) returns 0 and **Full** (IL_01E3) returns 1. The final
+  `IL_01E3: ldc.i4.1; ret` is also the default arm taken by Transparent.
+
+The decorations pass is `BlockShapeNew::renderDecorations` (IL=150), reached
+from `MeshGenerator.CreateMesh` at IL_0A8B through `Block.RenderDecorations`
+(IL=12) only when the cell is not a child and `shape.IsRenderDecoration()` is
+true (`BlockShapeNew` returns 1, IL=2). It loops over the seven slots, skips a
+null `visualMeshes` slot (IL_0024..0x002C), and acts on the slot's mode:
+
+- **None** and **Transparent** (IL_003B..0x004C): call `renderFace` for that
+  face unconditionally. For Transparent, `renderFace` itself (V3.4.0 IL=2283,
+  IL_002C..0x003C) rewrites the output to `MeshIndex = 2` and `face = North`
+  (2), so every Transparent part is drawn from the North slot of mesh 2
+  whatever face it was authored on.
+- **OwnFaces** (IL_0065..0x014A): fetch the neighbour in the face's direction
+  (`OffsetIForFace`). If the neighbour is not a full solid cube (non-child,
+  `IsSolidCube`, not terrain), gate on `(neighbourMask &
+  OppositeFaceFlag(face)) != 0`; a full solid cube skips that test and counts
+  as true. The face is drawn only when the gate passes and
+  `isRenderFace(bv, face, adj)` is true.
+- Every other mode is skipped here (IL_014F); those modes belong to the
+  neighbour-driven pass.
+
+`GetFaceInfo(bv, face)` (IL=10) is the editor-facing accessor: it returns
+`faceInfo[GetRotatedBlockFace(bv, face)]`. The mesh path does not call it.
+
+#### `getFacesDrawnFullBitfield`
+
+`BlockShapeNew::getFacesDrawnFullBitfield` (IL=37) builds a mask over the seven
+slots:
+
+```text
+mask = 0
+for i in 0..6:
+  local = convertRotationCached[bv.rotation, i]
+  if faceInfo[local] == Full: mask |= 1 << i
+```
+
+Bit `i` is world face `i`, and for the six cube faces `1 << i` is exactly the
+`BlockFaceFlag` bit (Top 1, Bottom 2, North 4, West 8, South 16, East 32), so
+the result doubles as a `BlockFaceFlag` mask. A `Full` Middle slot would set
+bit 64, which no consumer reads.
+
+| Shape | Mask |
+|---|---|
+| `BlockShape` base (IL=2) | 255, all six faces |
+| `BlockShapeBillboardAbstract` (IL=2) | 0 |
+| `BlockShapeInvisible` (IL=2) | 0 |
+| `BlockShapeTerrain` (IL=2) | 0 |
+| `BlockShapeWater` (IL=2) | 0 |
+| `BlockShapeNew` | only the faces whose part carries `F` (Full), rotated into world faces |
+
+The mask is a property of the **neighbour**, not of the face's owner. It is
+consumed by `MeshGenerator.CreateMesh` (IL_06C2) as the gate below and by
+`renderDecorations` (IL_0112) for OwnFaces. `BlockLiquidv2.HasHoles` reads the
+same mask to decide water holes.
+
+#### The `MeshGenerator` decision chain
+
+`MeshGeneratorMC2` is the marching-cubes terrain mesher, not the block mesher.
+It calls `MeshGenerator::CreateMesh` first (IL_000C) and then meshes density
+cells; it never reads a `BlockShape`. The block-shape pass is entirely in
+`MeshGenerator`:
+
+| Entry point | Chain |
+|---|---|
+| `MeshGeneratorMC2.CreateMesh` (IL=606) | `MeshGenerator::CreateMesh` at IL_000C |
+| `DynamicMeshChunkProcessor` | `MeshGenerator::GenerateMesh` at IL_008D |
+| `MeshGenerator.GenerateMesh` (IL=67) | `CreateMesh` at IL_0033 |
+| `ChunkCluster` | `GenerateMesh` at IL_011D |
+
+Inside `CreateMesh` (IL=1083), for each cell C:
+
+1. `mask = C.shape.getFacesDrawnFullBitfield(C.bv)` at IL_06C2.
+2. Four side gates, each of the form "if C's face g is **not** Full, draw the
+   neighbour across g's mating face":
+
+| C's face checked | Mask bit | DrawSide face | Neighbour fetched | Face drawn | IL |
+|---|---:|---|---|---|---|
+| South | 16 | North (2) | south | neighbour's North | IL_06F0, IL_0702 |
+| North | 4 | South (4) | north | neighbour's South | IL_0707, IL_0718 |
+| West | 8 | East (5) | west | neighbour's East | IL_071D, IL_072E |
+| East | 32 | West (3) | east | neighbour's West | IL_0733, IL_0745 |
+
+3. Top: if `mask & 1` is clear (IL_074A), fetch the cell above and call
+   `aboveShape.isRenderFace(aboveBV, Bottom, C.bv)` (IL_0780); on true,
+   `renderFace` draws the above cell's Bottom at `drawPos + up` (IL_080D).
+4. Bottom: if `mask & 2` is clear (IL_0812), fetch the cell below and call
+   `belowShape.isRenderFace(belowBV, Top, C.bv)` (IL_0848); on true,
+   `renderFace` draws the below cell's Top (IL_0922).
+5. Decorations at IL_098A, as above.
+
+`DrawSide` (IL=396) turns its face argument into the direction **opposite** the
+face normal (IL_0031..0x005C), fetches that neighbour, calls
+`neighbourShape.isRenderFace(neighbourBV, face, midBV)` (IL_01D2..0x01E7), and
+calls `renderFace` with the neighbour's value and the same face (IL_02CF). So
+the pass over C never draws C's own face: it draws the mating face of the
+neighbour across C's face. A face of cell X toward cell Y is emitted by Y's
+pass, gated by Y's mask bit for the mating face, and then decided by X's
+`isRenderFace` with Y as the adjacent block.
+
+The apparent "cull against a full cube" is the special case where the
+neighbour's mask is 255. A shaped neighbour can also set a bit, but only on a
+face whose part carries `F`; every other shaped face leaves the gate clear and
+the owner's mode decides.
+
+#### Worked example: the measured ramp shapes
+
+Shipped LOD0 part lists (verified with `unityz` on the V3.4.0 client bundle;
+the model is the `Model` property in `Config/shapes.xml`):
+
+| Shape | Model | LOD0 parts |
+|---|---|---|
+| cube | `Cube.fbx` | B_F, E_F, N_F, S_F, T_F, W_F |
+| cubeHalf | `cube_half.fbx` | B_F, E_P, N_P, S_P, T, W_P |
+| ramp | `ramp.fbx` | B_F, E_P, S_F, T, W_P |
+| rampIncline | `ramp_incline.fbx` | B_P, E_P, S, T, W_P |
+| rampInclineOutsideCnr | `ramp_incline_outside_CNR.fbx` | B, E_P, N, S_P, T |
+| rampOutsideCornerFull | `ramp_outside_corner.fbx` | B_F, E_P, N, S_P, T |
+
+`cubeHalf` shows the point immediately: its `T` part has no mode character, so
+it is `None`, but it has a mesh. It is therefore drawn by the decorations pass
+unconditionally. A `None` slot with no authored part is skipped before the mode
+test. `None` is not "never render"; it is "never render through the
+neighbour-driven pass".
+
+Rotation 3 is `AngleAxis(270, up)` in `rotationsToQuats` (§2.1).
+`convertRotation` applies the inverse quaternion to the world face normal, so
+at rotation 3 the world face is looked up in this local slot (inferred by
+arithmetic on the verified quaternion table):
+
+| World face | Local slot | Part slot name |
+|---|---|---|
+| Top | Top | T |
+| Bottom | Bottom | B |
+| North | East | E |
+| West | North | N |
+| South | West | W |
+| East | South | S |
+
+Applying that to the four measured shapes at rotation 3:
+
+| World face | rampIncline | rampInclineOutsideCnr | rampOutsideCornerFull | ramp |
+|---|---|---|---|---|
+| Top | T None (mesh) | T None (mesh) | T None (mesh) | T None (mesh) |
+| Bottom | B_P Part | B None (mesh) | B_F Full | B_F Full |
+| North | E_P Part | E_P Part | E_P Part | E_P Part |
+| West | no N part (null) | N None (mesh) | N None (mesh) | no N part (null) |
+| South | W_P Part | no W part (null) | no W part (null) | W_P Part |
+| East | S None (mesh) | S_P Part | S_P Part | S_F Full |
+
+The measured north/east boundaries of the outside-corner cells are therefore
+Part faces (`E_P` on the world North, `S_P` on the world East), not `None`
+faces. Whether stock emits each one depends on the neighbour's mask bit for its
+mating face and on the Part rule against that neighbour's shape, rotation and
+`Block.MeshIndex`. The neighbours' rotations are not part of the recorded case,
+so the four exact boundary decisions are **not decoded** here; the per-shape
+mode table above is the decoded input those decisions need. What is decoded is
+that stock emits the part mesh (`E_P`/`S_P`), never a synthesised full cell-face
+quad, for a shaped cell.
+
+The `None` top-versus-`None` hip contradiction resolves the same way: a `None`
+slot with a mesh renders (the top `T`), and a slot with no mesh is skipped
+before its default `None` is read. In the measured shapes the world South slot
+of `rampInclineOutsideCnr` and the world West slot of `ramp` are exactly such
+absent slots. If an observed hip face is not an absent slot, the remaining
+unknown is which shipped part fills that slot at that rotation, not a missing
+method: `renderDecorations` (IL=150) has no other suppression for `None`.
+
+#### Algorithm for a reimplementation
+
+Given cell X, its block shape and rotation, and face `f`, X emits face `f` as
+follows (all steps verified against the IL above):
+
+```text
+if X.isChild: return false
+slot = convertRotationCached[X.rotation, f]
+if X.visualMeshes[slot] is null: return false
+m = X.faceInfo[slot]
+if m == None or m == Transparent:
+    return true                      # owner decorations pass, no neighbour input
+N = neighbour(X, f)
+if m == OwnFaces:
+    gate = isFullSolidCube(N) or
+           (N.shape.getFacesDrawnFullBitfield(N.bv) & (1 << OppositeFace(f))) != 0
+    return gate and X.shape.isRenderFace(X.bv, f, N.bv)
+# Part, Full, Remove, Continuous, RemoveIfAny, HideIfSame
+if (N.shape.getFacesDrawnFullBitfield(N.bv) & bit(opposite(f))) != 0:
+    return false                     # neighbour claims the mating face as Full
+return X.shape.isRenderFace(X.bv, f, N.bv)
+```
+
+`isRenderFace` for the culling modes is the table above; the inputs it reads are
+X's block, rotation and slot mode, and N's block type, shape (`ShapeName`,
+`MeshIndex`, class), rotation and the rotated mating slot. A full solid cube
+neighbour is the mask-255 case and culls every face of X handled by the
+neighbour-driven pass (`Part`, `Full`, `Remove`, `Continuous`, `RemoveIfAny`,
+`HideIfSame`); it does **not** cull X's `None` or `Transparent` faces, which the
+decorations pass emits unconditionally, and it is a gate pass for `OwnFaces`.
+
+The decision is per owner, not per boundary: the plane between two shaped cells
+can carry X's face (emitted by N's pass) and N's face (emitted by X's pass).
+Neither cell "wins", and two coincident faces with opposite winding are normal
+output; backface culling makes them invisible from outside. The gate applies in
+both directions: X's `Part`/`Full`/... face is suppressed when N marks its
+mating face Full, and N's face is suppressed when X does, which is how two Full
+faces of the same material meet without interior geometry.
 
 ## 5. BlockFace and BlockFaceFlags
 
@@ -636,6 +959,7 @@ friends), `XUiC_TriggerProperties` (the in-game prefab editor UI that edits
 
 ## Changelog
 
+- **2026-12-01:** Added §4.2, the `BlockShapeNew` part-name and face-mode rule: the LOD0 `<face>_<mode>` encoding (B/E/M/N/S/T/W, P/F/A/G/Y/O/H/T), the nine `EnumFaceOcclusionInfo` values with the `isRenderFace` answer per mode, `getFacesDrawnFullBitfield` (only Full parts set a bit), the `MeshGenerator.CreateMesh` / `DrawSide` / `renderDecorations` decision chain, and the algorithm a reimplementation follows. Corrected the block mesher identity: `MeshGeneratorMC2` is the terrain mesher and delegates to `MeshGenerator` at IL_000C. Worked example over the shipped `rampIncline`, `rampInclineOutsideCnr`, `rampOutsideCornerFull` and `ramp` parts at rotation 3. The None top/None hip contradiction resolves as a null slot, not a mode gate.
 - **2026-08-11:** Trigger leaves IL re-verified: GetTriggerLayers IL=71, HandleNavObjects IL=25, RemovePrefabData IL=16, AddTriggeredBy IL=34, BlockTrigger.OnTriggered IL=27 / CheckIsTriggered IL=59, BlockTriggerDowngrade.OnTriggered IL=15, per-block OnTriggered: ActivateSwitch IL=24, GameEvent IL=60, Hazard IL=49, Light IL=26, TrapDoor IL=26, Downgrade IL=15, Composite IL=53, BlockHazard.IsHazardOn IL=29 / SetHazardState IL=15 (exact).
 - **2026-08-11:** Collision/sight IL re-verified: get_IsCollideMovement IL=7, IsMovementBlocked IL=70/90/94, FrontSidesFromPosition IL=70, BlockPoweredDoor IL=66, BlockCompositeTileEntity IL=44, IsSeeThrough IL=61 (Door IL=63, Composite IL=42), intersectRayWithBlock IL=45, Max/MinStepHeight IL=46/9, GetBlockFaceFromHitInfo IL=385 (exact).
 - **2026-08-11:** Trigger IL re-verified: Chunk.AddBlockTrigger IL=10, GetBlockTriggers IL=3, GetBlockTrigger IL=9, HasAnyTriggers IL=6, TriggerBlocks IL=17/27, HandleTrigger IL=41, PrefabTriggerData.Trigger IL=63/85/90, set_NeedsTriggerUpdate IL=26, HandleNeedTriggers IL=33, RefreshTriggers/RefreshTriggersForQuest/ResetTriggers IL=22, AddToUpdateList IL=10, RemoveFromUpdateList IL=11/26 (exact).
