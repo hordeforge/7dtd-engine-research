@@ -63,6 +63,7 @@ help:
 	@echo "make verify       - one-command gate: doc links, pins, readiness, facts, xml data (needs the live game)"
 	@echo "make verify-live  - the body of verify, after its ASM preflight; run verify, not this"
 	@echo "make regen-check  - regenerate-inventory check (needs mcs/mono + live DLL)"
+	@echo "make sandbox-fanout - gate the sandbox per-option fan-out table (docs only)"
 	@echo "make release-count - the commit count docs/releases/release-contract.md must state"
 
 tools:
@@ -146,6 +147,12 @@ bench-bodydiff:
 # the frame-entries inventories from the live DLL (needs mcs + mono).
 regen-check:
 	python3 "$(TOOLS)/tests/test_re_dump_regen.py"
+
+# Per-option fan-out gate: docs/admin/sandbox-options.md 5.1 covers all 165
+# SandboxOptions ids exactly once, each row naming a Type.Field + IL site or an
+# explicit exemption with a note. Document-only, so it also runs in test-docs.
+sandbox-fanout:
+	python3 "$(TOOLS)/tests/test_sandbox_option_fanout.py"
 
 # Static analysis gate: same commands in CI (ci.yml lint job). ruff reads
 # ruff.toml and mypy reads mypy.ini at the repo root; format --check keeps the
@@ -241,6 +248,7 @@ test-docs:
 	python3 "$(TOOLS)/tests/test_sandbox_preset_codes.py"
 	python3 "$(TOOLS)/tests/test_sandbox_preset_code_fuzz.py"
 	python3 "$(TOOLS)/tests/test_sandbox_zig_tables.py"
+	python3 "$(TOOLS)/tests/test_sandbox_option_fanout.py"
 	python3 "$(TOOLS)/tests/test_xml_pins_gate.py"
 	python3 "$(TOOLS)/tests/test_xml_pins_fuzz.py"
 	python3 "$(TOOLS)/tests/test_gate_unreadable_files.py"
