@@ -31,8 +31,8 @@ def loads_rejects(tooling: object) -> list[str]:
     bad: list[str] = []
     for literal in NON_FINITE:
         try:
-            tooling.loads_json(f'{{"behaviour": {{"world_water_level": {literal}}}}}')  # type: ignore[attr-defined]
-        except tooling.NonFiniteNumberError:  # type: ignore[attr-defined]
+            tooling.loads_json(f'{{"behaviour": {{"world_water_level": {literal}}}}}')  # ty: ignore[missing-attribute]
+        except tooling.NonFiniteNumberError:  # ty: ignore[missing-attribute]
             continue
         except Exception as exc:
             bad.append(f"{literal}: raised {type(exc).__name__}, want NonFiniteNumberError")
@@ -40,7 +40,7 @@ def loads_rejects(tooling: object) -> list[str]:
             bad.append(f"{literal}: accepted as a pin value")
     for literal in ("62.88", "0", "-1.5e-3", "1e5", "300"):
         try:
-            tooling.loads_json(f'{{"v": {literal}}}')  # type: ignore[attr-defined]
+            tooling.loads_json(f'{{"v": {literal}}}')  # ty: ignore[missing-attribute]
         except Exception as exc:
             bad.append(f"finite literal {literal} rejected: {exc}")
     return bad

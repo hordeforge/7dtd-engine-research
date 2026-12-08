@@ -246,7 +246,7 @@ def check_kill_group_fallback() -> None:
     if killpg is not None:
         del os.killpg
     try:
-        tooling.kill_child_group(_Child())  # type: ignore[arg-type]
+        tooling.kill_child_group(_Child())  # ty: ignore[invalid-argument-type]
     finally:
         if killpg is not None:
             os.killpg = killpg

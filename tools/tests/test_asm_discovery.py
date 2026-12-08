@@ -19,7 +19,7 @@ import contextlib
 import os
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -236,7 +236,7 @@ def check_broken_override() -> bool:
 
 
 @contextlib.contextmanager
-def env_var(name: str, value: str | None) -> "Iterator[None]":
+def env_var(name: str, value: str | None) -> "Generator[None]":
     """Set (or clear, for None) one environment variable for the block."""
     saved = os.environ.get(name)
     if value is None:
