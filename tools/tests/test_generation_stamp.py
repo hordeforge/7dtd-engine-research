@@ -30,6 +30,7 @@ import ast
 import os
 import re
 import sys
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -104,7 +105,7 @@ def stamp_with(value: str | None) -> str:
             os.environ[tooling.STAMP_ENV] = previous
 
 
-def cs_method_at(lines: list[str], index: int) -> str:
+def cs_method_at(lines: Sequence[str], index: int) -> str:
     """The C# method body containing `lines[index]`.
 
     The sources indent members two spaces and close them at that indent, so a

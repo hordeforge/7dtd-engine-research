@@ -1,0 +1,6 @@
+[environment]
+python-version = "3.12"
+extra-paths = ["tools", "tools/steam"]
+
+[analysis]
+allowed-unresolved-imports = ["UnityPy", "UnityPy.**", "dnfile", "dnfile.**", "dncil", "dncil.**"]

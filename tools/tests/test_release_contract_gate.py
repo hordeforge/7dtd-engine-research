@@ -85,7 +85,7 @@ def check(
 
 
 def expect(repo: Path, contract: Path, wanted: str, **kwargs: object) -> str:
-    out = check(repo, contract, **kwargs)  # type: ignore[arg-type]
+    out = check(repo, contract, **kwargs)  # ty: ignore[invalid-argument-type]
     assert wanted in out, f"expected {wanted!r} in:\n{out}"
     return out
 

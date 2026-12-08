@@ -49,8 +49,9 @@ def main() -> None:
         help="directory for the extracted ta_*.xml files (default: tools/sandbox/atlas)",
     )
     args = ap.parse_args()
-    if IMPORT_ERROR:
-        ap.error(f"missing dependency {IMPORT_ERROR.name!r}; run uv sync --locked")
+    if UnityPy is None:
+        missing = IMPORT_ERROR.name if IMPORT_ERROR else "UnityPy"
+        ap.error(f"missing dependency {missing!r}; run uv sync --locked")
 
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)

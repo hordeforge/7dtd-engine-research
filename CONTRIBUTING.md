@@ -11,16 +11,16 @@ itself starts at [`docs/INDEX.md`](docs/INDEX.md); the method is
 A clone, a Python 3 interpreter, and `make`. The gates use PEP 604 unions in
 runtime annotations, so 3.10 is the floor; the interpreter they are written
 against is pinned in [`.python-version`](.python-version) (3.12, the one the
-`mypy` config and the CI runner use). Nothing else is needed for the DLL-free
+`ty` config and the CI runner use). Nothing else is needed for the DLL-free
 gates, which is all CI runs.
 
 | For | You need | How to get it |
 |---|---|---|
 | `make test-docs` | python3 | the interpreter on `PATH` |
-| `make lint` | `ruff`, `mypy`, `shellcheck`, `yamllint` | `uv tool install ruff==0.16.4`, `uv tool install mypy==2.3.1`, `uv tool install yamllint==1.38.0`; any recent `shellcheck` package |
+| `make lint` | `ruff`, `ty`, `shellcheck`, `yamllint` | `uv tool install ruff==0.16.4`, `uv tool install ty==2.3.1`, `uv tool install yamllint==1.38.0`; any recent `shellcheck` package |
 | `make tools`, `make census`, `make test`, `make verify` | mono with `mcs`, a pinned `Mono.Cecil.dll`, the game | see below |
 
-`make lint` refuses a `ruff`, `mypy`, or `yamllint` whose version is not the CI
+`make lint` refuses a `ruff`, `ty`, or `yamllint` whose version is not the CI
 pin, and prints the pin to install. Keep the local version and the pin in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) in step: the rules drift
 between releases, so an unpinned local run is not a preview of CI.
@@ -42,7 +42,7 @@ The third-party Python imports are confined to `tools/sandbox/` and
 make help                                  # every target, and which need the game
 make gate NAME=test_doc_link_integrity.py  # one gate, while iterating on it
 make test-docs                             # the full DLL-free suite (what CI runs)
-make lint                                  # ruff + mypy --strict + shellcheck + yamllint
+make lint                                  # ruff + ty check + shellcheck + yamllint
 ```
 
 `make gate` takes the filename exactly as [`tools/README.md`](tools/README.md)

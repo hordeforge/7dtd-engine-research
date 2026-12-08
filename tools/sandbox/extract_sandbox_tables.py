@@ -63,6 +63,9 @@ def is_ldcr4(ins: Any) -> bool:
 
 
 def extract(pe: Any) -> dict[str, Any]:
+    if Token is None or read_method_body_from_bytes is None:
+        msg = "dncil is required to parse sandbox options"
+        raise RuntimeError(msg)
     md = pe.net.mdtables
 
     def s(x: object) -> str:
@@ -157,11 +160,11 @@ def extract(pe: Any) -> dict[str, Any]:
                 val, idx = ldc4_val(insns[k - 1]), ldc4_val(insns[k - 2])
                 if val is not None and idx is not None:
                     pairs.append((idx, val))
-            elif opk == "stelem.r4":
-                if is_ldcr4(insns[k - 1]):
-                    idx = ldc4_val(insns[k - 2])
-                    if idx is not None:
-                        pairs.append((idx, insns[k - 1].operand))
+            elif opk == "stelem.r4" and is_ldcr4(insns[k - 1]):
+                idx = ldc4_val(insns[k - 2])
+                operand = insns[k - 1].operand
+                if idx is not None and isinstance(operand, float):
+                    pairs.append((idx, operand))
             if opk == "stfld" or opk in ("call", "callvirt", "newobj"):
                 break
             k += 1
@@ -185,26 +188,27 @@ def extract(pe: Any) -> dict[str, Any]:
                     break
                 k -= 1
             vstype = "float" if "Float" in owner else "int" if "Int" in owner else "bool"
-            arr = None
+            arr: list[float] | None = None
             if vstype != "bool":
                 j = i + 1
                 while j < min(i + 80, n):
                     opj = insns[j].opcode.name
+                    operand = insns[j].operand
                     if opj == "callvirt":
                         break
                     if (
                         opj == "stfld"
-                        and isinstance(insns[j].operand, Token)
-                        and (insns[j].operand.value & 0xFFFFFF) in VALUES_FIELDS
+                        and isinstance(operand, Token)
+                        and (operand.value & 0xFFFFFF) in VALUES_FIELDS
                     ):
                         break
                     if (
                         opj == "ldtoken"
-                        and isinstance(insns[j].operand, Token)
+                        and isinstance(operand, Token)
                         and j + 1 < n
                         and insns[j + 1].opcode.name == "call"
                     ):
-                        frid = insns[j].operand.value & 0xFFFFFF
+                        frid = operand.value & 0xFFFFFF
                         m = j - 2
                         while m > i and insns[m].opcode.name not in (
                             "newarr",
@@ -230,13 +234,14 @@ def extract(pe: Any) -> dict[str, Any]:
                     j = i + 1
                     while j < min(i + 80, n):
                         opj = insns[j].opcode.name
-                        if opj == "newarr" and isinstance(insns[j].operand, Token):
-                            elem = insns[j].operand.value & 0xFFFFFF
+                        operand = insns[j].operand
+                        if opj == "newarr" and isinstance(operand, Token):
+                            elem = operand.value & 0xFFFFFF
                             if elem in ELEM_TYPEREF:
                                 cnt = find_newarr_len(j)
                                 pairs = inline_stelem(j + 1)
                                 if pairs and cnt:
-                                    arr = [0] * cnt
+                                    arr = [0 for _ in range(cnt)]
                                     for idx, val in pairs:
                                         if 0 <= idx < cnt:
                                             arr[idx] = val
@@ -312,8 +317,9 @@ def main() -> None:
     ap.add_argument("dll", help="path to the stock Assembly-CSharp.dll")
     ap.add_argument("--out", help="write the JSON here instead of stdout (atomic replace)")
     args = ap.parse_args()
-    if IMPORT_ERROR:
-        ap.error(f"missing dependency {IMPORT_ERROR.name!r}; run uv sync --locked")
+    if dnfile is None:
+        missing = IMPORT_ERROR.name if IMPORT_ERROR else "dnfile"
+        ap.error(f"missing dependency {missing!r}; run uv sync --locked")
     pe = dnfile.dnPE(args.dll)
     out = extract(pe)
     if args.out:

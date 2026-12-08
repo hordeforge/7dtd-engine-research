@@ -22,7 +22,7 @@ on its own (`make gate NAME=test_doc_link_integrity.py`, or
 `python3 tools/tests/test_doc_link_integrity.py`;
 DLL-dependent scripts auto-discover your game install). `make help` lists the
 targets and which ones need the game. `make lint` is the
-static-analysis gate: `ruff` check + format, `mypy --strict`, `shellcheck`,
+static-analysis gate: `ruff` check + format, `ty check`, `shellcheck`,
 and `yamllint` over the repo's own YAML, all on the versions pinned in the CI
 workflow. Machine-checked stock
 facts (constants + LiteNetLib wire + XML data) live in
