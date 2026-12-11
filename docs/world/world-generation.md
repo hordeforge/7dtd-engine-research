@@ -166,8 +166,11 @@ flowchart TB
 ```
 
 `GenerateFromUI` / `FinishForPreview` are the client-editor variants of the same
-driver (they attach a `XUiC_WorldGenerationPreview`); on the server
-`PreviewWindow` is null and all progress goes to the log only.
+driver (they attach a `XUiC_WorldGenerationPreview`). On the server
+`PreviewWindow` is null (`<GenerateFromServer>d__115::MoveNext` `IL_002B`) and
+the worker's progress messages are **not** logged: `SetMessage` returns before
+the `Log.Out` line unless its `_logToConsole` flag is set, and the only caller
+that sets it is the opening line. §4.3 lists what does reach a consumer.
 
 ---
 
@@ -1582,16 +1585,21 @@ loop:
    `Rand.PeekSample()`.
 
 Progress messages: `SetMessage(msg, logToConsole, ignoreCancel)` writes to the
-preview window if present and `Log.Out` otherwise (dedicated = log only);
-workers rate-limit via `IsMessageElapsed` (600 ms `messageMS` window). When
-`IsCanceled` is set, messages display `Canceling...` and `GenerateTask` returns
-at the next stage boundary check.
+preview window when one is attached; on a dedicated server it writes no UI and
+logs only when `logToConsole` is true (`<SetMessage>d__195::MoveNext` `IL_009F`,
+`IL_018B`..`IL_01BA`). The worker's messages arrive as `SetTaskMessage` ->
+`taskMessage` -> `TaskMessageUpdate` -> `SetMessage(..., false, false)`, so they
+are dropped on a dedicated server. The one rate limit is `IsMessageElapsed`
+(600 ms `messageMS` window), called only from `HighwayPlanner::ConnectSelf`
+`IL_0102`, not by `TaskMessageUpdate`. When `IsCanceled` is set, messages
+display `Canceling...` and `GenerateTask` returns at the next stage boundary
+check. §4.3 is the ordered phase and denominator table.
 
 ```mermaid
 stateDiagram-v2
   [*] --> Init: GenerateFromServer -> GenerateData
   Init --> Generating: Task(GenerateTask).Start()
-  Generating --> Generating: poll 0.1 s +<br/>TaskMessageUpdate (600 ms throttle)
+  Generating --> Generating: poll 0.1 s +<br/>TaskMessageUpdate
   Generating --> Faulted: task.IsFaulted -> log + IsCanceled
   Generating --> Canceled: IsCanceled (UI cancel, server never)
   Generating --> Serializing: task.IsCompleted -> GC collect
@@ -1616,6 +1624,117 @@ stateDiagram-v2
 
 Fault propagation from nested tasks is explicit: `ThrowIfTaskFaulted(task,
 name)` rethrows on the worker, which the driver converts to the Faulted state.
+
+### 4.3 Progress reporting: ordered phases and denominators
+
+The short answer for a consumer is that stock has **no global progress
+fraction**. There is no work total, no per-stage weight, and no method that sums
+the stage counters. Every percentage in the assembly is local to one stage and
+resets when the next stage starts; the client preview window is an ordinal
+`PreviewStep` enum, not a bar (`XUiC_WorldGenerationPreview::ShowPreview` IL=9).
+
+The dedicated server reports even less. `GenerateFromServer` sets
+`PreviewWindow` to null (`<GenerateFromServer>d__115::MoveNext` `IL_002B`), and
+the only `SetMessage` call in the server path that passes
+`logToConsole = true` is the opening `xuiWorldGenerationGenerating` line
+(`<GenerateData>d__120::MoveNext` `IL_0066`..`IL_0078`). The worker's updates
+go `SetTaskMessage` -> `taskMessage` -> `TaskMessageUpdate` ->
+`SetMessage(..., false, false)`
+(`<TaskMessageUpdate>d__193::MoveNext` `IL_0028`). In `SetMessage`, a dedicated
+server takes the `GameManager::get_IsDedicatedServer` branch at `IL_009F` and
+lands at `IL_018B`, where `Log.Out` is guarded by `_logToConsole`
+(`IL_0191`..`IL_019B`). The task messages are therefore not written to a
+dedicated log, and no `NetPackage*` type references `WorldBuilder` (V3.4.0
+`RefScan` sweep: the only external referrers are `MainMenuMono`,
+`PrefabPreviewManager`, `UserDataManagement`, `WorldPreviewTerrain` and the
+`XUiC_WorldGeneration*` types), so a remote client has nothing to read. The log
+carries the opening line, direct `Log.Out` stage markers such as
+`generateBiomeTiles start at ...` and `GenerateTerrainFromTiles ... start`, and
+the final `RWG final in ...` line, but no percentage and no stage denominator.
+
+The table below is the execution order of the single `GenerateTask` worker plus
+the serialize/save phases that follow it. `Weight` is the phase-local
+denominator the code actually uses, not a cross-stage weight. `none` means the
+phase emits no progress at all, which is a decoded fact (no `SetTaskMessage`
+call and no count in its `Log.Out` lines).
+
+| # | Phase | Site | Progress surface | Weight / denominator (code-derived) |
+|---:|---|---|---|---|
+| 1 | Generate biome tiles | `WorldBuilder::GenerateBiomeTiles` IL=436 | none | none; silent, no message and no count in its log line |
+| 2 | Generate terrain tiles | `WorldBuilder::GenerateTerrainTiles` IL=385 | none | none; silent |
+| 3 | Base stamps: terrain border, radiation, biome | `WorldBuilder::GenerateBaseStamps` IL=167, messages `IL_011F`, `IL_0139`, `IL_0147` | `Creating terrain and biome stamps`, `Creating terrain stamps`, `Creating biome stamps` | 3 tasks (`terrainBorderTask`, `radTask`, one `biomeTask`); the message names which are unfinished, with no count or fraction |
+| 4 | Terrain from tiles, world tile 1024 | `WorldBuilder::GenerateTerrainFromTiles` IL=283, message `IL_008E`; first call from `GenerateTerrain` `IL_0106` | `Generating Terrain: {0}%` (`xuiRwgGeneratingTerrain`) | `(WorldSize/256)^2` tiles; the loop advances `_tileSize/256` = 4 per axis, so it emits `(WorldSize/1024)^2` updates and tops out at 6 percent for WorldSize 8192 |
+| 5 | Terrain from tiles, tile 512 | same method, second call from `GenerateTerrain` `IL_0112` | same message | same denominator; step 2 per axis, `(WorldSize/512)^2` updates, tops out at 25 percent |
+| 6 | Terrain from tiles, tile 256 | same method, third call from `GenerateTerrain` `IL_011E` | same message | same denominator; step 1 per axis, `(WorldSize/256)^2` updates, reaches 100 percent |
+| 7 | Write biome and radiation stamps | `WorldBuilder::DrawBiomeRadStampsToMaps` IL=54, message `IL_0037` | `Writing Stamps To Map` | 2 tasks (`biomeTask`, `radnwatTask`); no fraction |
+| 8 | Load prefabs, only when Towns or Wilderness is non-zero | `PrefabManagerData::LoadPrefabs` IL=108, log `IL_00EE` | log line `LoadPrefabs {loaded} of {total} in {s} s` | prefabs; a loaded/total pair in `Log.Out` only, not a `SetTaskMessage` |
+| 9 | Build the street-tile grid | `WorldBuilder::InitStreetTiles` IL=62 | none | none |
+| 10 | Town planning, only when Towns is non-zero | `TownPlanner::Plan` IL=817, message `IL_00E5` | `Town planning {name}` | one message per township id in `townshipSpawnInfos`; `{name}` is `TownshipData.Name` only when `Application.isEditor` is true (`IL_00D0`), so a dedicated build gets no name, index or total |
+| 11 | Terrain last: lakes, rivers, canyons, craters, stamp write, water cleanup | `WorldBuilder::GenerateTerrainLast` IL=154, messages `IL_00CE`, `IL_00EC`, `IL_00FA`, `IL_0132` | `Writing terrain stamps to map`, `Writing water stamps to map`, `Writing terrain and water stamps to map`, `Cleaning up water map data` | 2 tasks (`terrainTask`, `waterTask`); then `ClearWaterUnderTerrain` loops `waterLayer.Stamps.Count`; no fraction |
+| 12 | Smooth street tiles | `POISmoother::SmoothStreetTiles` IL=83, message `IL_0089` | `Smoothing street tiles {0}%` | `StreetTileMapWidth^2` street tiles, `StreetTileMapWidth = WorldSize/150`; emitted once per row, `RoundToInt(100 * done / total)` |
+| 13 | Wilderness POIs, only when Wilderness is non-zero | `WildernessPlanner::Plan` IL=180, message `IL_0119` | `Generating Wilderness POIs: {0}%` | the count for the current biome (`GetCount("<biome>_wilderness", ...)`, default 200); `FloorToInt(100 * (1 - remaining/count))`, reset for each of the 5 biomes, so it restarts 5 times and never reaches 100 |
+| 14 | Smooth wilderness terrain | `WorldBuilder::SmoothWildernessTerrain` IL=32 | none | none |
+| 15 | Township height mask | `WorldBuilder::CalcTownshipsHeightMask` IL=103 | none | none |
+| 16 | Highways, only when Towns or Wilderness is non-zero | `HighwayPlanner::Plan` IL=93, `HighwayPlanner::RunTownshipDirtRoads` IL=266, messages `IL_0011`, `IL_0039`, `IL_0073`, `IL_0182`, `IL_0138` | `Highways`, `Highways: Connections`, `Highways: Town Exits Self {name}`, `Highways: Township {i} of {n}`, `Town Exits {count}` | `{i} of {n}` is the 1-based dirt-road township number over that township count; `Town Exits {count}` counts path points scanned, emitted every tenth, with no total; `{name}` is editor-only |
+| 17 | Spawn township prefabs | `TownPlanner::SpawnPrefabs` IL=33 | none | none |
+| 18 | Wilderness paths, only when Wilderness is non-zero | `WildernessPathPlanner::Plan` IL=383, messages `IL_018B`, `IL_0354` | `Wilderness Paths {0}%` | `WildernessPathInfos.Count` wilderness POIs; first loop `index*50/count`, second `index*50/count + 50`, so 0 to 49 then 50 to 99, never 100 |
+| 19 | Player spawns | `WorldBuilder::CalcPlayerSpawnTiles` IL=14, `WorldBuilder::CreatePlayerSpawn` IL=129 | none | 12 spawns; the loop is `GenerateTask` `IL_0111`..`IL_016C`, with no message |
+| 20 | Draw roads | `WorldBuilder::DrawRoads` IL=91, messages `IL_005D`, `IL_00AB` | `Draw Roads`, `Draw Roads: Wilderness {0}%`, `Draw Roads: {0}%` | `wildernessPaths.Count` then `highwayPaths.Count`; `100 * index / count` is computed before the index increments, so each pass starts at 0, stops below 100, and the second pass restarts at 0 |
+| 21 | Smooth road terrain, only when Towns or Wilderness is non-zero | `WorldBuilder::SmoothRoadTerrain` IL=69, message `IL_0076` | `Smooth Road Terrain`, `Smooth Road Terrain {count}` | count is `Data.messageCnt`: 6 highway passes (`0..5`), then set to 100 and 30 blend passes (`100..129`); a pass counter, not a percentage |
+| 22 | Clean up path lists | `WorldBuilder::GenerateTask` IL=203, `IL_01BF`..`IL_0238` | none | none |
+| 23 | Finalize water | `WorldBuilder::FinalizeWater` IL=23 | none | none |
+| 24 | Serialize outputs | `<SerializeData>d__123::MoveNext` IL=342, message `IL_02D9` | `Serializing: {names}` | 9 threaded serializers; each poll names up to 3 still-unfinished ones (`Take(3)` `IL_024F`), with no count or fraction |
+| 25 | Terrain and serialize completion log | `<GenerateData>d__120::MoveNext` IL=211, `IL_01FB` | log `RWG final in {m}:{ss}, r={x}` | none; terrain generation and serialization are done, `SaveData` has not run yet |
+| 26 | Save outputs | `<SaveData>d__126::MoveNext` IL=444, message `IL_0436` | `Saving: {names}` | 9 threaded serializers; each poll names up to 3 unfinished outputs, with no fraction |
+| 27 | Commit save data | `SaveData` closure `CommitSaveWithMessageCo` `IL_0092`; callback `<SaveData>b__8` `IL_0003` | `Commit Progress: {0}` (`xuiDmCommitProgress`, formatted `P1`) | a 0..1 fraction supplied by `ISaveDataManager::CommitCoroutine`; the unit inside the save manager is `not decoded` here |
+
+**Cross-stage weight: `not decoded`.** No method sums rows 1..27 or stores a
+whole-run percentage; tile counts, prefab counts, path counts and pass counters
+are never reduced to a common unit. A consumer cannot derive a bar that spans
+the pipeline from this assembly. If the port wants a bar with real weights it
+has to instrument its own stages; the only stock-ordinal signal it can copy is
+the preview enum below.
+
+**Preview step (client-side ordinal).** `previewStepOfTask` is set to
+`Biome` (1) at the end of `GenerateTerrain` (`IL_0125`) and to `Terrain` (2)
+after `GenerateTerrainLast` in `GenerateTask` (`IL_007D`); nothing sets
+`Done` (3). The poll in `GenerateData` increments `previewStep` by one only
+while a `PreviewWindow` is attached (`<GenerateData>d__120::MoveNext`
+`IL_00F0`..`IL_011C`), so the server never advances it, and the client sees at
+most the sequence Start=0 -> Biome=1 -> Terrain=2, never Done. Treating
+`previewStep/3` as a bar is an ordinal mapping, not a work-proportional
+fraction. `PreviewStep.Done` is verified never assigned in this build, so it is
+not a reachable server state; no other client path is known to set it.
+
+**Chunks are not a unit here.** The RWG job ends when the output files are
+written §5; chunk generation is the later runtime load through
+`ChunkProviderGenerateWorldFromRaw`, owned by
+[`world-chunks.md`](../world/world-chunks.md). No RWG progress message counts
+chunks.
+
+**Log markers for a stock-faithful consumer.** A log follower can parse the
+opening `WorldGenerator:` line and the direct `Log.Out` stage markers
+(`generateBiomeTiles start`, `GenerateTerrainTiles start`, `GenerateBaseStamps
+start`, `GenerateTerrainFromTiles <type>, start`, `DrawBiomeRadStampsToMaps
+end`, `GenerateTerrainLast done`, `DrawRoads in`, `Smooth Road Terrain in`,
+`LoadPrefabs {n} of {m}`, `RWG SerializeData ...`, `RWG SaveData in ...`,
+`RWG final in ...`). These mark boundaries; they carry no tile, prefab or task
+fraction, so they support a step list, not a bar.
+
+Grade: read from V3.4.0 IL (`GenerateTask` IL=203, `GenerateTerrain` IL=128,
+`GenerateTerrainFromTiles` IL=283, `GenerateBaseStamps` IL=167,
+`GenerateTerrainLast` IL=154, `SmoothRoadTerrain` IL=69, `DrawRoads` IL=91,
+`POISmoother::SmoothStreetTiles` IL=83, `WildernessPlanner::Plan` IL=180,
+`WildernessPathPlanner::Plan` IL=383, `HighwayPlanner::Plan` IL=93 and
+`RunTownshipDirtRoads` IL=266, `TownPlanner::Plan` IL=817, the three iterator
+bodies, the `CommitSaveWithMessageCo` site `IL_0092`, the `<SaveData>b__8`
+callback IL=5, and
+`<SetMessage>d__195::MoveNext` IL=163). The percent formulas and constants are
+transcribed from the IL; the `WorldSize` arithmetic examples use the default
+8192 stated in §2. `not decoded`: the unit inside
+`ISaveDataManager::CommitCoroutine` (its 0..1 value is read, its denominator is
+inside the save manager) and any cross-stage weight. `PreviewStep.Done` is
+verified never assigned, not merely undecoded.
 
 ---
 

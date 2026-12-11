@@ -64,6 +64,7 @@ help:
 	@echo "make verify-live  - the body of verify, after its ASM preflight; run verify, not this"
 	@echo "make regen-check  - regenerate-inventory check (needs mcs/mono + live DLL)"
 	@echo "make sandbox-fanout - gate the sandbox per-option fan-out table (docs only)"
+	@echo "make worldgen-progress - gate the RWG progress phase table (docs only)"
 	@echo "make release-count - the commit count docs/releases/release-contract.md must state"
 
 tools:
@@ -153,6 +154,11 @@ regen-check:
 # explicit exemption with a note. Document-only, so it also runs in test-docs.
 sandbox-fanout:
 	python3 "$(TOOLS)/tests/test_sandbox_option_fanout.py"
+
+# RWG progress phase table: docs/world/world-generation.md 4.3 is the ordered
+# consumer list, so the row count and every row's citation are pinned.
+worldgen-progress:
+	python3 "$(TOOLS)/tests/test_worldgen_progress_table.py"
 
 # Static analysis gate: same commands in CI (ci.yml lint job). ruff reads
 # ruff.toml and ty reads ty.toml at the repo root; format --check keeps the
@@ -249,6 +255,7 @@ test-docs:
 	python3 "$(TOOLS)/tests/test_sandbox_preset_code_fuzz.py"
 	python3 "$(TOOLS)/tests/test_sandbox_zig_tables.py"
 	python3 "$(TOOLS)/tests/test_sandbox_option_fanout.py"
+	python3 "$(TOOLS)/tests/test_worldgen_progress_table.py"
 	python3 "$(TOOLS)/tests/test_xml_pins_gate.py"
 	python3 "$(TOOLS)/tests/test_xml_pins_fuzz.py"
 	python3 "$(TOOLS)/tests/test_gate_unreadable_files.py"
