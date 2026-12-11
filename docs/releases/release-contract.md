@@ -152,7 +152,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**85 commits after `v3.4.0` (2026-11-05) as of 2026-12-01.** The build retarget this
+**86 commits after `v3.4.0` (2026-11-05) as of 2026-12-11.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -164,6 +164,14 @@ section described is published under the tag and in
   `DropOnDeath` mix-up from the IL. `tools/tests/test_sandbox_option_fanout.py`
   keeps all 165 ids, sites and option names in step with
   `docs/gameplay/sandbox-options-page.md` 2.
+
+- RWG progress reporting is written down in `docs/world/world-generation.md`
+  4.3: 27 ordered phases with the stage-local denominator each uses, the
+  correction that a dedicated server logs only the opening line because the
+  worker messages are suppressed, the save commit's 0..1 progress, and the
+  `not decoded` cross-stage weight.
+  `tools/tests/test_worldgen_progress_table.py` pins the row count and each
+  row's IL citation or `not decoded` marker.
 
 - The sandbox options page's code and name-literal readings are corrected in
   `docs/gameplay/sandbox-options-page.md`: the `ABEABTBBWADFP` template is 13
