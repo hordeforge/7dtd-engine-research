@@ -154,6 +154,7 @@ should be re-checked against IL before you rely on it.
 | [game-events.md](../content/game-events.md) | audited (pass 1) |
 | [hot-patch-height.md](../world/hot-patch-height.md) | audited (pass 1) |
 | [items.md](../gameplay/items.md) | audited (pass 1) |
+| [controller-input.md](../gameplay/controller-input.md) | not-independently-audited (V3.4.0 b10 client IL, 2026-12-11) |
 | [light-mesh-water.md](../world/light-mesh-water.md) | audited (pass 1) |
 | [loop-gmupdate.md](../loop/loop-gmupdate.md) | audited (pass 1) |
 | [loop.md](../loop/loop.md) | audited (pass 1) |

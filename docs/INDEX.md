@@ -220,6 +220,7 @@ The gameplay systems the dedicated server simulates.
 | [combat-damage.md](gameplay/combat-damage.md) | Damage pipeline: DamageSource, armor/health apply, death + kill award |
 | [buffs.md](gameplay/buffs.md) | Buff system: EntityBuffs tick, BuffValue lifecycle, tag/death removal, net sync |
 | [items.md](gameplay/items.md) | Item framework: ItemValue packing, ItemClass/Actions, use lifecycle, inventory, durability |
+| [controller-input.md](gameplay/controller-input.md) | PC controller bindings, stick layouts, deadzones, repeat timing and preferences |
 | [crafting-recipes.md](gameplay/crafting-recipes.md) | Recipe model, CanCraft validation, craft-queue lifecycle, unlock progression |
 | [tile-entities-power.md](gameplay/tile-entities-power.md) | Tile entities + power graph: storage, PowerManager tick, workstations/forges, traps |
 | [loot-economy.md](gameplay/loot-economy.md) | Loot generation + respawn, traders (restock/hours/pricing), vending rent |
