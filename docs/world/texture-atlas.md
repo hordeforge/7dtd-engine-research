@@ -123,6 +123,14 @@ unidentified; the terrain splat textures in
 `terraintextures_assets_all.bundle` (`terrain_filler`, `sidewalk_terrain`) are
 not an atlas of that shape.
 
+**Verified on the V3.4.0 b10 client:** The seven retained ground textures in
+`terraintextures_assets_all.bundle` are individual Texture2D objects (class
+28). `unityz show` reads `m_Width` and `m_Height` as 2048 for each of
+`forest_ground`, its `_n`, `_o` and `_r` variants, and
+`burnt_forest_ground` and its `_n` and `_r` variants. See
+[`terrain-textures/terrain-size`](../../il/README.md#unity-asset-dumps)
+for the local manifest and build provenance.
+
 ### The opaque tile space
 
 The opaque `uv` entries carry `index` alongside `id`, and `index` is not a

@@ -1295,6 +1295,11 @@ Rendering, avatar controllers, camera, particles, post-processing and presentati
 | `VertexEntry` | ValueType |  |
 | `VertexKey` | ValueType | GetHashCode, Equals |
 
+**Serialized animation evidence.** In the stock client `items.bundle`,
+`unityz show` resolves `WeaponController` as an AnimatorController (class 91,
+path ID `-6878366795526637927`). See the [local asset dump index](../../il/README.md#unity-asset-dumps)
+for the bundle path and provenance of `weapon-animation/probe91`.
+
 ## Editor / dev tools / metrics (9)
 
 Editor helpers, debug/benchmark tooling and metrics collectors. Developer and client diagnostics.

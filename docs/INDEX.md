@@ -19,7 +19,7 @@ docs/gameplay/     the gameplay systems the server simulates
 docs/content/      scripted content: events, quests, dialog, character data
 docs/social/       chat, parties, third-party integration
 docs/inventories/  raw method/call inventories backing the narratives
-il/                regenerable Mono.Cecil dumps only (local; not in git)
+il/                local Mono.Cecil dumps and Unity asset extracts (gitignored payloads)
 oss-tools/         survey notes on third-party server tools/mods
 7dtd-realearth/    RealEarth product docs (sibling repo, private companion, not published)
 ```
@@ -356,6 +356,9 @@ the comparison is byte-for-byte, and fails when either goes stale;
 ---
 
 ## Version policy and IL citation convention
+
+Retained client asset extracts use their own build evidence and are indexed in
+the [local Unity asset dump catalogue](../il/README.md#unity-asset-dumps).
 
 **Policy: track the latest stock release only.** The corpus is regenerated
 against each new dedicated `Assembly-CSharp.dll` and the previous version's sets

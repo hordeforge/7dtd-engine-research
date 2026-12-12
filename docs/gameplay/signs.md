@@ -826,6 +826,12 @@ instead. Nothing in the V3.4.0 assembly opens that group: a scan of the client
 be opened by name through `GUIWindowManager.Open`. The page is drawable by the
 controller but has no door in this build.
 
+**Serialized mesh evidence.** The stock client crafting bundle contains Mesh
+(class 43) objects for sign decals and canvases. For example, `unityz find`
+resolves `sign_decal_11X3` at path ID `-8991446465577733202`. Both retained
+OBJ/GLB extraction runs are indexed under
+[`crafting-meshes`](../../il/README.md#unity-asset-dumps).
+
 ## 9. Server-authoritative vs client-render split
 
 Server-relevant (runs or matters on the dedicated server):
