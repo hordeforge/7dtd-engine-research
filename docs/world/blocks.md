@@ -256,7 +256,10 @@ Evidence: `BlockShapeModelEntity::Init` IL=157 (`IL_00EA`..`IL_0115` the default
 `Chunk::OnDisplayBlockEntities` IL=616 (`IL_018B`..`IL_01AA` the half-cell adds,
 `IL_01B8`..`IL_0239` the transform write). The tyre node is read from
 `Data/Addressables/Standalone/automatic_assets_entities/outdoordecor.bundle` with
-`unityz`.
+`unityz`. A separate retained extraction from that bundle contains the
+`swingSet_1` Mesh (class 43, path ID `-9185644793229072121`). Its local
+manifest and bundle provenance are indexed under
+[`prefab-meshes/probe-mesh`](../../il/README.md#unity-asset-dumps).
 
 Grade: read from IL and shipped assets; the offsets are arithmetic on them, not a
 rendered measurement.

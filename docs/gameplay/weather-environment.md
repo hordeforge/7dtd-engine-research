@@ -515,6 +515,12 @@ built in, so no `--trees` file is needed. The group's `ChunkMargin` (7 for the b
 forest) is the radius in blocks within which the client spawns and repositions the
 emitter.
 
+**Verified on the V3.4.0 b10 client:** `unityz show` reads the
+`p_dust_storm` Texture2D as 2048 by 2048. `Snowstorm_sunlit` (Material,
+path ID `4036046050133392111`) also uses texture `2421507005060128965`
+as `_MainTex`, with `m_FileID = 0` resolving it in the same serialized file.
+The retained PNG and material JSON are indexed under
+[`weather-particles`](../../il/README.md#unity-asset-dumps).
 
 ---
 

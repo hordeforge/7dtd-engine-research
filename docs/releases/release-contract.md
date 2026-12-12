@@ -54,6 +54,10 @@ new number.
 
 ## Unreleased
 
+- The local asset dump index records bundle and build provenance for the
+  retained prefab, weapon animation, terrain, crafting and weather extracts.
+  Terrain and weather are matched to the V3.4.0 b10 client.
+
 - The New Game sandbox page's data model is written down in
   `docs/gameplay/sandbox-options-page.md`: `SandboxOptionManager.SetupOptions`
   registers 165 options (81 float, 52 int, 32 bool) in 8 categories, with page
@@ -152,7 +156,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**89 commits after `v3.4.0` (2026-11-05) as of 2026-12-11.** The build retarget this
+**91 commits after `v3.4.0` (2026-11-05) as of 2026-12-12.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
