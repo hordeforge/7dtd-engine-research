@@ -1,6 +1,6 @@
 # Dedicated networking (V3.5.0 pin)
 
-**Current pin:** V **3.5.0 (b16)** (Major=3 Minor=50 Build=16, from [`tools/data/stock_facts.json`](../../tools/data/stock_facts.json)). Managed net architecture was first RE'd on V3.0.1, re-checked on the V3.1.0 b14 assembly, re-pinned to V3.2.0, re-checked for V3.3.0 and V3.4.0, and re-pinned to V3.5.0 (wire deltas in [protocol-packages.md](../network/protocol-packages.md) §1.5); the live join captures are the V3.1.0 b14 one (189 ids), the V3.3.0 b18 one (188 ids), and the latest V3.4.0 b10 one (190 ids; table in [protocol-packages.md](../network/protocol-packages.md) §1.6.1 and §3 below). The Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0, so there is no V3.5.0 live join; the V3.5.0 registered id map is inferred unchanged at 190 ids and the V3.4.0 measured table still describes it. Topic docs: TE outer wire in [protocol-packages.md](../network/protocol-packages.md) §6.12; PackageIds version triple in [protocol.md](../network/protocol.md) / loadgen fixtures (V3.5.0 triple `1 3.50.16`; live triples were V3.4.0 minor=40 build=10, b18 minor=30 build=18, b14 minor=10 build=14); GSI / sandbox browser fields in [server-browser-prefabs.md](../admin/server-browser-prefabs.md). Prior-pinned delta map: [changelog-3.1.0.md](../releases/changelog-3.1.0.md) § Per-fact homes. **Hub:** [`INDEX.md`](../INDEX.md).
+**Current pin:** V **3.5.0 (b16)** (Major=3 Minor=50 Build=16, from [`tools/data/stock_facts.json`](../../tools/data/stock_facts.json)). Managed net architecture was first RE'd on V3.0.1, re-checked on the V3.1.0 b14 assembly, re-pinned to V3.2.0, re-checked for V3.3.0 and V3.4.0, and re-pinned to V3.5.0 (wire deltas in [protocol-packages.md](../network/protocol-packages.md) §1.5); the live join captures are the V3.1.0 b14 one (189 ids), the V3.3.0 b18 one (188 ids), the V3.4.0 b10 one (190 ids), and the latest V3.5.0 b16 one (190 ids, identical names and order to V3.4.0; separate wire traffic marked 52 ids; table in [protocol-packages.md](../network/protocol-packages.md) §1.6.1 and §3 below). The Steam client auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes); the client-only surface docs were not re-dumped for V3.5.0. Topic docs: TE outer wire in [protocol-packages.md](../network/protocol-packages.md) §6.12; PackageIds version triple in [protocol.md](../network/protocol.md) / loadgen fixtures (V3.5.0 triple `1 3.50.16`; live triples were V3.4.0 minor=40 build=10, b18 minor=30 build=18, b14 minor=10 build=14); GSI / sandbox browser fields in [server-browser-prefabs.md](../admin/server-browser-prefabs.md). Prior-pinned delta map: [changelog-3.1.0.md](../releases/changelog-3.1.0.md) § Per-fact homes. **Hub:** [`INDEX.md`](../INDEX.md).
 
 
 **Owns:** ConnectionManager peer pump, per-connection reader/writer threads, encrypt/compress framing, NetEntity package bands, NetPackage census.  
@@ -364,13 +364,11 @@ would play the wrong client teardown.
 
 ## 3. NetPackage type inventory
 
-Live census (tools/bin/Census.exe): **194** top-level types with the `NetPackage*` name prefix (the census excludes `NetPackageManager` and does not descend into nested types). The latest live V3.4.0 b10 join advertised **190** ids, 0..189; the V3.3.0 b18 join advertised **188** ids, 0..187. `NetPackagePackageIds` is fixed at id 0 by `SetupBaseMapping`, and `StartServer` assigns 1.. in the order `knownPackageTypes` was filled, which is `Assembly.GetTypes()` order over the concrete classes assignable to `NetPackage`. That order is not the metadata/alphabetical order the earlier table was inferred from: three nested subclasses enter it before most top-level packages, so the first inference was wrong by 3 across the range it published. The remaining **8** prefix types never register: the abstract base `NetPackage`, the abstract intermediate `NetPackageEntityTargeted`, the abstract helper `NetPackageLogger`, the `NetPackageDirection` enum, and the plain helper classes `NetPackageEntry`, `NetPackageInfo`, `NetPackageMeasure`, `NetPackageMetrics`. Four further registered packages are nested (`NetPackageDroneParticleEffect` at 10, `NetPackageDroneDataSync` at 11, `NetPackageTreeFade` at 12, `NetPackageLight` at 187), which is why the census count alone understates the map: 194 - 8 + 4 = 190 at V3.5.0, unchanged from V3.4.0 (b18: 192 - 8 + 4 = 188; `NetPackageLight` was 185 before the two V3.4.0 insertions). The numeric table is derived at runtime, not stored: the id is `NetPackageManager.GetPackageId(GetType())` over the dictionary filled at `StartServer`. Captured ids and provenance: [protocol-packages.md](../network/protocol-packages.md) §1.6.1; the other live captures are V3.3.0 b18 at 188 and V3.1.0 b14 at 189. The V3.2.0 187 and the pre-capture V3.3.0 184 figures were inferred, not captured ([protocol-packages.md](../network/protocol-packages.md) §1.5).
+Live census (tools/bin/Census.exe): **194** top-level types with the `NetPackage*` name prefix (the census excludes `NetPackageManager` and does not descend into nested types). The latest live V3.5.0 b16 join advertised **190** ids, 0..189, with the same names and order as V3.4.0 (52 ids carried as envelope traffic); the V3.4.0 b10 join advertised the same **190** ids, and the V3.3.0 b18 join advertised **188** ids, 0..187. `NetPackagePackageIds` is fixed at id 0 by `SetupBaseMapping`, and `StartServer` assigns 1.. in the order `knownPackageTypes` was filled, which is `Assembly.GetTypes()` order over the concrete classes assignable to `NetPackage`. That order is not the metadata/alphabetical order the earlier table was inferred from: three nested subclasses enter it before most top-level packages, so the first inference was wrong by 3 across the range it published. The remaining **8** prefix types never register: the abstract base `NetPackage`, the abstract intermediate `NetPackageEntityTargeted`, the abstract helper `NetPackageLogger`, the `NetPackageDirection` enum, and the plain helper classes `NetPackageEntry`, `NetPackageInfo`, `NetPackageMeasure`, `NetPackageMetrics`. Four further registered packages are nested (`NetPackageDroneParticleEffect` at 10, `NetPackageDroneDataSync` at 11, `NetPackageTreeFade` at 12, `NetPackageLight` at 187), which is why the census count alone understates the map: 194 - 8 + 4 = 190 at V3.5.0, unchanged from V3.4.0 (b18: 192 - 8 + 4 = 188; `NetPackageLight` was 185 before the two V3.4.0 insertions). The numeric table is derived at runtime, not stored: the id is `NetPackageManager.GetPackageId(GetType())` over the dictionary filled at `StartServer`. Captured ids and provenance: [protocol-packages.md](../network/protocol-packages.md) §1.6.1; the other live captures are V3.4.0 b10 at 190, V3.3.0 b18 at 188 and V3.1.0 b14 at 189. The V3.2.0 187 and the pre-capture V3.3.0 184 figures were inferred, not captured ([protocol-packages.md](../network/protocol-packages.md) §1.5).
 
 At V3.5.0 the registration walk and dictionary files are byte-identical to
-V3.4.0, the type metadata order is identical, and a reflection probe reproduces
-the measured V3.4.0 190-id table exactly. The V3.5.0 table is **inferred**, not
-wire-measured, because the Steam client is still V3.4.0 b10; the V3.4.0
-measured table still describes V3.5.0 ([protocol-packages.md](../network/protocol-packages.md)
+V3.4.0, the type metadata order is identical, and the live V3.5.0 join measured
+the same 190 names and ids as V3.4.0 ([protocol-packages.md](../network/protocol-packages.md)
 §1.5.0, §1.6.1).
 
 Representative dedi-relevant packages (from inventory dump):
@@ -743,10 +741,10 @@ by reflection over every **concrete** subclass of `NetPackage`, keyed on
 `MemberInfo.Name` (805088-805100, 805117-805140). Abstract types are excluded
 because `ReflectionHelpers.FindTypesImplementingBase` defaults `_allowAbstract` to
 false (2133289-2133345, `.param [3] = bool(false)`). The concrete count on V3.1.0
-b14 was exactly **189**, on V3.3.0 b18 exactly **188**, and on the latest live
-V3.4.0 b10 capture exactly **190** (the client was not re-extracted for V3.5.0; §3 and
-[protocol-packages.md](../network/protocol-packages.md) §1.6.1); the V3.5.0
-count is inferred unchanged at 190 (§3). V3.2.0's 187 was
+b14 was exactly **189**, on V3.3.0 b18 exactly **188**, on V3.4.0 b10 exactly
+**190**, and on the latest live V3.5.0 b16 capture exactly **190** with the same
+names and ids (§3 and
+[protocol-packages.md](../network/protocol-packages.md) §1.6.1). V3.2.0's 187 was
 never captured. Nested packages register under their **short** name, so
 `Audio.NetPackageAudio` and `DroneWeapons/NetPackageDroneParticleEffect` are
 valid map entries; the census counts top-level types only, which is why four
@@ -946,10 +944,11 @@ VersionMismatch=4) **re-probed and confirmed the gate** end to end.
 V3.5.0 b16 (current): the gate takes the display form **"V 3.5.0"** (Minor=50;
 the raw-Minor form would be "V 3.50"). The wire triple in `PackageIds` is
 `release=1, major=3, minor=50, build=16` (`Constants..cctor` IL_0013-IL_001E).
-The latest captured V3.4.0 join passed the server's `VersionCheck authorization`.
-That capture does not show the exact `compVersion` string the client sent, so
-the live V3.5.0 gate is inferred from the IL and the b14/b18 behaviour rather
-than re-probed here. Every hardcoded version string in a clone, load generator or
+The live V3.5.0 join passed the server's `VersionCheck authorization`, and the
+captured client `PlayerLogin` (id 119) carries `"V 3.5.0"` for both `version`
+and `compVersion`; the client log reports compatibility version `V 3.5.0`
+([protocol-packages.md](../network/protocol-packages.md) §1.6.1). Every
+hardcoded version string in a clone, load generator or
 fixture has to move with it: `zdtd-server` `version.zig` (`stock_wire`,
 `stock_wire_announce`, `stock_wire_comp`, `stock_wire_gsi_version`) and
 `7dtd-loadgen` `PackageCodec.GameVersion` + its golden-login fixtures.
@@ -1057,7 +1056,7 @@ discovery loop from 1024 up to 1432 minus the layer overhead.
 
 ## Changelog
 
-- **2026-12-21:** V3.5.0 b16 retarget: top-level `NetPackage*` census stays 194, registered id map stays **190** (inferred from the unchanged registration walk and a probe that reproduces the V3.4.0 measured table; the Steam client is still V3.4.0 b10, so the V3.4.0 measured table still describes V3.5.0). GSI version `V.3.50.16`; `GameInfoString.SessionId = 20` added but not set by `BuildGameServerInfo`; login long strings `V 3.5.0` and VersionAuthorizer rejects minor 40. `NetPackageAddRemoveBuff` gains a trailing `instigatorItemName:string`. Console registry stays 190 commands; `lcg` replaces `ftw`.
+- **2026-12-21:** V3.5.0 b16 retarget: top-level `NetPackage*` census stays 194, registered id map stays **190**, **measured** from a live V3.5.0 b16 join (identical names and order to V3.4.0; 52 ids carried as envelope traffic; client auto-updated to build `27246757`, DLL sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes). GSI version `V.3.50.16`; `GameInfoString.SessionId = 20` added but not set by `BuildGameServerInfo`; login long strings `V 3.5.0` and VersionAuthorizer rejects minor 40. `NetPackageAddRemoveBuff` gains a trailing `instigatorItemName:string`. Console registry stays 190 commands; `lcg` replaces `ftw`.
 - **2026-11-05:** V3.4.0 b10 retarget: top-level `NetPackage*` census 192 -> 194, live id map 188 -> **190** (adds `NetPackageDroneRecoveryRequest` 45, `NetPackageDroneRecoveryResponse` 46; every later id +2; `NetPackageLight` 185 -> 187). Registry arithmetic now 194 - 8 + 4 = 190 (b18 192 - 8 + 4 = 188 kept as history). GSI version `V.3.40.10`; display form "V 3.4.0".
 - **2026-09-11:** IL citations refreshed against the V3.2.0 b10 assembly: `ConnectionManager.Update` 228 -> 231 (exact). Prior values were the V3.1.0 b14 measurement. (re-verified on b18; b10 was 231)
 - **2026-08-11:** NetConstants.ProtocolId pinned 13 (Cecil-verified on the game's Managed LiteNetLib.dll).

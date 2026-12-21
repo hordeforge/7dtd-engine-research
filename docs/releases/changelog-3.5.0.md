@@ -29,8 +29,9 @@ server does not load.
 | Depot 294422 manifest | `5022117301453546978` | `6598697385532241772` |
 | `Assembly-CSharp.dll` sha256 | `00a962dbbb5ef1bb454368322221f9eb4148dc2d548ed2b77244f9bda5ecc167` | `1c29d6724fb11d904658e9b3a866243f160f1810b9e2a4d4d861612a48fe667a` |
 | `Assembly-CSharp.dll` bytes | 11752960 | 11809792 |
-| Client build id (app 251570) | `26309840` | not re-extracted (Steam client still on b10) |
-| Client `Assembly-CSharp.dll` sha256 | `cb54022ccc862aa673e0ee55dafe67d842b364c8` | not re-extracted |
+| Client build id (app 251570) | `26309840` | `27246757` |
+| Client `Assembly-CSharp.dll` sha256 | `cb54022ccc862aa673e0ee55dafe67d842b364c8` | `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f` |
+| Client `Assembly-CSharp.dll` bytes | 11980288 | 12038144 |
 
 Steam's `public` branch and the `v3.5.0` branch both resolve to build
 `27247313`; `v3.4.0` still resolves to `26310339`. An anonymous `app_update`
@@ -56,11 +57,14 @@ Changed bodies: 1724 (712 added, 520 changed, 492 removed). Signature changes:
 
 The registered package set did not move: 194 top-level `NetPackage*` classes
 (including `Audio.NetPackageAudio`), 190 registered ids, metadata order
-identical to V3.4.0, no package added or removed. The V3.4.0 measured id table
-(`workspace/outputs/wire/netpackage-ids-v3.4.0.json`) therefore still
-describes the registry; the V3.5.0 table produced by the same file-order probe
-is byte-identical. It is **inferred**, not wire-measured: the Steam client on
-this host is still V3.4.0 b10, so no V3.5.0 join was captured.
+identical to V3.4.0, no package added or removed. The V3.5.0 id table is
+**measured** from a live V3.5.0 b16 join on 2026-12-21: the server's id-0
+payload carried the same 190 names in the same order as V3.4.0
+(`workspace/outputs/wire/netpackage-ids-v3.5.0.json`; 52 ids observed as
+envelope traffic; [protocol-packages.md](../network/protocol-packages.md)
+§1.6.1). The Steam client auto-updated to V3.5.0 b16 (build `27246757`,
+`Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`,
+12038144 bytes); client-only surface docs were not re-dumped.
 
 One package's byte layout changed, and it is a breaking change for a peer on
 the older build:
@@ -219,13 +223,14 @@ under the relevant types.
   against its cached manifest, 60/60 files).
 - Registry and id order re-derived from the assembly and cross-checked against
   the V3.4.0 measured table.
+- Live V3.5.0 b16 join: Steam client auto-updated to build `27246757`, joined
+  the stock V3.5.0 dedicated server over loopback, `VersionCheck authorization
+  successful`, `PlayerLogin: <V 3.5.0>`, id-0 payload `ver=1 3.50.16 count=190`
+  with the same 190 names and order as V3.4.0, 52 ids observed on the wire
+  ([protocol-packages.md](../network/protocol-packages.md) §1.6.1).
 
 ## 9. Unknowns left open
 
-- The V3.5.0 registered-id table is inferred from metadata order and a
-  reflection probe that reproduces the V3.4.0 table; it was not measured from a
-  V3.5.0 live join because the client is still b10. A client update would
-  settle it.
 - Where the chunk-decoration NRE is thrown: the decoration bodies did not
   change, so it is data-triggered or in an unchanged helper.
 - Whether a dedicated server ever creates a `TraderDoorController` (it needs a

@@ -30,8 +30,8 @@ engine itself is not re-derived here.
 with `tools/src/DumpMethod`, git-ignored.
 **Hub:** [INDEX.md](../INDEX.md). **Method:**
 [re-methodology.md](../meta/re-methodology.md).
-**Version:** all instruction addresses below are from that client build. The
-Steam client remains V3.4.0 b10 and was not re-extracted for the V3.5.0 pin. The
+**Version:** all instruction addresses below are from that V3.4.0 b10 client build.
+The client has since auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes); this page was not re-dumped from V3.5.0. The
 dedicated V3.4.0 b10 assembly is not installed on this host, so the dedicated
 copy of these shared types was not re-dumped; the table and codec live in the
 `SandboxOptions` namespace that both builds compile, and the page runs only in

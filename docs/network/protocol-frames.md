@@ -2,7 +2,7 @@
 
 **Owns:** left-to-right byte/field strips for envelope + golden packages (classic protocol style).  
 **Hub:** [`INDEX.md`](../INDEX.md).  
-**Pin:** V **3.2.0 (b9)** (golden live capture is V3.1.0-era: major=3, minor=10, build=14; the 3.2.0 triple is major=3, minor=20, build=9). The current build is V3.5.0 (b16): the version triple is major=3, minor=50, build=16, and the latest live id map was measured at 190 entries on a V3.4.0 join; the V3.5.0 map is inferred as the same 190 ids because the Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0 (188 on V3.3.0 b18, 189 in the captured V3.1.0 budget). The frames below are captured bytes, not regenerated from any of those maps.  
+**Pin:** V **3.2.0 (b9)** (golden live capture is V3.1.0-era: major=3, minor=10, build=14; the 3.2.0 triple is major=3, minor=20, build=9). The current build is V3.5.0 (b16): the version triple is major=3, minor=50, build=16, and the latest live id map was measured at **190** entries on a V3.5.0 b16 join on 2026-12-21, identical names and order to V3.4.0 with 52 ids carried on the wire ([protocol-packages.md](../network/protocol-packages.md) §1.6.1; 188 on V3.3.0 b18, 189 in the captured V3.1.0 budget). The frames below are captured bytes, not regenerated from any of those maps.  
 **Companion:** narrative join/policy in [protocol.md](../network/protocol.md).  
 **Evidence:** loadgen `PackageCodec` · dedi-complete census.  
 **Clone:** [`../../zdtd-server/`](../../../zdtd-server).
@@ -233,11 +233,12 @@ Live head (hex, channel 0, one package, pkgId 0):
 ch   ps=4796    c    e    n=1    contentLen  ID=0   version 1/3/1/4                    count=189
 ```
 
-The latest measured head, V3.4.0 b10, has the same shape with count **190** (`0xBE`); the
-V3.3.0 b18 head has **188** (`0xBC`). The V3.5.0 head is inferred to have the
-same shape with version `1/3/50/16` and count **190**; it was not wire-measured
-because the Steam client remains V3.4.0 b10. The live heads and their evidence
-are in [protocol-packages.md](../network/protocol-packages.md) §1.6.
+The latest measured heads have the same shape: V3.5.0 b16 has version
+`1/3/50/16` and count **190** (`0xBE`), identical names and order to V3.4.0 b10
+(count **190**, `0xBE`); the V3.3.0 b18 head has version `1/3/30/18` and **188**
+(`0xBC`). The V3.5.0 capture added 52 wire-observed ids. The live heads and
+their evidence are in [protocol-packages.md](../network/protocol-packages.md)
+§1.6.1-§1.6.3.
 
 ---
 
@@ -678,7 +679,7 @@ Details: [network.md](../network/network.md) §2.
 
 ## Changelog
 
-- **2026-12-21:** V3.5.0 b16 retarget note: version triple `1 3.50.16`, GSI `V.3.50.16`, PlayerLogin long strings `V 3.5.0`, registered id map inferred unchanged at 190 (measured baseline remains the V3.4.0 join; the Steam client is still b10). The strips below stay the captured V3.1.0/V3.0.1 golden bytes.
+- **2026-12-21:** V3.5.0 b16 retarget note: version triple `1 3.50.16`, GSI `V.3.50.16`, PlayerLogin long strings `V 3.5.0`, registered id map **measured** unchanged at 190 from a live V3.5.0 b16 join (identical names and order to V3.4.0; 52 ids carried on the wire; client auto-updated to build `27246757`, DLL sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes). The strips below stay the captured V3.1.0/V3.0.1 golden bytes.
 - **2026-11-05:** Retarget note: current build V3.4.0 b10 (release=1, major=3, minor=40, build=10), measured id map 190 (b18 188). The strips below stay the captured V3.1.0/V3.0.1 golden bytes.
 - **2026-08-08:** Live wire verification: loadgen full join against the running stock dedi server; challenge frame (0xCA + 16-byte guid) and join package sequence confirmed against observed traffic.
 - **2026-07-20:** Rewrite as left-to-right protocol strips (RFC bars + flat Mermaid); drop nested box diagrams.

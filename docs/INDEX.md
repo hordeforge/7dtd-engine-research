@@ -371,8 +371,7 @@ cannot be dumped again.
 **Current pin:** V **3.5.0 b16**. Every set in [`../il/`](../il/) has a V3.5.0
 regeneration; the V3.4.0, V3.3.0 and V3.2.0 sets were retained for the b10→b16,
 b18→b10 and 3.2.0→3.3.0 diffs, the V3.1.0 sets were removed on 2026-10-24 and the
-V3.0.1 sets on 2026-08-06. The Steam client remains V3.4.0 b10 and was not
-re-extracted for V3.5.0.
+V3.0.1 sets on 2026-08-06. The Steam client auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes) for the live V3.5.0 join capture; client-only IL claims were not re-dumped for V3.5.0.
 
 | Citation form | Means |
 |---|---|

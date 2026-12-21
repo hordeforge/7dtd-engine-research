@@ -8,8 +8,8 @@ described.
 
 **Provenance, read this first.** Every IL claim below was read from the **V3.3.0 b18 client**
 `Assembly-CSharp.dll` in `7DaysToDie_Data/Managed/`. The studied pin is **V3.5.0 b16**; the
-Steam client remains V3.4.0 b10 and was not re-extracted, so treat each claim as a cross-build
-read: the shape and arithmetic are what a later `V3.5.0 b16` pass confirms, and the corpus's own
+client auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes) for the live V3.5.0 join but was not re-dumped for
+this type, so treat each claim as a cross-build read: the shape and arithmetic are what a later `V3.5.0 b16` pass confirms, and the corpus's own
 `GenerateTerrainTiles` pin (IL=385, §3.2 of `world-generation.md`)
 matches this client body instruction for instruction, which is why the read is worth publishing
 rather than discarding. `GenerateTerrainFromTiles` (IL=283) and `GetTerrainProperties` (IL=144)

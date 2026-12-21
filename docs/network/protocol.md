@@ -1,6 +1,6 @@
 # Dedicated wire protocol (V3.5.0 pin; V3.1.0/V3.0.1-era goldens still cited)
 
-**Current game pin:** V **3.5.0 (b16)**. Framing/join and most package bodies are stable from the V3.0.1 corpus. The TE outer wire and the PackageIds VersionInformation are in [protocol-packages.md](../network/protocol-packages.md); the latest live PackageIds head is the V3.4.0 one (minor=40 build=10, map count 190, §3 below; the Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0). The V3.5.0 b16 triple is `1 3.50.16` and its map is unchanged at 190 ids, both inferred from IL and the unchanged registration walk rather than wire-measured; the V3.4.0 measured table still describes V3.5.0. The b18 head (minor=30 build=18, 188) is kept as history, and the last hex capture is the b9 one (minor=20 build=9). The package-set delta is [protocol-packages.md](../network/protocol-packages.md) §1.5.0. Loadgen dual fixtures cover both heads.
+**Current game pin:** V **3.5.0 (b16)**. Framing/join and most package bodies are stable from the V3.0.1 corpus. The TE outer wire and the PackageIds VersionInformation are in [protocol-packages.md](../network/protocol-packages.md); the latest live PackageIds head is the V3.5.0 b16 one (minor=50 build=16, map count 190, §3 and §4 below), measured on 2026-12-21 from a stock client that Steam auto-updated to V3.5.0 b16 (build `27246757`, client `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes). Its id table is identical to the V3.4.0 measured table (0 added, 0 removed, 0 moved; 52 ids observed on the wire, [protocol-packages.md](../network/protocol-packages.md) §1.6.1). The b18 head (minor=30 build=18, 188) is kept as history, and the last hex capture is the b9 one (minor=20 build=9). The package-set delta is [protocol-packages.md](../network/protocol-packages.md) §1.5.0. Loadgen dual fixtures cover both heads.
 
 
 **Owns:** LiteNet framing, pre-auth challenge, PackageIds, join sequence, post-login enter-game package batch, `NetPackageRequestToSpawnPlayer` / RequestToSpawnPlayer/PlayerId/PlayerSpawnedInWorld, golden package body layouts.  
@@ -105,23 +105,25 @@ Constants:
 
 ### Live capture head (PackageIds, channel 0)
 
+V3.5.0 b16 was captured live on 2026-12-21 from a real stock client joining a
+stock dedicated server (evidence and hashes:
+[protocol-packages.md](../network/protocol-packages.md) §1.6.1). The client was
+the Steam Windows build auto-updated to V3.5.0 b16; its triple is release=1
+major=3 minor=50 (0x32) build=16 (0x10) and its map count is **190** (0xBE).
+`Constants..cctor` constructs `VersionInformation(1, 3, 50, 16)`
+(`il/full-v3.5.0/_global/Constants.il.txt:13-22`), matching the captured bytes.
+The payload is the same packing as the older heads below, which are kept as
+captured history; the v350 and v340 heads are not reprinted as hex because that
+block is the bytes of those older captures.
+
 V3.4.0 b10 was captured live on 2026-11-05 from a real stock client joining a
 stock dedicated server (evidence and hashes:
-[protocol-packages.md](../network/protocol-packages.md) §1.6.1). Its triple is
+[protocol-packages.md](../network/protocol-packages.md) §1.6.2). Its triple is
 release=1 major=3 minor=40 (0x28) build=10 (0x0A) and its map count is **190**
-(0xBE). The payload is the same packing as the older heads below, which are kept
-as captured history; the v340 head is not reprinted as hex because that block is
-the bytes of those older captures.
-
-V3.5.0 b16 was not wire-captured: the Steam client on this host remains V3.4.0
-b10. `Constants..cctor` constructs `VersionInformation(1, 3, 50, 16)`
-(`il/full-v3.5.0/_global/Constants.il.txt:13-22`), so the PackageIds triple is
-`1 3.50.16`, and the map count is 190 from the unchanged registration walk
-(§4 and [protocol-packages.md](../network/protocol-packages.md) §1.5.0). The
-triple and count are **inferred**, not measured.
+(0xBE).
 
 V3.3.0 b18 was captured live on 2026-11-05 the same way (evidence
-[protocol-packages.md](../network/protocol-packages.md) §1.6.2). Its triple is
+[protocol-packages.md](../network/protocol-packages.md) §1.6.3). Its triple is
 release=1 major=3 minor=30 (0x1E) build=18 (0x12) and its map count is **188**
 (0xBC):
 
@@ -161,9 +163,11 @@ Client must use **server-advertised** ids for all later packages. Do not hard-co
 
 Current DLL census (`tools/bin/Census.exe`, `netpackage_top_level_count` in
 `tools/data/stock_facts.json`): **194** `NetPackage*` top-level types (the census
-excludes `NetPackageManager`). The latest live V3.4.0 b10 join advertised **190** ids,
-0..189; the b18 join advertised **188**, 0..187 (both measured, §3 and
-[protocol-packages.md](../network/protocol-packages.md) §1.6). The
+excludes `NetPackageManager`). The latest live V3.5.0 b16 join advertised **190**
+ids, 0..189, with the same names and order as V3.4.0; 52 of those ids were
+carried as envelope traffic by that join. The V3.4.0 join advertised the same
+**190** ids and the b18 join advertised **188**, 0..187 (all measured, §3 and
+[protocol-packages.md](../network/protocol-packages.md) §1.6.1-§1.6.3). The
 count reconciles as 194 top-level minus the **8** prefix types that never
 register (the abstract base `NetPackage`, the abstract intermediate
 `NetPackageEntityTargeted`, the abstract helper `NetPackageLogger`, the
@@ -176,13 +180,9 @@ names: 194 - 8 + 4 = 190 (b18: 192 - 8 + 4 = 188). The census count 194 includes
 `Audio.NetPackageAudio`, non-nested but in the `Audio` namespace; it registers
 and is id 189. The V3.2.0 195 / 187 and V3.0.1 194 / 189 pairs are
 census/inference counts; the other live maps are V3.3.0 b18 at 188 and V3.1.0
-b14 at 189 (§3). For V3.5.0 the same reconciliation gives 194 - 8 + 4 = 190
-registered ids, unchanged from V3.4.0: the registration walk and dictionary
-files are byte-identical, metadata order is identical, and a reflection probe
-reproduces the measured V3.4.0 table exactly
-([protocol-packages.md](../network/protocol-packages.md) §1.5.0). That V3.5.0
-table is **inferred**, not wire-measured because the Steam client is still b10;
-the V3.4.0 measured table (§1.6.1) still describes V3.5.0. The current wire delta is
+b14 at 189 (§3). The V3.5.0 registration walk and dictionary files are
+byte-identical to V3.4.0, metadata order is identical, and the live id-0 payload
+confirms the same 190 ids. The current wire delta is
 [protocol-packages.md](../network/protocol-packages.md) §1.5.0.
 
 ### Family counts (census)
@@ -290,10 +290,36 @@ After this batch the client proceeds to `RequestToSpawnPlayer` / in-world
 streaming (state machine above). Auth terminal steps that precede this request
 are in [platform-auth.md](../admin/platform-auth.md) section 3 (`playerAllowed`).
 
-**Measured order (V3.4.0 b10 live, 2026-11-05):** ids are the live map
-([protocol-packages.md](../network/protocol-packages.md) §1.6.1), not the
-inferred ones. One client, loopback, captured from connect to spawn and about a
-minute of in-world traffic:
+**Measured order (V3.5.0 b16 live, 2026-12-21):** ids are the live map
+([protocol-packages.md](../network/protocol-packages.md) §1.6.1). One client,
+loopback, captured from connect to spawn and about 25 seconds of in-world
+traffic:
+
+```text
+S2C 0 PackageIds -> C2S 119 PlayerLogin -> S2C 21 AuthState (x2), 20
+AuthConfirmation -> C2S 20 AuthConfirmation -> S2C 21 AuthState, 120
+PlayerLoginAnswer (compressed) -> C2S 136 RequestToEnterGame -> S2C 5
+DiscordIdMappings, 90 IdMapping (x2), 97 Localization, 35 ConfigFile (x43),
+178 WorldInfo, 43 DecoUpdate (x3), 30 ChunkClusterInfo, 181 WorldSpawnPoints,
+176 WorldAreas, 87 GameStats -> S2C 185 PersistentPlayerPositions, repeating
+-> C2S 147 SignDataRequest -> S2C 148 SignDataResponse (x3) -> C2S 127
+POIMetadataRequest, 180 WorldInitInfoRequest -> S2C 128 POIMetadataResponse,
+179 WorldInitInfo -> C2S 138 RequestToSpawnPlayer -> S2C 115 PlayerId, 186
+PersistentPlayerState, 6 DiscordLobbySecret, 26 BloodmoonMusic, 140 SetBlock
+(x15), 29 Chunk (channel 1, compressed), 33 ClientInfo, then the in-world
+stream -> C2S 123 PlayerSpawnedInWorld -> live entity/stat traffic (1, 2, 3,
+4, 5, 27, 60, 61, 70, 74, 76, 80, 84, 85, 111, 114, 116, 124, 182, 188, 189,
+with 29 Chunk, 43 DecoUpdate and 140 SetBlock interleaved)
+```
+
+The full 52-id observed set, with per-id counts and directions, is in
+[`netpackage-ids-v3.5.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.5.0.json)
+(`observed_on_wire`); the other 138 registered ids were not exercised by this
+join, which is not a claim that they are absent from a V3.5.0 server.
+
+**Measured order (V3.4.0 b10 live, 2026-11-05, history):** the same join method
+with the same 190 ids as V3.5.0
+([protocol-packages.md](../network/protocol-packages.md) §1.6.2):
 
 ```text
 S2C 0 PackageIds -> C2S 119 PlayerLogin -> S2C 21 AuthState (x2), 20
@@ -312,19 +338,13 @@ PlayerSpawnedInWorld -> live entity/stat traffic (1, 2, 3, 4, 5, 27, 33, 60,
 43 DecoUpdate interleaved)
 ```
 
-The full 50-id observed set, with per-id counts and directions, is in
-[`netpackage-ids-v3.4.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.4.0.json)
-(`observed_on_wire`); the other 140 registered ids were not exercised by this
-join, which is not a claim that they are absent from a V3.4.0 server.
-
-There is no V3.5.0 live join (the Steam client remains V3.4.0 b10). The V3.5.0
-registry keeps the same 190 ids as an inference (§4 and
-[protocol-packages.md](../network/protocol-packages.md) §1.5.0), so this
-V3.4.0 measured order is the latest measured history.
+The full 50-id observed set for that capture, with per-id counts and
+directions, is in
+[`netpackage-ids-v3.4.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.4.0.json).
 
 **Measured order (b18 live, 2026-11-05, history):** the same join method against
 b18, with the b18 ids from
-[protocol-packages.md](../network/protocol-packages.md) §1.6.2:
+[protocol-packages.md](../network/protocol-packages.md) §1.6.3:
 
 ```text
 S2C 0 PackageIds -> C2S 117 PlayerLogin -> S2C 21 AuthState (x3), 20
@@ -657,8 +677,9 @@ match the documented agreement flow. `DiscordIdMappings` arrives right after
 `PlayerLoginAnswer` (body 5 bytes = `entityId:u32` + `remove:bool` shape when
 `entityId > 0`).
 
-**V3.5.0 b16 (current, IL-derived; no live join):** the PackageIds triple is
-`1 3.50.16` (`il/full-v3.5.0/_global/Constants.il.txt:13-22`, written by
+**V3.5.0 b16 (current, live join 2026-12-21 and IL-derived):** the PackageIds
+triple is `1 3.50.16`
+(`il/full-v3.5.0/_global/Constants.il.txt:13-22`, written by
 `VersionInformation.Write` at `il/full-v3.5.0/_global/VersionInformation.il.txt:560-578`);
 the GSI/server-browser `ServerVersion` (key 9) is `V.3.50.16` from
 `Constants.cVersionInformation.SerializableString`
@@ -676,8 +697,14 @@ pre-auth challenge and the **10** pre-auth packages are unchanged (§2;
 [protocol-packages.md](../network/protocol-packages.md) §1.4).
 `GameInfoString.SessionId = 20` was added
 (`il/full-v3.5.0/_global/GameInfoString.il.txt:3`), but no reference to it
-appears in the dumped IL and `BuildGameServerInfo` does not set it. The
-stage-order captures below remain the V3.4.0 history.
+appears in the dumped IL and `BuildGameServerInfo` does not set it. The live
+join measured the same stage order as V3.4.0: `PackageIds` (id 0, triple
+`1 3.50.16`) -> `PlayerLogin` 119 (captured body carries `V 3.5.0` for both
+`version` and `compVersion`) -> `AuthState` 21 three times (twice before
+`AuthConfirmation`, once after) with `AuthConfirmation` 20 both ways ->
+`PlayerLoginAnswer` 120 (compressed), with 0 encrypted envelopes and
+`VersionCheck authorization successful` in the server log
+([protocol-packages.md](../network/protocol-packages.md) §1.6.1).
 
 **V3.4.0 b10 (2026-11-05, real client, EAC off):** the same stage order
 (`PackageIds` -> `PlayerLogin` 119 -> `AuthState` 21 three times with
@@ -780,7 +807,7 @@ Status refreshed 2026-08-10 (rows re-verified against the current
 
 ## Changelog
 
-- **2026-12-21:** V3.5.0 b16 retarget. PackageIds triple `1 3.50.16`, GSI `V.3.50.16`, login long strings `V 3.5.0`, VersionAuthorizer rejects minor 40; 17-byte `0xCA` challenge and 10 pre-auth packages unchanged; `GameInfoString.SessionId` (= 20) added but not set by `BuildGameServerInfo`. Registered id map unchanged at 190 ids, inferred from the unchanged registration walk and a probe; not wire-measured because the Steam client remains V3.4.0 b10. V3.4.0 live join order kept as history.
+- **2026-12-21:** V3.5.0 b16 retarget. PackageIds triple `1 3.50.16`, GSI `V.3.50.16`, login long strings `V 3.5.0`, VersionAuthorizer rejects minor 40; 17-byte `0xCA` challenge and 10 pre-auth packages unchanged; `GameInfoString.SessionId` (= 20) added but not set by `BuildGameServerInfo`. Registered id map **measured** from a live V3.5.0 b16 join: 190 ids, identical names and order to V3.4.0, 52 ids observed on the wire; client auto-updated to V3.5.0 b16 (build `27246757`, DLL sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes). V3.4.0 live join order kept as history.
 - **2026-11-05:** V3.4.0 b10 retarget. Live V3.4.0 PackageIds head measured: triple `1 3.40.10`, map count **190**; join order re-recorded with the shifted ids (PlayerLogin 119, RequestToEnterGame 136, SignDataRequest 147, RequestToSpawnPlayer 138, PlayerId 115, PersistentPlayerState 186). b18 head and join order kept as history. Channel-1 set unchanged.
 - **2026-08-28:** V3.2.0 pin: version display V 3.2.0; §6.5 NetPackageDamageEntity rewritten (packed flags table + KillXPScale; V3.1.0 bool layout retained as compat note).
 - **2026-08-11:** Join IL re-verified: RequestToEnterGame IL=9 + <RequestToEnterGame>d__195.MoveNext IL=248, ChunkClusterInfo.ProcessPackage IL=13, NetPackagePlayerLoginAnswer.write IL=46,  IL=22, NetPackagePlayerSpawnedInWorld.write IL=16, PlayerSpawnedInWorld IL=127 (exact). (re-verified on b18; b10 was 21)

@@ -5,12 +5,11 @@ hand-annotated `read`/`write` byte layouts beyond the join-critical set in
 [`protocol.md`](../network/protocol.md).
 **Hub:** [`INDEX.md`](../INDEX.md).  
 **Pin:** dedicated V **3.5.0 (b16)**; census refreshed against
-`il/netpackages-v3.5.0/`, and the id map is the last live measurement from a
-V3.4.0 join (§1.6.1; the Steam client remains V3.4.0 b10 and was not
-re-extracted for V3.5.0). The V3.5.0 registry and id map are inferred from the
-unchanged registration walk and a reflection probe, not wire-measured: the
-V3.4.0 measured table still describes V3.5.0 (§1.5.0, §1.6.1). The earlier
-`il/netpackages-v3.4.0/` set stays as the previous build.
+`il/netpackages-v3.5.0/`, and the id map is **measured** from a live V3.5.0
+join (§1.6.1). The Steam client on this host auto-updated to V3.5.0 b16 (build
+`27246757`) and joined the V3.5.0 dedicated server on 2026-12-21; the id-0
+payload carried the same 190 ids in the same order as V3.4.0 (§1.5.0, §1.6.1).
+The earlier `il/netpackages-v3.4.0/` set stays as the previous build.
 **Not:** framing/join/challenge (that is [`protocol.md`](../network/protocol.md)); visual
 frames ([`protocol-frames.md`](../network/protocol-frames.md)).
 **Evidence:** dumped from the live `Assembly-CSharp.dll` with
@@ -183,10 +182,10 @@ type dump lists 244 matching `NetPackage` / `Audio.NetPackageAudio` entries in
 identical order in both builds. A reflection probe over each DLL returns 190
 ids; the V3.4.0 probe output equals the measured V3.4.0 table exactly, and the
 V3.5.0 probe output is byte-identical to the V3.4.0 probe output (both sha256
-`aa6d8e54deac3da0824433c77aab4c58c0119665e6590bcabc29115b82a02b22`). The
-V3.5.0 id table is therefore **inferred**, not wire-measured: the Steam client
-on this host is still V3.4.0 b10, so no V3.5.0 join was captured. The V3.4.0
-measured table in §1.6.1 still describes V3.5.0.
+`aa6d8e54deac3da0824433c77aab4c58c0119665e6590bcabc29115b82a02b22`). The live
+V3.5.0 join measured the same **190** ids in the same order (§1.6.1), so the
+inference is confirmed by the wire table on this build; the V3.4.0 history in
+§1.6.2 is identical.
 
 The parity snapshots hold 191 package keys in each build, with an identical key
 set and zero keys added or removed; exactly one package changed its wire
@@ -279,7 +278,7 @@ the first `NetPackageAddRemoveBuff`.
 ### 1.5.0.1 V3.3.0 (b18) -> V3.4.0 (b10) wire delta (history)
 
 The V3.4.0 registry holds **190** ids (0..189), measured from a live join
-(§1.6.1). Two packages were added, none removed, and no package's `read` or
+(§1.6.2). Two packages were added, none removed, and no package's `read` or
 `write` byte layout changed: the parity tool reports `added (2)`,
 `removed (0)`, `changed wire (0)`
 ([`b18-to-v3.4.0-20261105.md`](../../workspace/outputs/diffs/b18-to-v3.4.0-20261105.md) §7).
@@ -352,17 +351,17 @@ resolves `playerId` to an `EntityPlayer` and `droneId` to an `EntityDrone`, then
 calls `EntityAlive.AddOwnedEntity(drone)` on the player
 (`il/full-v3.4.0/_global/NetPackageDroneRecoveryResponse.il.txt:40`).
 
-Neither package was ever sent as envelope traffic in the captured join (§1.6.1):
+Neither package was ever sent as envelope traffic in the captured join (§1.6.2):
 a join does not run the dialog action. Their ids and names are measured from the
 id-0 payload, which is the server's authoritative list; their bodies, direction
 and process paths are IL-derived only.
 
 The subsections from §1.5.1 record the b10 to b18 transition as history. The b18
-registry holds **188** ids (0..187), measured from a live join (§1.6.2);
+registry holds **188** ids (0..187), measured from a live join (§1.6.3);
 the b10 count of 187 is inferred from metadata order and has not been captured.
 Three packages added, six removed, four bodies changed. Evidence:
 `il/netpackages-v3.2.0/` vs `il/netpackages-v3.3.0/`, the parity snapshots, the
-live capture (§1.6.2), and the dossiers below.
+live capture (§1.6.3), and the dossiers below.
 
 ### 1.5.1 `NetPackageLockTarget` (id 96, added, direction `Both`)
 
@@ -590,14 +589,14 @@ old `LockRequest` 97 / `LockResponse` 98 slots shifted out), `PlayerEquipment`
 147), `SignDataResponse` 146 (was 148), `SingleSignData` 147 (new),
 `SignDelete` 148 (new). The b18 live value is 3 higher than the inferred one for
 every package in this section, because three nested subclasses enter the fill
-order before the alphabetically inferred slots (§1.6.2). At V3.4.0 every one of
-these ids moves +2 from b18 (§1.5.0.1, §1.6.1): `ItemActionEffects` 92,
+order before the alphabetically inferred slots (§1.6.3). At V3.4.0 every one of
+these ids moves +2 from b18 (§1.5.0.1, §1.6.2): `ItemActionEffects` 92,
 `LockTarget` 98, `PlayerEquipment` 114, `PlayerInventory` 116,
 `SignDataRequest` 147, `SignDataResponse` 148, `SingleSignData` 149,
 `SignDelete` 150; all of these ids are unchanged at V3.5.0 (§1.5.0). The earlier piecewise
 b10 -> b18 arithmetic (ids 0..85 unchanged, b10 88 -> -2, b10 91..96 -> -4,
 b10 99..148 -> -5, b10 149..186 -> -3) is superseded: it was derived from the
-same wrong order. The b18 column was what the b18 wire carried (§1.6.2); at
+same wrong order. The b18 column was what the b18 wire carried (§1.6.3); at
 V3.4.0 it is +2. The b10 column remains inferred because no b10 join was
 captured. Anything that hardcodes ids across builds is wrong by
 construction.
@@ -606,51 +605,59 @@ construction.
 ## 1.6 Measured id maps (live joins)
 
 Package ids are assigned at startup and never stored, so each build's map has to
-be measured. §1.6.1 is the measured V3.4.0 map, taken from the id-0 payload of
-a real V3.4.0 join; it still describes V3.5.0 because the registry, registration
-walk and metadata order are unchanged and a reflection probe reproduces the
-measured table exactly. The V3.5.0 map is inferred, not wire-measured: the
-Steam client remains V3.4.0 b10. §1.6.2 keeps the b18 map as history.
-Registration order and observed traffic are marked separately in both tables:
-every name in a table is one the server advertised and the client adopted,
-while the `wire` column marks only the ids that join actually carried.
+be measured. §1.6.1 is the current V3.5.0 map, taken from the id-0 payload of a
+real V3.5.0 join; §1.6.2 is the V3.4.0 history, whose 190 names and id order are
+identical, and §1.6.3 keeps the b18 map as history. Registration order and
+observed traffic are marked separately: every name in a table is one the server
+advertised and the client adopted, while the `wire` column marks only the ids
+that join actually carried.
 
-### 1.6.1 V3.4.0 b10 measured id map (190 ids, 2026-11-05; unchanged at V3.5.0, inferred)
+### 1.6.1 V3.5.0 b16 measured id map (190 ids, 2026-12-21)
 
-A stock V3.4.0 b10 client (Windows build under Proton, EAC off, `Local`
-platform) joined a stock V3.4.0 b10 dedicated server over loopback once. The
-client was the Steam Windows build auto-updated to V3.4.0 b10; server and client
-share the version tuple while their build ids differ (`26310339` server,
-`26309840` client). The server's `NetPackagePackageIds` body (id 0) listed
-**190** names in id order; that list, not metadata order, is the V3.4.0 wire
-table, and the client adopts it. Machine-readable copy with `observed_on_wire`
-per id: [`netpackage-ids-v3.4.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.4.0.json).
+A stock V3.5.0 b16 client (Windows build under Proton, EAC off, `Local`
+platform) joined a stock V3.5.0 b16 dedicated server over loopback once. The
+Steam client on this host auto-updated to V3.5.0 b16 before the capture: client
+build id `27246757`, client `Assembly-CSharp.dll` sha256
+`fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f` (12038144
+bytes); server build id `27247313`, server DLL sha256
+`1c29d6724fb11d904658e9b3a866243f160f1810b9e2a4d4d861612a48fe667a` (11809792
+bytes). Server and client share the version tuple while their build ids differ.
+The server's `NetPackagePackageIds` body (id 0) listed **190** names in id order;
+that list, not metadata order, is the V3.5.0 wire table, and the client adopts
+it. Machine-readable copy with `observed_on_wire` per id:
+[`netpackage-ids-v3.5.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.5.0.json).
 
-V3.5.0 b16 was not joined: the Steam client on this host is still V3.4.0 b10.
-The V3.5.0 registry has 194 top-level `NetPackage*` types and 190 registered
-ids, metadata order identical to V3.4.0, and the reflection probe output is
-byte-identical to the V3.4.0 probe output (§1.5.0). This table therefore still
-describes V3.5.0 as an inference rather than a wire measurement; the `wire`
-column remains the V3.4.0 join's traffic and is not a V3.5.0 observation.
+The table is identical to the V3.4.0 measured map (§1.6.2): 0 packages added,
+0 removed, 0 moved, and every name occupies the same id. The single package
+layout change in this build, `NetPackageAddRemoveBuff`'s trailing
+`instigatorItemName` string, does not move its id (3). The V3.5.0 reflection
+probe output matches the V3.4.0 probe output (§1.5.0), and the live id-0 payload
+confirms it.
 
-The capture is 4,069 packets, 158 game envelopes (127 S2C, 31 C2S), 79
-compressed, 0 encrypted and 0 unparsed. It rides **server port + 2**, the same
-port pair the b18 capture shows.
+The capture is 3,958 packets, 220 game envelopes (178 S2C, 42 C2S), 111
+compressed, 0 encrypted and 0 unparsed. It rides **server port + 2** (the server
+was configured on 26980 and the session ran on 26982), the same port pair the
+earlier captures show. The capture ran under an unprivileged user network
+namespace so `tcpdump` could capture loopback without root.
 
-Evidence (git-ignored under `.scratch/livejoin-v340/`):
+Evidence (git-ignored under `.scratch/v350/livejoin/`):
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
-| `join-v340.pcap` (loopback, 4069 packets) | 3634039 | `12e621c2918582d63d0808b6f0ae9797c05f473a165d958b67cfc6d97355c6e2` |
-| `server_stdout.log` | 112631 | `b45563e35856774d5b6a5c67bcd839b160d846dc5aa7b58bc97b81c3d239c5ce` |
-| `client_output.log` | 48013 | `ab0793c2205978742b20bf11fd0fac9f19d1f539b986f152397085a8c42f8988` |
-| `parse_join.json` (decoded envelopes + id-0 payload) | 50211 | `78ed09347f7ca24064cce0da80d2778afcb94e815dbbe096f4d211e9b28821b6` |
+| `join-v350.pcap` (loopback, 3958 packets) | 3569012 | `702bb1088a8bd98463e7fb737a2ddb7131683a8139a4a3f0ce76b05ce692da07` |
+| `server_stdout.log` | 121522 | `d9826c81404dc3004c841010eb3246a60f1c898e18cd32f5ad39445806311b2a` |
+| `client_output.log` | 50423 | `4bb69514cf8510f61680de826b2c6a26cb4101a0b201db6416dbecbd6d93a8c6` |
+| `parse_join.json` (decoded envelopes + id-0 payload) | 58817 | `a9098dc34e2655f06019b6fd6497ef1349a3eeea57b7af464cc75bd9292ab0d5` |
 
 The payload layout is the b18 one: package id `0`, `VersionInformation` (`u8`
 release, `i32` major, `i32` minor, `i32` build), `i32` count, `count` .NET
 strings in id order, then the two trailing booleans (`serverUseEAC`,
-`hasHostUserAndToken`). Decoded here: `ver=1 3.40.10 count=190 trailing=2B`
-(`il/full-v3.4.0/_global/NetPackagePackageIds.il.txt:125`, read at `:75`).
+`hasHostUserAndToken`). Decoded here: `ver=1 3.50.16 count=190 trailing=2B`
+(`il/full-v3.5.0/_global/NetPackagePackageIds.il.txt:125`, read at `:75`).
+Server log anchors for the join (player identity scrubbed): `PlayerLogin:
+<V 3.5.0>`, `[Auth] VersionCheck authorization successful`, and
+`PlayerSpawnedInWorld`; the client log reports `Version: V 3.5.0 (b16)`,
+`Connect by IP 127.0.0.1:26980 ver=V.3.50.16`, and `Found own player entity`.
 
 The count reconciles as **194 - 8 + 4 = 190**. The 194 is the top-level
 `NetPackage*` census, and it includes `Audio.NetPackageAudio`, which is
@@ -665,31 +672,32 @@ registrations are `NetPackageDroneParticleEffect` (10),
 `NetPackageLight` (187).
 
 Measured offset against the naive inference (top-level names minus the eight
-non-registered ones, `PackageIds` pinned at 0), from the offset run in
-`.scratch/livejoin-v340/`:
+non-registered ones, `PackageIds` pinned at 0), identical to V3.4.0; the V3.4.0
+and V3.3.0 offsets are in §1.6.2:
 
-| measured ids | V3.4.0 offset | V3.3.0 offset |
+| measured ids | V3.5.0 offset |
+|---|---|
+| 0..9 | +0 |
+| 13..186 | +3 |
+| 188..189 | +4 |
+
+Delta from the V3.4.0 table (§1.6.2):
+
+| V3.5.0 id | V3.4.0 id | change |
 |---|---|---|
-| 0..9 | +0 | +0 |
-| 13..186 | +3 | +3 (13..184) |
-| 188..189 | +4 | +4 (186..187) |
-
-Delta from the b18 table (§1.6.2):
-
-| V3.4.0 id | b18 id | change |
-|---|---|---|
-| 0..44 | 0..44 | unchanged |
-| 45 | n/a | `NetPackageDroneRecoveryRequest` added |
-| 46 | n/a | `NetPackageDroneRecoveryResponse` added |
-| 47..189 | 45..187 | every id shifted +2 |
+| 0..189 | 0..189 | unchanged |
 
 The `wire` column marks ids this join saw as envelope traffic. Registration
 order is not traffic: every name below was advertised by the server (and
-adopted by the client), while 50 of the 190 ids were carried by this join. The
-other 140 were not exercised, which is not a claim that they are absent from a
-V3.4.0 server. Ids 45 and 46 are registered but were never sent, because a join
-does not run the `drone_commands_unstuck` dialog action; their ids and names
-rest on the id-0 payload and their bodies on IL (§1.5.0.1).
+adopted by the client), while **52** of the 190 ids were carried by this join.
+The other 138 were not exercised, which is not a claim that they are absent
+from a V3.5.0 server. Relative to the V3.4.0 capture's 50 ids, this join
+additionally carried 70 (`NetPackageEntityRelPosAndRot`), 116
+(`NetPackagePlayerInventory`) and 140 (`NetPackageSetBlock`), and did not carry
+64 (`NetPackageEntityPhysics`); that is traffic variation, not a map change.
+Ids 45 and 46 are registered but were never sent, because a join does not run
+the `drone_commands_unstuck` dialog action; their ids and names rest on the
+id-0 payload and their bodies on IL (§1.5.0.1).
 
 | id | package | wire |
 |---:|---|---|
@@ -757,13 +765,13 @@ rest on the id-0 payload and their bodies on IL (§1.5.0.1).
 | 61 | `NetPackageEntityAnimationData` | yes |
 | 62 | `NetPackageEntityAwardKillServer` |  |
 | 63 | `NetPackageEntityCollect` |  |
-| 64 | `NetPackageEntityLookAt` | yes |
+| 64 | `NetPackageEntityLookAt` |  |
 | 65 | `NetPackageEntityMapMarkerRemove` |  |
 | 66 | `NetPackageEntityPhysics` |  |
 | 67 | `NetPackageEntityPosAndRot` |  |
 | 68 | `NetPackageEntityPrimeDetonator` |  |
 | 69 | `NetPackageEntityRagdoll` |  |
-| 70 | `NetPackageEntityRelPosAndRot` |  |
+| 70 | `NetPackageEntityRelPosAndRot` | yes |
 | 71 | `NetPackageEntityRemove` |  |
 | 72 | `NetPackageEntityRotation` |  |
 | 73 | `NetPackageEntitySetPartActive` |  |
@@ -809,7 +817,7 @@ rest on the id-0 payload and their bodies on IL (§1.5.0.1).
 | 113 | `NetPackagePlayerDisconnect` |  |
 | 114 | `NetPackagePlayerEquipment` | yes |
 | 115 | `NetPackagePlayerId` | yes |
-| 116 | `NetPackagePlayerInventory` |  |
+| 116 | `NetPackagePlayerInventory` | yes |
 | 117 | `NetPackagePlayerInventoryForAI` |  |
 | 118 | `NetPackagePlayerLaserSight` |  |
 | 119 | `NetPackagePlayerLogin` | yes |
@@ -833,7 +841,7 @@ rest on the id-0 payload and their bodies on IL (§1.5.0.1).
 | 137 | `NetPackageRequestToSpawnEntity` |  |
 | 138 | `NetPackageRequestToSpawnPlayer` | yes |
 | 139 | `NetPackageSetAttackTarget` |  |
-| 140 | `NetPackageSetBlock` |  |
+| 140 | `NetPackageSetBlock` | yes |
 | 141 | `NetPackageSetBlockResponse` |  |
 | 142 | `NetPackageSetBlockTexture` |  |
 | 143 | `NetPackageSetProp` |  |
@@ -885,10 +893,69 @@ rest on the id-0 payload and their bodies on IL (§1.5.0.1).
 | 189 | `NetPackageAudio` | yes |
 
 Instances in this join: each name is registered whether or not the join used
-it. 50 of the 190 ids appear in the capture; the other 140 were not exercised
-and are recorded as unobserved, not as absent from a V3.4.0 server.
+it. 52 of the 190 ids appear in the capture; the other 138 were not exercised
+and are recorded as unobserved, not as absent from a V3.5.0 server.
 
-### 1.6.2 V3.3.0 b18 measured id map (history, 2026-11-05)
+### 1.6.2 V3.4.0 b10 measured id map (history, 190 ids, 2026-11-05)
+
+A stock V3.4.0 b10 client (Windows build under Proton, EAC off, `Local`
+platform) joined a stock V3.4.0 b10 dedicated server over loopback once. The
+client was the Steam Windows build auto-updated to V3.4.0 b10; server and client
+share the version tuple while their build ids differ (`26310339` server,
+`26309840` client). The server's `NetPackagePackageIds` body (id 0) listed
+**190** names in id order; that list, not metadata order, is the V3.4.0 wire
+table, and the client adopts it. The names and id order are identical to the
+V3.5.0 table in §1.6.1; V3.4.0's own wire traffic marked 50 ids.
+Machine-readable copy with `observed_on_wire` per id:
+[`netpackage-ids-v3.4.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.4.0.json).
+
+The capture is 4,069 packets, 158 game envelopes (127 S2C, 31 C2S), 79
+compressed, 0 encrypted and 0 unparsed. It rides **server port + 2**, the same
+port pair the b18 capture shows.
+
+Evidence (git-ignored under `.scratch/livejoin-v340/`):
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `join-v340.pcap` (loopback, 4069 packets) | 3634039 | `12e621c2918582d63d0808b6f0ae9797c05f473a165d958b67cfc6d97355c6e2` |
+| `server_stdout.log` | 112631 | `b45563e35856774d5b6a5c67bcd839b160d846dc5aa7b58bc97b81c3d239c5ce` |
+| `client_output.log` | 48013 | `ab0793c2205978742b20bf11fd0fac9f19d1f539b986f152397085a8c42f8988` |
+| `parse_join.json` (decoded envelopes + id-0 payload) | 50211 | `78ed09347f7ca24064cce0da80d2778afcb94e815dbbe096f4d211e9b28821b6` |
+
+The payload layout is the b18 one: package id `0`, `VersionInformation` (`u8`
+release, `i32` major, `i32` minor, `i32` build), `i32` count, `count` .NET
+strings in id order, then the two trailing booleans (`serverUseEAC`,
+`hasHostUserAndToken`). Decoded here: `ver=1 3.40.10 count=190 trailing=2B`
+(`il/full-v3.4.0/_global/NetPackagePackageIds.il.txt:125`, read at `:75`).
+
+The count reconciles as **194 - 8 + 4 = 190**. The four nested registrations
+are `NetPackageDroneParticleEffect` (10), `NetPackageDroneDataSync` (11),
+`NetPackageTreeFade` (12) and `NetPackageLight` (187).
+
+Measured offset against the naive inference (top-level names minus the eight
+non-registered ones, `PackageIds` pinned at 0), from the offset run in
+`.scratch/livejoin-v340/`:
+
+| measured ids | V3.4.0 offset | V3.3.0 offset |
+|---|---|---|
+| 0..9 | +0 | +0 |
+| 13..186 | +3 | +3 (13..184) |
+| 188..189 | +4 | +4 (186..187) |
+
+Delta from the b18 table (§1.6.3):
+
+| V3.4.0 id | b18 id | change |
+|---|---|---|
+| 0..44 | 0..44 | unchanged |
+| 45 | n/a | `NetPackageDroneRecoveryRequest` added |
+| 46 | n/a | `NetPackageDroneRecoveryResponse` added |
+| 47..189 | 45..187 | every id shifted +2 |
+
+Ids 45 and 46 are registered but were never sent, because a join does not run
+the `drone_commands_unstuck` dialog action; their ids and names rest on the
+id-0 payload and their bodies on IL (§1.5.0.1).
+
+### 1.6.3 V3.3.0 b18 measured id map (history, 2026-11-05)
 
 A stock b18 client (Windows build under Proton, EAC off, `Local` platform)
 joined a stock b18 dedicated server over loopback once. The server's
@@ -1291,6 +1358,13 @@ arms the next map send.
 ## 4. World state band
 
 ### 4.1 NetPackageWorldTime (ToClient)
+
+**V3.5.0 b16:** `ProcessPackage` grows 9 to 12 IL
+(`il/full-v3.5.0/_global/NetPackageWorldTime.il.txt:29`) and sets
+`GameManager.clientReceivedWorldTimeFromServer = true` after applying the world
+time; `GameManager.StartAsClient` resets the flag (IL 54 to 57,
+`il/full-v3.5.0/_global/GameManager.il.txt:3011`). The wire fields are unchanged.
+
 ```text
 worldTime : u64
 ```
@@ -3205,7 +3279,7 @@ customReason    : string
 | Quest/Party process | re-pinned 2026-08-07 (§6.17-6.18); Twitch still low priority |
 | `NetPackageDynamicMesh` | Process re-pinned (mesh ack IL=24). `NetPackagePOIAround` (removed V3.2.0; its Process IL=156 prefab dict fill is replaced by `NetPackagePOIMetadataRequest/Response`) |
 | `NetPackageDroneRecovery` pair (45, 46) | ids and names measured from the id-0 payload, bodies and process paths IL-derived (§1.5.0.1); neither was observed as envelope traffic in the V3.4.0 join. Whether the Response is a broadcast or is addressed to the requester is unresolved: one captured client cannot distinguish them |
-| V3.5.0 registered-id map | inferred from the unchanged registration walk, identical metadata order and a reflection probe that reproduces the V3.4.0 measured table exactly; not wire-measured because the Steam client is still V3.4.0 b10 (§1.5.0, §1.6.1) |
+| V3.5.0 registered-id map | **measured** from a live V3.5.0 b16 join on 2026-12-21: 190 ids, identical names and order to V3.4.0, 52 ids observed as envelope traffic (§1.5.0, §1.6.1) |
 | Per-flag conditional framing on every package | **closed 2026-08-10** in §6.23 (all 37 conditional-heavy write bodies verified from IL; always-present vs conditional distinguished) |
 
 ---
@@ -3275,8 +3349,8 @@ cannot wedge or visibly alter the b9 client.
 
 ## Changelog
 
-- **2026-12-21:** V3.5.0 b16 retarget. Registry unchanged: 194 top-level `NetPackage*`, 190 registered ids, metadata order identical; the V3.5.0 id table is inferred (a reflection probe reproduces the V3.4.0 measured table; the Steam client is still b10), and the V3.4.0 measured table stays as §1.6.1. One wire change: `NetPackageAddRemoveBuff` gains trailing `instigatorItemName:string` (write/read, `BuffValue.InstigatorItemName`, `MinEventActionAddBuff` writer, `EntityPlayer.Kill` `CauseOfDeathItemId`), a layout break that disconnects mixed builds. Direction tally, pre-auth set, channel-1 set and compressed set unchanged. §1.5.0 is the new delta; the b18 to b10 delta moves to §1.5.0.1.
-- **2026-11-05:** V3.4.0 b10 retarget. Id map re-measured from a live join: **190** ids, `NetPackageDroneRecoveryRequest` 45 and `NetPackageDroneRecoveryResponse` 46 added, every id above 46 shifted +2, `NetPackageLight` 185 -> 187. No `read`/`write` byte layout changed; `NetPackageSetBlock::ProcessPackage` and the `ItemValue` helper changed body only. Direction tally 66/32/7/89 of 194; pre-auth set, channel-1 set and compressed set unchanged. b18 table kept as §1.6.2.
+- **2026-12-21:** V3.5.0 b16 retarget. Registry unchanged: 194 top-level `NetPackage*`, 190 registered ids, metadata order identical. The V3.5.0 id table is **measured** from a live V3.5.0 b16 join (190 ids, identical names and order to V3.4.0; 52 ids observed as envelope traffic; §1.6.1), confirming the reflection probe; the V3.4.0 map is kept as §1.6.2 history. One wire change: `NetPackageAddRemoveBuff` gains trailing `instigatorItemName:string` (write/read, `BuffValue.InstigatorItemName`, `MinEventActionAddBuff` writer, `EntityPlayer.Kill` `CauseOfDeathItemId`), a layout break that disconnects mixed builds. Direction tally, pre-auth set, channel-1 set and compressed set unchanged. §1.5.0 is the new delta; the b18 to b10 delta moves to §1.5.0.1.
+- **2026-11-05:** V3.4.0 b10 retarget. Id map re-measured from a live join: **190** ids, `NetPackageDroneRecoveryRequest` 45 and `NetPackageDroneRecoveryResponse` 46 added, every id above 46 shifted +2, `NetPackageLight` 185 -> 187. No `read`/`write` byte layout changed; `NetPackageSetBlock::ProcessPackage` and the `ItemValue` helper changed body only. Direction tally 66/32/7/89 of 194; pre-auth set, channel-1 set and compressed set unchanged. b18 table kept as §1.6.3.
 - **2026-08-28:** V3.2.0 wire diff: NetPackageDamageEntity packed `flags:u32` bitfield (10 bools folded, bit 10 TrapKillXP new, `bIsDamageTransfer` dropped) + `KillXPScale:f32` (write IL=144); NetPackagePOIAround removed -> NetPackagePOIMetadataRequest/Response (+ PrefabInstance.POIMetadata record); NetPackageConfirmSpawnEntity added (i64 + Guid, S2C); EntityCreationData requestedBy/requestKey tail (read gated >= 37); compress set POIAround -> POIMetadataResponse (still 8).
 - **2026-08-22:** NetPackageQuestObjectiveUpdate mirror semantics pinned:
   the client reports its own objective events; the server applies them and

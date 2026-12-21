@@ -43,9 +43,12 @@ and are superseded by the current corpus; nothing reads them.
 
 `wire/` holds observations of the running game, not regenerable IL artifacts and
 not gate inputs. `netpackage-ids-b18.json` records the 188 registered package
-ids read out of a live V3.3.0 b18 join, and `netpackage-ids-v3.4.0.json` the 190
-ids from a live V3.4.0 b10 join (client and server, loopback), with the capture
-and log paths, sizes and sha256. They are published in
-[`protocol-packages.md`](../../docs/network/protocol-packages.md) §1.6. The Steam
-client remains V3.4.0 b10 and was not re-extracted for V3.5.0, so there is no
-V3.5.0 live join capture.
+ids read out of a live V3.3.0 b18 join, `netpackage-ids-v3.4.0.json` the 190 ids
+from a live V3.4.0 b10 join, and `netpackage-ids-v3.5.0.json` the 190 ids from a
+live V3.5.0 b16 join (client and server, loopback), with the capture and log
+paths, sizes and sha256. They are published in
+[`protocol-packages.md`](../../docs/network/protocol-packages.md) §1.6. The
+V3.5.0 join client was the Steam client auto-updated to V3.5.0 b16 (build
+`27246757`, `Assembly-CSharp.dll` sha256
+`fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144
+bytes).

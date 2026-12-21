@@ -12,7 +12,7 @@
 
 **Live pin (V3.5.0):** stock `ChunkBlockYDim=256`, `ChunkBlockLayers=64`
 (`tools/data/stock_facts.json` `chunk`). The expanded-height dumps in `terrain-v3.5.0` are historical.
-**Client:** the Steam client remains V3.4.0 b10 and was not re-extracted for the V3.5.0 pin; client-sourced pins keep the last known V3.4.0 b10 bytes.  
+**Client:** the Steam client auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes) for the live V3.5.0 join capture; client-sourced pins not re-dumped for V3.5.0 keep the last known V3.4.0 b10 bytes.  
 **Runtime pin:** Unity 2022 Mono (Boehm `libmonobdwgc-2.0.so`, conservative non-generational STW GC), sim target 20 TPS. GC / FPS / lifecycle knobs: [`runtime-tuning.md`](../../../7dtd-server-optimizer/docs/runtime-tuning.md).
 
 ```mermaid
@@ -81,7 +81,7 @@ Machine-readable copies live in `tools/data/stock_facts.json` (`source_identity`
 |---|---:|
 | Top-level types | 4487 |
 | Methods with body | 44946 |
-| NetPackage* types | 195 name-prefixed types (194 top-level `NetPackage*` types plus `NetPackageManager`). The latest live join, V3.4.0 b10 (the client was not re-extracted for V3.5.0), measured 190 registered wire packages, ids 0-189 (b18: 188, ids 0-187): the 194 census rows minus the abstract/enum/helper types that never register, plus four nested packages the top-level census misses ([network.md](../network/network.md) §3, [protocol-packages.md](../network/protocol-packages.md) §1.6). `workspace/outputs/parity/parity_v3.5.0.json` holds 191 package entries; the extra entries are types that carry a read/write pair without a registered id. The b18 snapshot is `parity_b18.json` (189 entries). |
+| NetPackage* types | 195 name-prefixed types (194 top-level `NetPackage*` types plus `NetPackageManager`). The latest live join, V3.5.0 b16 (client auto-updated to build 27246757), measured 190 registered wire packages, ids 0-189, identical names and order to V3.4.0 (b18: 188, ids 0-187): the 194 census rows minus the abstract/enum/helper types that never register, plus four nested packages the top-level census misses ([network.md](../network/network.md) §3, [protocol-packages.md](../network/protocol-packages.md) §1.6). `workspace/outputs/parity/parity_v3.5.0.json` holds 191 package entries; the extra entries are types that carry a read/write pair without a registered id. The b18 snapshot is `parity_b18.json` (189 entries). |
 | GameTimer Hz | 20 |
 | gmUpdate IL | 638 |
 | WorldState.SaveLoad(Stream) IL | 922 |
@@ -222,7 +222,7 @@ their correctness is the tool's, not prose. `inventories/dedicated-leaves.md` an
 
 ## Changelog
 
-- **2026-12-21:** Retargeted to V3.5.0 (b16): census 4487 top-level types / 44946 methods with body / 194 top-level `NetPackage*` types (195 name-prefixed with `NetPackageManager`); whole-assembly IL total 1760398; pinned DLL sha256 moves to `1c29d672...` (11809792 bytes, Steam build `27247313`, depot manifest `6598697385532241772`). `buffs.xml` moves to its b16 bytes; `entityclasses.xml` and `traders.xml` are unchanged. `gmUpdate` 638 IL, `WorldState.SaveLoad` 922 IL and `CurrentSaveVersion` 23. Delta map: [`v3.4.0-to-v3.5.0-20261221.md`](../../workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md). The Steam client remains V3.4.0 b10 and was not re-extracted; the latest live join is the V3.4.0 capture (190 registered ids, 0-189).
+- **2026-12-21:** Retargeted to V3.5.0 (b16): census 4487 top-level types / 44946 methods with body / 194 top-level `NetPackage*` types (195 name-prefixed with `NetPackageManager`); whole-assembly IL total 1760398; pinned DLL sha256 moves to `1c29d672...` (11809792 bytes, Steam build `27247313`, depot manifest `6598697385532241772`). `buffs.xml` moves to its b16 bytes; `entityclasses.xml` and `traders.xml` are unchanged. `gmUpdate` 638 IL, `WorldState.SaveLoad` 922 IL and `CurrentSaveVersion` 23. Delta map: [`v3.4.0-to-v3.5.0-20261221.md`](../../workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md). The Steam client auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes) for the live V3.5.0 join: 190 registered ids, 0-189, identical names and order to V3.4.0, 52 ids observed on the wire.
 - **2026-11-05:** Family dump evidence moves to the V3.4.0 sets; the
   programmatic-coverage tier counts are read from the regenerated
   [`inventories/coverage-report.md`](../inventories/coverage-report.md) (3725

@@ -4,7 +4,8 @@
 **Evidence grade: IL-confirmed.** Read from the V3.4.0 (b10) PC reference client
 paired with dedicated build 26310339. The client Assembly-CSharp SHA-256 is
 `fceec27300ffd3a1f97b097e43b60f3b07597f441e7ecbc6e1b59eebb234c705`.
-The Steam client remains V3.4.0 b10 and was not re-extracted for the V3.5.0 pin.
+The client has since auto-updated to V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes); these method names were not
+re-verified on V3.5.0.
 The method names below are the verification points. Timing and response have
 no hardware-run evidence here. See the [client surface](../meta/client-side-surface.md)
 for the controller types and the [preference inventory](../inventories/gamestats-gameprefs.md)

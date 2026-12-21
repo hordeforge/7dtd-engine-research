@@ -492,7 +492,8 @@ The XUi / NGUI windowing framework: windows, widgets, bindings, and the data-bin
 An XUi view is positioned by its XML attributes, and the four anchor strings are resolved by
 `XUiView.parseAnchors` (IL=81), which calls `ParseAnchorString` (IL=204) once per side. The evidence
 is the `XUiView` dump under `il/full-v3.1.0`, the corpus's latest dump of the client assembly;
-V3.5.0 has not been re-dumped for this type; the Steam client remains V3.4.0 b10 and was not re-extracted. The grammar
+V3.5.0 has not been re-dumped for this type (the client auto-updated to
+V3.5.0 b16 (build `27246757`, `Assembly-CSharp.dll` sha256 `fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`, 12038144 bytes)). The grammar
 is `<target>,<relative>,<absolute>`: a target name, a float `relative`, and an int `absolute`. The
 target is the parent transform for `#parent`, the `UICamera` transform for `#cam`, a named
 `XUi` anchor for `#<Side>` (`BottomLeft`, `Left`, `TopLeft`, `Top`, `TopRight`, `Right`,

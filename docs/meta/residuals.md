@@ -180,8 +180,9 @@ The non-IL table in section 1 is unchanged by that count.
   3748 reached game types, 3703 narrated (98.8%), 2 catalogued only, 8
   classified, 35 unaccounted. NetPackage row: 194 top-level types plus
   `NetPackageManager` (195 name-prefixed), 190 registered wire packages, ids
-  0-189; the latest live join remains the V3.4.0 b10 capture because the
-  client was not re-extracted.
+  0-189; the latest live join is the V3.5.0 b16 capture (client auto-updated to
+  build 27246757), identical names and order to V3.4.0, 52 ids observed on the
+  wire.
 - **2026-11-05:** V3.4.0 report numbers replace the 2026-08-08 V3.2.0 row:
   3725 reached game types, 3691 narrated (99.1%), 1 catalogued only, 5
   classified, 21 unaccounted. NetPackage row moves to 194 census names plus
