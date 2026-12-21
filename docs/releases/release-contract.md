@@ -55,7 +55,7 @@ new number.
 
 ## Unreleased
 
-**23 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
+**25 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
 section described is published under the tag and in
 [`release-v3.5.0.md`](release-v3.5.0.md); what follows is post-cut bookkeeping.
 
@@ -66,6 +66,8 @@ section described is published under the tag and in
   `docs/inventories/v3.5.0-delta-ledger.md` and its gate
   `tools/tests/test_delta_ledger.py`; the V3.5.0 coverage-gap narration pass and
   live package-id measurement are committed with it.
+- The state machine atlas under `atlas/` and `tools/fsm-atlas/`, with the
+  HordeForge Schematics branding on its GitHub Pages site.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.6.0`.
