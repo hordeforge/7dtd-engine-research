@@ -1,0 +1,68 @@
+{
+  "id": "game-events-decisions-loops",
+  "title": "GameEvent decisions and loops control flow",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "BaseDecision and BaseLoop are BaseActions that contain a child action phase machine, giving the event interpreter nested control flow. DecisionIf runs its child once when the latched condition is true, LoopWhile rechecks and resets children, and LoopFor counts iterations until loopCount is reached before returning Complete.",
+  "sources": [
+    { "function": "GameEvent.SequenceDecisions.DecisionIf::OnPerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceLoops.LoopWhile::OnPerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceLoops.LoopFor::OnPerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.BaseAction::PerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.BaseAction::Reset", "file": "docs/content/game-events.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "perform-tick", "label": "PerformAction tick", "doc": "The parent sequence calls PerformAction on the decision or loop action during its tick." },
+    { "id": "condition-false-skip", "label": "DecisionIf condition false", "doc": "A DecisionIf latches RunActions false and returns Complete (3) immediately, skipping its block." },
+    { "id": "condition-true", "label": "Condition true and latched", "doc": "The condition check is true on first execution, so the decision or loop enters its child phase machine." },
+    { "id": "child-tick", "label": "Child actions of currentPhase dispatched", "doc": "Each tick runs child actions of currentPhase through the same ActionCompleteStates dispatch as a sequence." },
+    { "id": "child-phase-progress", "label": "Empty child pass or phase jump", "doc": "An empty child pass increments currentPhase, or a PhaseOnComplete or PhaseOnDenied jump resets children." },
+    { "id": "child-machine-complete", "label": "Child machine Complete", "doc": "The child phase machine reaches currentPhase at or above phaseMax and reports Complete." },
+    { "id": "child-refund", "label": "Child returns InCompleteRefund with AllowRefunds", "doc": "A child action returns InCompleteRefund while the owner sequence has AllowRefunds set, propagating the refund upward." },
+    { "id": "decision-if", "label": "DecisionIf one shot", "doc": "A DecisionIf completes after its single child machine run." },
+    { "id": "loop-while", "label": "LoopWhile resets children and rechecks condition", "doc": "A LoopWhile resets every child and re-evaluates its condition on the next tick." },
+    { "id": "loop-for", "label": "LoopFor increments currentLoop and resets children", "doc": "A LoopFor increments currentLoop and resets children after each child machine completion." },
+    { "id": "condition-still-true", "label": "LoopWhile condition still true", "doc": "The re-evaluated LoopWhile condition remains true, so the child machine runs again." },
+    { "id": "condition-now-false", "label": "LoopWhile condition false", "doc": "The re-evaluated LoopWhile condition is false, so the loop finishes." },
+    { "id": "more-iterations", "label": "currentLoop below loopCount", "doc": "LoopFor has remaining iterations because currentLoop is less than loopCount." },
+    { "id": "loop-exhausted", "label": "currentLoop reaches loopCount", "doc": "LoopFor has reached loopCount and returns Complete." }
+  ],
+  "initial": "idle",
+  "states": [
+    { "id": "idle", "label": "Idle", "doc": "The decision or loop action is armed and has not yet been ticked by the parent sequence." },
+    { "id": "check", "label": "Check condition", "doc": "PerformAction evaluates the condition list under condition_type Any or All; DecisionIf latches the result." },
+    { "id": "skipped", "label": "Skipped", "kind": "final", "doc": "DecisionIf found the condition false and returned Complete (3) without running its child block." },
+    { "id": "child-phase", "label": "Child phase machine", "doc": "Composite child action list replicating the sequence phase machine with its own currentPhase and phaseMax." },
+    { "id": "run-phase", "label": "Run child phase", "doc": "The child phase machine runs actions of its currentPhase and advances or jumps phases." },
+    { "id": "iter-done", "label": "Child machine complete", "doc": "The child phase machine finished and the decision or loop decides how to finish or repeat." },
+    { "id": "recheck", "label": "Recheck condition", "doc": "LoopWhile reset its children and is re-evaluating the condition before another iteration." },
+    { "id": "count", "label": "Count iterations", "doc": "LoopFor incremented currentLoop and compares it with the resolved loopCount." },
+    { "id": "finished", "label": "Finished", "kind": "final", "doc": "The decision or loop returns Complete (3) to the parent sequence." },
+    { "id": "refund", "label": "Refund propagated", "kind": "final", "doc": "A child refund propagated upward; the node returns InCompleteRefund (1) to the parent sequence." }
+  ],
+  "transitions": [
+    { "from": "idle", "to": "check", "event": "perform-tick", "doc": "The parent sequence calls PerformAction on the node during a tick.", "src": "docs/content/game-events.md:297" },
+    { "from": "check", "to": "skipped", "event": "condition-false-skip", "doc": "DecisionIf sees the condition false and returns Complete (3) immediately, skipping the block.", "src": "docs/content/game-events.md:298" },
+    { "from": "check", "to": "child-phase", "event": "condition-true", "doc": "The condition is true and latched, so the child phase machine starts.", "src": "docs/content/game-events.md:299" },
+    { "from": "child-phase", "to": "run-phase", "doc": "The composite child phase machine enters RunPhase at its initial entry.", "src": "docs/content/game-events.md:301" },
+    { "from": "run-phase", "to": "run-phase", "event": "child-tick", "doc": "Child actions of currentPhase run with the same ActionCompleteStates dispatch as a sequence tick.", "src": "docs/content/game-events.md:302" },
+    { "from": "run-phase", "to": "run-phase", "event": "child-phase-progress", "doc": "An empty pass increments currentPhase, or a PhaseOnComplete or PhaseOnDenied jump resets children.", "src": "docs/content/game-events.md:303" },
+    { "from": "run-phase", "to": "iter-done", "event": "child-machine-complete", "doc": "The child machine reaches currentPhase at or above phaseMax and reports Complete.", "src": "docs/content/game-events.md:307" },
+    { "from": "run-phase", "to": "refund", "event": "child-refund", "doc": "A child returns InCompleteRefund while Owner.AllowRefunds is set and the refund propagates upward.", "src": "docs/content/game-events.md:306" },
+    { "from": "iter-done", "to": "finished", "event": "decision-if", "doc": "DecisionIf is one shot: after its child machine completes, it unlatches and returns Complete.", "src": "docs/content/game-events.md:308" },
+    { "from": "iter-done", "to": "recheck", "event": "loop-while", "doc": "LoopWhile resets children and re-evaluates its condition on the next tick.", "src": "docs/content/game-events.md:309" },
+    { "from": "iter-done", "to": "count", "event": "loop-for", "doc": "LoopFor increments currentLoop and resets its children.", "src": "docs/content/game-events.md:310" },
+    { "from": "recheck", "to": "child-phase", "event": "condition-still-true", "doc": "The LoopWhile condition is still true, so the child phase machine runs again.", "src": "docs/content/game-events.md:311" },
+    { "from": "recheck", "to": "finished", "event": "condition-now-false", "doc": "The LoopWhile condition is now false and the loop returns Complete.", "src": "docs/content/game-events.md:312" },
+    { "from": "count", "to": "child-phase", "event": "more-iterations", "doc": "currentLoop is less than loopCount, so another child iteration runs.", "src": "docs/content/game-events.md:313" },
+    { "from": "count", "to": "finished", "event": "loop-exhausted", "doc": "currentLoop reached loopCount and LoopFor returns Complete.", "src": "docs/content/game-events.md:314" }
+  ],
+  "notes": [
+    "The composite ChildPhase state is flattened in this model: RunPhase runs the child actions and its completion feeds IterDone, matching the diagram exits from ChildPhase.",
+    "Because a decision or loop returns InComplete while its children run, the parent sequence re-enters it every tick and nesting recurses into a tree-walking interpreter.",
+    "WaitUntil, WaitWhile, and BaseWait are degenerate condition-holding loops documented in the same section but not drawn as separate states."
+  ]
+}

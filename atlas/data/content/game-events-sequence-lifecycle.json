@@ -1,0 +1,62 @@
+{
+  "id": "game-events-sequence-lifecycle",
+  "title": "GameEvent sequence lifecycle",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "One GameEventActionSequence instance runs from XML template to a result: HandleAction approves or denies it, a tick clones and queues it, StartSequence stamps its start time, and Update walks its phase machine until completion, Twitch refund, or abort when the target is lost. A reaper pass releases the ReservedCount budget.",
+  "stateVar": "GameEventActionSequence.CurrentPhase",
+  "sources": [
+    { "function": "GameEventManager::HandleAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventActionSequence::CanPerform", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventActionSequence::StartSequence", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventActionSequence::Update", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventActionSequence::HasTarget", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventManager::HandleActionUpdates", "file": "docs/content/game-events.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "handle-action", "label": "HandleAction called for the event name", "doc": "A client request, Twitch action, block trigger, quest action, or nested call invokes GameEventManager.HandleAction with the event name." },
+    { "id": "can-perform-failed", "label": "CanPerform false or SingleInstance already running", "doc": "The template requirement and action gates fail, or a same-name sequence is already running for a SingleInstance template, so the request is denied." },
+    { "id": "clone-queued", "label": "Clone and SetupTarget into ActionSequenceUpdates", "doc": "The approved template is cloned with target context and appended to ActionSequenceUpdates." },
+    { "id": "first-tick", "label": "First tick runs StartSequence", "doc": "HandleActionUpdates sees the StartTime sentinel -1 and stamps Time.time through StartSequence." },
+    { "id": "tick-pass", "label": "Update pass over current-phase actions", "doc": "GameEventActionSequence.Update runs one pass over incomplete actions whose Phase equals CurrentPhase." },
+    { "id": "phase-advance", "label": "No action left in phase, CurrentPhase increments", "doc": "An empty pass with no phase jump advances CurrentPhase so empty phases fall through." },
+    { "id": "phase-jump", "label": "PhaseOnComplete or PhaseOnDenied jump", "doc": "An action requests a phase jump; CurrentPhase moves to the target and every action with Phase at or above the new phase resets." },
+    { "id": "action-refunded", "label": "Action returns InCompleteRefund for a TwitchAction", "doc": "An action returns InCompleteRefund while AllowRefunds applies and the sequence is a TwitchAction, ending the sequence with a refund." },
+    { "id": "phase-max-reached", "label": "CurrentPhase reaches PhaseMax", "doc": "The phase machine runs past its highest declared phase, marking the sequence complete and notifying the requester." },
+    { "id": "target-lost", "label": "Target lost with AllowRefunds", "doc": "The reaper pass finds !HasTarget() while AllowRefunds is set and aborts the sequence." }
+  ],
+  "initial": "template",
+  "states": [
+    { "id": "template", "label": "Parsed template", "doc": "A GameEventActionSequence template parsed by GameEventsFromXml from gameevents.xml and initialized by HandleTemplateInit, held in GameEventSequences." },
+    { "id": "requested", "label": "Requested", "doc": "HandleAction received a request and is evaluating requirements, action gates, and the SingleInstance rule for the template." },
+    { "id": "denied", "label": "Denied", "kind": "final", "doc": "CanPerform was false or a SingleInstance sequence already runs; the requester gets NetPackageGameEventResponse Denied." },
+    { "id": "queued", "label": "Queued", "doc": "The template clone has target context and sits in ActionSequenceUpdates waiting for its first tick." },
+    { "id": "running", "label": "Running", "doc": "StartSequence has stamped StartTime and Update iterates current-phase actions tick by tick, advancing phases or jumping as actions return." },
+    { "id": "refunded", "label": "Refunded", "kind": "final", "doc": "A TwitchAction returned InCompleteRefund with AllowRefunds; the requester gets TwitchRefundNeeded and the sequence is reaped." },
+    { "id": "completed", "label": "Completed", "kind": "final", "doc": "CurrentPhase reached PhaseMax; the requester is notified Completed and the reserved spawn count is released on reap." },
+    { "id": "aborted", "label": "Aborted", "kind": "final", "doc": "The target vanished while AllowRefunds was set; the reaper pass aborts the sequence and releases ReservedCount." }
+  ],
+  "transitions": [
+    { "from": "template", "to": "requested", "event": "handle-action", "doc": "GameEventManager.HandleAction looks up the template by name after parsing and initialization finished.", "src": "docs/content/game-events.md:129" },
+    { "from": "requested", "to": "denied", "event": "can-perform-failed", "doc": "The sequence CanPerform gate or any action gate fails, or a SingleInstance template already has a running sequence.", "src": "docs/content/game-events.md:130" },
+    { "from": "requested", "to": "queued", "event": "clone-queued", "calls": ["GameEventActionSequence.Clone", "GameEventActionSequence.SetupTarget"], "doc": "The approved template is cloned, given target and requester context, and appended to ActionSequenceUpdates.", "src": "docs/content/game-events.md:132" },
+    { "from": "queued", "to": "running", "event": "first-tick", "calls": ["GameEventActionSequence.StartSequence"], "doc": "On the first tick HandleActionUpdates calls StartSequence, replacing the StartTime sentinel with Time.time.", "src": "docs/content/game-events.md:133" },
+    { "from": "running", "to": "running", "event": "tick-pass", "calls": ["GameEventActionSequence.Update"], "doc": "Update performs one pass over incomplete actions whose Phase matches CurrentPhase and dispatches PerformAction or the inactivity refund.", "src": "docs/content/game-events.md:134" },
+    { "from": "running", "to": "running", "event": "phase-advance", "doc": "When a pass touches nothing, CurrentPhase increments so empty phases fall through toward PhaseMax.", "src": "docs/content/game-events.md:135" },
+    { "from": "running", "to": "running", "event": "phase-jump", "doc": "A PhaseOnComplete or PhaseOnDenied jump moves CurrentPhase and resets every action whose Phase is at or above the new phase.", "src": "docs/content/game-events.md:136" },
+    { "from": "running", "to": "refunded", "event": "action-refunded", "doc": "An action returns InCompleteRefund while AllowRefunds applies and the sequence ActionType is TwitchAction, refunding the requester.", "src": "docs/content/game-events.md:137" },
+    { "from": "running", "to": "completed", "event": "phase-max-reached", "doc": "CurrentPhase reaches or exceeds PhaseMax, marking IsComplete and notifying the requester Completed.", "src": "docs/content/game-events.md:138" },
+    { "from": "running", "to": "aborted", "event": "target-lost", "doc": "The reverse-order reaper finds the target gone while AllowRefunds is set and aborts the sequence.", "src": "docs/content/game-events.md:139" }
+  ],
+  "notes": [
+    "The terminal states are implicit reaping points: Completed, Refunded, and Aborted have no outgoing transitions in the diagram; the manager reap pass removes IsComplete sequences and returns ReservedSpawnCount.",
+    "The phase jump path resets actions with Phase at or above the new phase, so a backward jump re-runs them.",
+    "HandleAction writes incoming variables into the template EventVariables before cloning, while Clone does not copy that reference; the doc records this as an observed quirk."
+  ],
+  "findings": [
+    "HandleAction appears twice in methods.txt with different signatures, both matching the cited document context."
+  ]
+}

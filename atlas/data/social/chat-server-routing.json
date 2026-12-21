@@ -1,0 +1,41 @@
+{
+  "id": "chat-server-routing",
+  "title": "Chat server routing",
+  "level": 2,
+  "parent": "social-overview",
+  "subsystem": "social",
+  "kind": "fsm",
+  "summary": "GameManager.ChatMessageServer handles an incoming NetPackageChat by escaping BB codes, running the interruptible ModEvents.ChatMessage hook, logging, and fanning out. A consuming mod handler drops the message; otherwise the sender-supplied recipientEntityIds list decides between targeted delivery and broadcast, while EChatType is only carried through for display.",
+  "sources": [
+    { "function": "NetPackageChat::ProcessPackage", "file": "docs/social/chat.md", "basis": "source" },
+    { "function": "NetPackageChat::write", "file": "docs/social/chat.md", "basis": "source" },
+    { "function": "GameManager::ChatMessageServer", "file": "docs/social/chat.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "mod-handled", "label": "A ChatMessage handler consumes the message", "doc": "A ModEvents.ChatMessage handler handles the message, so ChatMessageServer drops it instead of routing." },
+    { "id": "targeted-delivery", "label": "recipientEntityIds is non-empty", "doc": "The package carries recipient entity ids, so the server sends only to those clients' ClientInfo." },
+    { "id": "broadcast-delivery", "label": "recipientEntityIds is empty", "doc": "The package carries no recipient list, so the server broadcasts to all clients." }
+  ],
+  "initial": "received",
+  "states": [
+    { "id": "received", "label": "Received", "doc": "NetPackageChat arrived from a client; ProcessPackage routes it into ChatMessageServer on the server." },
+    { "id": "mod-hook", "label": "Mod hook", "doc": "ChatMessageServer escaped BB codes and ran the interruptible ModEvents.ChatMessage hook after logging." },
+    { "id": "suppressed", "label": "Suppressed", "kind": "final", "doc": "A mod handler consumed the chat, so the message is dropped." },
+    { "id": "targeted", "label": "Targeted", "kind": "final", "doc": "The server sends the package to each listed recipient's ClientInfo." },
+    { "id": "broadcast", "label": "Broadcast", "kind": "final", "doc": "The server sends the package to all clients." }
+  ],
+  "transitions": [
+    { "from": "received", "to": "mod-hook", "calls": ["GameManager.ChatMessageServer"], "doc": "The server path escapes BB codes, logs, and invokes the interruptible ModEvents.ChatMessage hook.", "src": "docs/social/chat.md:55" },
+    { "from": "mod-hook", "to": "suppressed", "event": "mod-handled", "doc": "A handler consumes the message, so ChatMessageServer drops it.", "src": "docs/social/chat.md:56" },
+    { "from": "mod-hook", "to": "targeted", "event": "targeted-delivery", "doc": "The package has a non-empty recipientEntityIds list and is sent only to those clients.", "src": "docs/social/chat.md:57" },
+    { "from": "mod-hook", "to": "broadcast", "event": "broadcast-delivery", "doc": "The package has an empty recipientEntityIds list and is sent to all clients.", "src": "docs/social/chat.md:58" }
+  ],
+  "notes": [
+    "The routing decision is recipient-list based, not channel based: the sender client supplies recipient ids for party or whisper messages, and the server carries EChatType through for client display.",
+    "Command handling for a slash-prefixed message and the Discord relay are separate paths outside ChatMessageServer; system notifications use EnumGameMessages through GameManager.GameMessage."
+  ],
+  "findings": [
+    "The server does not resolve party or friends membership for chat; it trusts the sender-supplied recipientEntityIds list."
+  ]
+}

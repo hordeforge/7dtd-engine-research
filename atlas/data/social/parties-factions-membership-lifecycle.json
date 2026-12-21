@@ -1,0 +1,62 @@
+{
+  "id": "parties-factions-membership-lifecycle",
+  "title": "Party membership lifecycle",
+  "level": 2,
+  "parent": "social-overview",
+  "subsystem": "social",
+  "kind": "fsm",
+  "summary": "A player moves between no party, invited, member, and leader through PartyActions commands handled on the server. Accepting an invite or auto-joining creates or adds to a party, leaving, kicking, or disconnecting removes the player, and removing the second-to-last member leaves a lone member who triggers the party disband.",
+  "stateVar": "EntityPlayer.Party",
+  "sources": [
+    { "function": "Party::ServerHandleAcceptInvite", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::AddPlayer", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::ServerHandleAutoJoinParty", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::ServerHandleLeaveParty", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::ServerHandleKickParty", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::ServerHandleChangeLead", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::ServerHandleDisconnectParty", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::SetLeader", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::RemovePlayer", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::KickPlayer", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Party::Disband", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "PartyManager::CreateParty", "file": "docs/social/parties-factions.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "send-invite", "label": "SendInvite adds a pending invite", "doc": "A party invite is recorded with AddPartyInvite and the target receives the ttPartyInviteReceived tooltip." },
+    { "id": "accept-invite", "label": "AcceptInvite reaches ServerHandleAcceptInvite", "doc": "The invited player accepts; the server creates a party if the inviter has none and adds both players." },
+    { "id": "join-auto-party", "label": "JoinAutoParty with AutoParty world stat", "doc": "The server auto-joins the player to party id 1 or creates it when the AutoParty world stat is enabled." },
+    { "id": "invite-lapsed", "label": "Pending invite lapses", "doc": "Pending party invites are cleared through RemoveAllPartyInvites, returning the player to no party." },
+    { "id": "change-lead", "label": "ChangeLead selects a new leader", "doc": "The server calls SetLeader with the new host, setting LeaderIndex to that member's index." },
+    { "id": "lead-reassigned", "label": "Lead reassigned to another member", "doc": "The leader role moves to another member, so the former leader is a regular member again." },
+    { "id": "leave-party", "label": "LeaveParty leaves the party", "doc": "ServerHandleLeaveParty removes the player with RemovePlayer and drops shared quests." },
+    { "id": "kick-from-party", "label": "KickFromParty kicks a member", "doc": "ServerHandleKickParty calls KickPlayer and drops shared quests." },
+    { "id": "disconnected", "label": "Player disconnects", "doc": "ServerHandleDisconnectParty removes the player from the party on disconnect." },
+    { "id": "second-to-last-removed", "label": "Second-to-last member removed leaving one", "doc": "When removal leaves exactly one member, that last member is auto removed and the party is marked disbanded." }
+  ],
+  "initial": "no-party",
+  "states": [
+    { "id": "no-party", "label": "NoParty", "doc": "EntityPlayer.Party is null; the player belongs to no party." },
+    { "id": "invited", "label": "Invited", "doc": "A pending party invite is recorded for the player through AddPartyInvite." },
+    { "id": "member", "label": "Member", "doc": "The player is in a party and is not the current leader." },
+    { "id": "leader", "label": "Leader", "doc": "The player is in a party and Party.Leader is this player." },
+    { "id": "disbanded", "label": "Disbanded", "kind": "final", "doc": "The disbandParty flag causes Party.Disband followed by PartyManager.RemoveParty." }
+  ],
+  "transitions": [
+    { "from": "no-party", "to": "invited", "event": "send-invite", "doc": "SendInvite records a pending invite and shows the party invite received tooltip.", "src": "docs/social/parties-factions.md:106" },
+    { "from": "invited", "to": "member", "event": "accept-invite", "calls": ["Party.ServerHandleAcceptInvite", "Party.AddPlayer"], "doc": "AcceptInvite reaches ServerHandleAcceptInvite, creating a party if needed and adding players.", "src": "docs/social/parties-factions.md:107" },
+    { "from": "no-party", "to": "member", "event": "join-auto-party", "calls": ["Party.ServerHandleAutoJoinParty"], "doc": "JoinAutoParty joins or creates party id 1 when the AutoParty world stat is on.", "src": "docs/social/parties-factions.md:108" },
+    { "from": "invited", "to": "no-party", "event": "invite-lapsed", "doc": "The pending invite lapses and is removed through RemoveAllPartyInvites.", "src": "docs/social/parties-factions.md:109" },
+    { "from": "member", "to": "leader", "event": "change-lead", "calls": ["Party.ServerHandleChangeLead", "Party.SetLeader"], "doc": "ChangeLead calls ServerHandleChangeLead, which sets LeaderIndex to the new host's index.", "src": "docs/social/parties-factions.md:110" },
+    { "from": "leader", "to": "member", "event": "lead-reassigned", "doc": "The lead is reassigned to another member, so this player is a member again.", "src": "docs/social/parties-factions.md:111" },
+    { "from": "member", "to": "no-party", "event": "leave-party", "calls": ["Party.ServerHandleLeaveParty", "Party.RemovePlayer"], "doc": "LeaveParty calls ServerHandleLeaveParty, which removes the player from the party.", "src": "docs/social/parties-factions.md:112" },
+    { "from": "member", "to": "no-party", "event": "kick-from-party", "calls": ["Party.ServerHandleKickParty", "Party.KickPlayer"], "doc": "KickFromParty calls ServerHandleKickParty, which removes the kicked player.", "src": "docs/social/parties-factions.md:113" },
+    { "from": "member", "to": "no-party", "event": "disconnected", "calls": ["Party.ServerHandleDisconnectParty", "Party.RemovePlayer"], "doc": "A disconnect triggers ServerHandleDisconnectParty, removing the player from the party.", "src": "docs/social/parties-factions.md:114" },
+    { "from": "member", "to": "disbanded", "event": "second-to-last-removed", "calls": ["Party.Disband"], "doc": "Removing the second-to-last member leaves one member whose LeaveParty triggers the disband flag and Party.Disband.", "src": "docs/social/parties-factions.md:115" }
+  ],
+  "notes": [
+    "NoParty has a terminal exit in the diagram when a player is gone; because it also has outgoing transitions it is not marked final.",
+    "Party capacity is capped at 8 members; AddPlayer refuses duplicates and full parties, and a party of one is not kept except under the AutoParty world stat where the primary player is retained.",
+    "The leader's leave, kick, or disconnect resets LeaderIndex to 0 or promotes the prior leader."
+  ]
+}

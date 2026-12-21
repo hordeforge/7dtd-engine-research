@@ -1,0 +1,40 @@
+{
+  "id": "quests-challenges-objective-progress",
+  "title": "Quest objective progress model",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "Update-loop quest objectives switch on currentValue as a mini state machine throttled to 1 Hz: they need setup, wait for server confirmation on authoritative objectives, update distance or timer conditions, and deregister when complete. Hook objectives report completion through ChangeStatus instead of ticking.",
+  "stateVar": "BaseObjective.currentValue",
+  "sources": [
+    { "function": "BaseObjective::Update", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "BaseObjective::ChangeStatus", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "BaseObjective::HandleAddHooks", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "QuestEventManager::Update", "file": "docs/content/quests-challenges.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "setup-requested", "label": "Setup requested in UpdateState_NeedSetup", "doc": "The objective requests its server-authoritative setup and leaves currentValue 0." },
+    { "id": "server-confirmed", "label": "Server confirms setup", "doc": "The server round-trip returns position or container placement and UpdateState_WaitingForServer completes." },
+    { "id": "update-tick", "label": "1 Hz UpdateState_Update check", "doc": "The self-throttled 1 Hz update runs a distance or timer condition check." },
+    { "id": "condition-met", "label": "Condition met, currentValue 3", "doc": "The distance, timer, or rally condition is satisfied and currentValue reaches 3." }
+  ],
+  "initial": "need-setup",
+  "states": [
+    { "id": "need-setup", "label": "Need setup", "doc": "currentValue is 0; the objective has not requested its server-side setup yet." },
+    { "id": "waiting-for-server", "label": "Waiting for server", "doc": "Server-authoritative objectives such as goto POI, fetch container, or rally wait for the server setup round-trip." },
+    { "id": "updating", "label": "Updating", "doc": "The objective checks its distance or timer condition at 1 Hz while in the quest's current phase." },
+    { "id": "completed-val", "label": "Completed value", "kind": "final", "doc": "currentValue reached 3; UpdateState_Completed deregisters the objective from the update list." }
+  ],
+  "transitions": [
+    { "from": "need-setup", "to": "waiting-for-server", "event": "setup-requested", "doc": "UpdateState_NeedSetup requests setup for server-authoritative objectives and waits for confirmation.", "src": "docs/content/quests-challenges.md:210" },
+    { "from": "waiting-for-server", "to": "updating", "event": "server-confirmed", "doc": "The server confirms position or container placement, so UpdateState_WaitingForServer advances.", "src": "docs/content/quests-challenges.md:211" },
+    { "from": "updating", "to": "updating", "event": "update-tick", "doc": "UpdateState_Update runs the distance or timer check at 1 Hz while the condition is unmet.", "src": "docs/content/quests-challenges.md:212" },
+    { "from": "updating", "to": "completed-val", "event": "condition-met", "doc": "The condition is met and currentValue becomes 3.", "src": "docs/content/quests-challenges.md:213" }
+  ],
+  "notes": [
+    "ChangeStatus is the terminal shortcut for any objective outside the mini state machine: success sets ObjectiveState Complete and calls RefreshQuestCompletion; failure sets Failed and calls Quest.CloseQuest(Failed).",
+    "The ObjectiveStates enum is NotStarted 0, InProgress 1, Warning 2, Complete 3, Failed 4; currentValue drives the update-loop variant."
+  ]
+}

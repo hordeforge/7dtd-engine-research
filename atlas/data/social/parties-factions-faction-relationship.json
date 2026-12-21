@@ -1,0 +1,57 @@
+{
+  "id": "parties-factions-faction-relationship",
+  "title": "Faction standing and relationship tiers",
+  "level": 2,
+  "parent": "social-overview",
+  "subsystem": "social",
+  "kind": "fsm",
+  "summary": "Each faction stores a continuous 0 to 1000 float standing toward every other faction, initialized to 400 Neutral. Relationship tiers are named thresholds on that value, and ModifyRelationship or SetAlly moves a cell up or down across Hate, Dislike, Neutral, Like, Love, and Leader.",
+  "stateVar": "Faction.Relationships",
+  "sources": [
+    { "function": "FactionManager::GetRelationshipValue", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "FactionManager::GetRelationshipTier", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Faction::ModifyRelationship", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Faction::SetAlly", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "Faction::SetRelationship", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "FactionManager::SetRelationship", "file": "docs/social/parties-factions.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "crosses-600", "label": "Standing rises across 600", "doc": "ModifyRelationship raises the cell value to 600 or above, entering the Like tier." },
+    { "id": "crosses-800", "label": "Standing rises across 800", "doc": "ModifyRelationship raises the cell value to 800 or above, entering the Love tier." },
+    { "id": "set-ally", "label": "SetAlly pins the cell to 1000", "doc": "SetAlly sets the relationship cell to 1000; the diagram describes value reaching 1001 for Leader." },
+    { "id": "standing-falls", "label": "ModifyRelationship with negative delta", "doc": "A negative ModifyRelationship lowers a Love standing back below the Like threshold." },
+    { "id": "drops-below-600", "label": "Standing drops below 600", "doc": "The cell value falls under 600, dropping the relationship tier from Like to Neutral." },
+    { "id": "drops-below-400", "label": "Standing drops below 400", "doc": "The cell value falls under 400, dropping the relationship tier from Neutral to Dislike." },
+    { "id": "drops-below-200", "label": "Standing drops below 200", "doc": "The cell value falls under 200, dropping the relationship tier from Dislike to Hate." },
+    { "id": "standing-rises", "label": "ModifyRelationship with positive delta", "doc": "A positive ModifyRelationship raises a Hate standing, clamped to 0 through 1000, toward Dislike." },
+    { "id": "crosses-400", "label": "Standing rises across 400", "doc": "The cell value reaches 400 or above from Dislike, entering the Neutral tier." }
+  ],
+  "initial": "neutral",
+  "states": [
+    { "id": "neutral", "label": "Neutral", "doc": "Standing is between 400 and 600; the Faction constructor initializes every cell to 400 Neutral." },
+    { "id": "like", "label": "Like", "doc": "Standing is between 600 and 800, so the relationship tier is Like." },
+    { "id": "love", "label": "Love", "doc": "Standing is between 800 and 1001, so the relationship tier is Love." },
+    { "id": "leader", "label": "Leader", "doc": "Standing is 1001 or above, the Leader tier threshold in GetRelationshipTier." },
+    { "id": "dislike", "label": "Dislike", "doc": "Standing is between 200 and 400, so the relationship tier is Dislike." },
+    { "id": "hate", "label": "Hate", "doc": "Standing is below 200, so the relationship tier is Hate." }
+  ],
+  "transitions": [
+    { "from": "hate", "to": "dislike", "event": "standing-rises", "calls": ["Faction.ModifyRelationship"], "doc": "ModifyRelationship adds a positive delta and clamps the cell to 0 through 1000, moving Hate up to Dislike.", "src": "docs/social/parties-factions.md:309" },
+    { "from": "dislike", "to": "neutral", "event": "crosses-400", "doc": "The standing value crosses 400 into the Neutral tier.", "src": "docs/social/parties-factions.md:310" },
+    { "from": "neutral", "to": "like", "event": "crosses-600", "doc": "The standing value crosses 600 into the Like tier.", "src": "docs/social/parties-factions.md:311" },
+    { "from": "like", "to": "love", "event": "crosses-800", "doc": "The standing value crosses 800 into the Love tier.", "src": "docs/social/parties-factions.md:312" },
+    { "from": "love", "to": "leader", "event": "set-ally", "calls": ["Faction.SetAlly"], "doc": "SetAlly sets the cell to 1000; the diagram describes the value reaching 1001 for the Leader tier.", "src": "docs/social/parties-factions.md:313" },
+    { "from": "love", "to": "like", "event": "standing-falls", "calls": ["Faction.ModifyRelationship"], "doc": "ModifyRelationship with a negative delta lowers the standing from Love back into Like.", "src": "docs/social/parties-factions.md:314" },
+    { "from": "like", "to": "neutral", "event": "drops-below-600", "doc": "The standing value drops below 600 into the Neutral tier.", "src": "docs/social/parties-factions.md:315" },
+    { "from": "neutral", "to": "dislike", "event": "drops-below-400", "doc": "The standing value drops below 400 into the Dislike tier.", "src": "docs/social/parties-factions.md:316" },
+    { "from": "dislike", "to": "hate", "event": "drops-below-200", "doc": "The standing value drops below 200 into the Hate tier.", "src": "docs/social/parties-factions.md:317" }
+  ],
+  "notes": [
+    "GetRelationshipValue returns 400 Neutral when either entity is null, 800 Love when both share a factionId, and otherwise reads Faction[a.factionId].GetRelationship(b.factionId).",
+    "Standing is a continuous float per faction pair; the states are tier buckets, not stored values, and Leader has no outgoing transition in the diagram."
+  ],
+  "findings": [
+    "The diagram transitions Love to Leader when SetAlly sets 1000 and the value reaches 1001, but ModifyRelationship clamps to 0 through 1000 and SetAlly pins 1000 while GetRelationshipTier assigns Leader at 1001 or above; the observed cutoffs look inconsistent."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "quests-challenges-challenge-stages",
+  "title": "Challenge stages, groups, and daily rotation",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "A staged challenge holds a BaseRequirementObjectiveGroup with an ordered PhaseList and currentIndex. HandleCheckStatus advances currentIndex as each phase's objectives complete, so earlier phases are marked IsComplete and only the current phase tracks, until every phase completes and satisfies the challenge objective.",
+  "stateVar": "Challenges.BaseRequirementObjectiveGroup.currentIndex",
+  "sources": [
+    { "function": "Challenges.BaseRequirementObjectiveGroup::HandleCheckStatus", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Challenges.BaseRequirementObjectiveGroup::CheckPhaseStatus", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Challenges.BaseRequirementObjectiveGroup::ResetObjectives", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Challenges.RequirementGroupPhase::AddHooks", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Challenges.BaseChallengeObjective::CheckObjectiveComplete", "file": "docs/content/quests-challenges.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "phase-0-hook", "label": "Phase 0 objectives track through hooks", "doc": "The current phase-0 objectives remain hooked and update their progress." },
+    { "id": "phase-0-complete", "label": "CheckPhaseStatus 0 complete", "doc": "Phase 0 objectives are satisfied, so it is marked IsComplete and currentIndex advances to 1." },
+    { "id": "phase-1-hook", "label": "Phase 1 objectives track through hooks", "doc": "The current phase-1 objectives remain hooked and update their progress while earlier phases stay complete." },
+    { "id": "phase-advance", "label": "CheckPhaseStatus advances currentIndex", "doc": "The current middle phase completes and currentIndex advances toward the final phase." },
+    { "id": "all-phases-complete", "label": "All phases IsComplete", "doc": "Every phase in the PhaseList is complete, satisfying the staged challenge objective." }
+  ],
+  "initial": "phase0",
+  "states": [
+    { "id": "phase0", "label": "Phase0", "doc": "CreateRequirements and ResetObjectives initialized the group with the first RequirementGroupPhase active." },
+    { "id": "phase1", "label": "Phase1", "doc": "Phase 0 is complete and currentIndex points at the second phase, whose objectives now track." },
+    { "id": "phase-n", "label": "PhaseN", "doc": "A later phase is current after HandleCheckStatus advanced currentIndex; earlier phases are marked IsComplete." },
+    { "id": "done", "label": "Done", "kind": "final", "doc": "All phases are IsComplete and the staged challenge objective is satisfied." }
+  ],
+  "transitions": [
+    { "from": "phase0", "to": "phase0", "event": "phase-0-hook", "doc": "Phase-0 objectives track through their hooks while the group watches phase status.", "src": "docs/content/quests-challenges.md:578" },
+    { "from": "phase0", "to": "phase1", "event": "phase-0-complete", "calls": ["Challenges.BaseRequirementObjectiveGroup.CheckPhaseStatus"], "doc": "CheckPhaseStatus(0) is complete, marks the phase IsComplete, and sets currentIndex to 1.", "src": "docs/content/quests-challenges.md:579" },
+    { "from": "phase1", "to": "phase1", "event": "phase-1-hook", "doc": "Phase-1 objectives track through their hooks after the phase becomes current.", "src": "docs/content/quests-challenges.md:580" },
+    { "from": "phase1", "to": "phase-n", "event": "phase-advance", "doc": "CheckPhaseStatus completes the current phase and advances currentIndex to a later phase.", "src": "docs/content/quests-challenges.md:581" },
+    { "from": "phase-n", "to": "done", "event": "all-phases-complete", "doc": "All phases are IsComplete and the challenge objective is satisfied.", "src": "docs/content/quests-challenges.md:582" }
+  ],
+  "notes": [
+    "The example chain is RequirementObjectiveGroupGatherIngredients, RequirementObjectiveGroupCraft, then RequirementObjectiveGroupPlace.",
+    "ChallengeGroup also handles daily rotation through GetChallengeClassesForCreate and tier chaining through NextChallenge, which are documented in the same section without additional states."
+  ],
+  "findings": [
+    "The diagram names CheckPhaseStatus while the section prose also names HandleCheckStatus; both methods exist in methods.txt and both are cited."
+  ]
+}

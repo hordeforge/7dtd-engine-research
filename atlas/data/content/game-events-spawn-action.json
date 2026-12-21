@@ -1,0 +1,40 @@
+{
+  "id": "game-events-spawn-action",
+  "title": "ActionBaseSpawn three-state spawn machine",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "ActionBaseSpawn picks entity entries, finds a valid spawn position with raycast and ground checks, then spawns one entity per tick into the world and tracking groups until the requested count is reached. Its CanPerform gate enforces the MaxSpawnCount budget before any sequence is cloned.",
+  "stateVar": "GameEvent.SequenceActions.ActionBaseSpawn.CurrentState",
+  "sources": [
+    { "function": "GameEvent.SequenceActions.ActionBaseSpawn::OnPerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.ActionBaseSpawn::CanPerform", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.ActionBaseSpawn::SpawnEntity", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.ActionBaseSpawn::FindValidPosition", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.ActionBaseSpawn::ParseProperties", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventManager::RegisterSpawnedEntity", "file": "docs/content/game-events.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "position-rejected", "label": "FindValidPosition retry", "doc": "A candidate position fails distance, raycast, air, or safe placement checks, so the state stays in NeedPosition." },
+    { "id": "position-accepted", "label": "Position accepted", "doc": "FindValidPosition returns a usable position and the machine moves to SpawnEntities." },
+    { "id": "entity-spawned-tick", "label": "Spawn one entity per tick", "doc": "Each tick spawns one entity, registers it with RegisterSpawnedEntity, and adds it to configured groups." }
+  ],
+  "initial": "need-spawn-entries",
+  "states": [
+    { "id": "need-spawn-entries", "label": "Need spawn entries", "doc": "OnPerformAction's first tick resolves the entity entries from entityNames or an entity group, with count, party addition, and spawn multiplier." },
+    { "id": "need-position", "label": "Need position", "doc": "The action searches for a valid spawn position and retries FindValidPosition until a candidate is accepted." },
+    { "id": "spawn-entities", "label": "Spawn entities", "doc": "The action commits spawned entities one per tick, tracking them and adding them to groups." }
+  ],
+  "transitions": [
+    { "from": "need-spawn-entries", "to": "need-position", "doc": "After picking entity entries from entityNames or an entity group, the action seeks a position.", "src": "docs/content/game-events.md:382" },
+    { "from": "need-position", "to": "need-position", "event": "position-rejected", "doc": "FindValidPosition retries when min or max distance, raycast, air, or safe placement checks reject the candidate.", "src": "docs/content/game-events.md:383" },
+    { "from": "need-position", "to": "spawn-entities", "event": "position-accepted", "doc": "A position passes the checks and is accepted for spawning.", "src": "docs/content/game-events.md:384" },
+    { "from": "spawn-entities", "to": "spawn-entities", "event": "entity-spawned-tick", "calls": ["GameEvent.SequenceActions.ActionBaseSpawn.SpawnEntity", "GameEventManager.RegisterSpawnedEntity"], "doc": "One entity spawns per tick, registers with the manager, and joins its configured groups.", "src": "docs/content/game-events.md:385" }
+  ],
+  "notes": [
+    "The diagram ends SpawnEntities with currentCount == count and returns Complete (3) to the parent sequence; the terminal [*] completion is not modelled as an extra state.",
+    "CanPerform denies the whole event when CurrentCount + count exceeds MaxSpawnCount (20), when the target is dead, or when the area cannot accept blocks for non-safe spawns."
+  ]
+}

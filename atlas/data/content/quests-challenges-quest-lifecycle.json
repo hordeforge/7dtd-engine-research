@@ -1,0 +1,49 @@
+{
+  "id": "quests-challenges-quest-lifecycle",
+  "title": "Quest lifecycle",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "A quest clones from its QuestClass into a QuestJournal with state NotStarted, starts when requirements pass, advances phase by phase as objectives complete, and ends Completed or Failed. TurnIn completion waits in ReadyForTurnIn until the player hands the quest in and reward items fit.",
+  "stateVar": "Quest.CurrentState",
+  "sources": [
+    { "function": "Quest::StartQuest", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Quest::refreshQuestCompletion", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Quest::CloseQuest", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Quest::AdvancePhase", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "Quest::CanTurnInQuest", "file": "docs/content/quests-challenges.md", "basis": "source" },
+    { "function": "QuestJournal::AddQuest", "file": "docs/content/quests-challenges.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "start-quest", "label": "StartQuest with requirements passing", "doc": "StartQuest runs with CheckRequirements passing and sets state InProgress, hooking phase-0 objectives and paying QuestStart rewards." },
+    { "id": "objective-completed", "label": "Objective completes", "doc": "An objective changes status and triggers refreshQuestCompletion while the quest is InProgress." },
+    { "id": "phase-completed", "label": "Phase done and CurrentPhase below HighestPhase", "doc": "Every non-optional objective in the current phase is complete and another phase remains, so AdvancePhase rehooks the next phase." },
+    { "id": "auto-complete", "label": "Last phase done with AutoComplete", "doc": "The final phase is finished and QuestClass.CompletionType is AutoComplete, so CloseQuest runs with Completed." },
+    { "id": "turn-in-required", "label": "Last phase done with TurnIn", "doc": "The final phase is finished and CompletionType is TurnIn, so the quest enters ReadyForTurnIn and waits for the player." },
+    { "id": "turn-in", "label": "CanTurnInQuest and hand in at giver", "doc": "Reward items fit and the player hands the quest in at the giver NPC, allowing CloseQuest(Completed)." },
+    { "id": "objective-failed", "label": "Objective ChangeStatus false or rally lost", "doc": "A failed objective or lost rally calls CloseQuest(Failed), ending the quest without completion rewards." }
+  ],
+  "initial": "not-started",
+  "states": [
+    { "id": "not-started", "label": "NotStarted", "doc": "The quest instance was cloned into a QuestJournal and has not started yet." },
+    { "id": "in-progress", "label": "InProgress", "doc": "The quest is active; current-phase objectives are hooked and refreshQuestCompletion advances phases or ends the quest." },
+    { "id": "ready-for-turn-in", "label": "ReadyForTurnIn", "doc": "The final phase is done but CompletionType is TurnIn; the quest waits for the player to hand it in at the giver." },
+    { "id": "completed", "label": "Completed", "kind": "final", "doc": "CloseQuest finalized the quest as Completed, firing QuestCompleted, giving completion rewards, and untracking." },
+    { "id": "failed", "label": "Failed", "kind": "final", "doc": "CloseQuest finalized the quest as Failed; the quest is untracked and gives no completion rewards." }
+  ],
+  "transitions": [
+    { "from": "not-started", "to": "in-progress", "event": "start-quest", "calls": ["Quest.StartQuest"], "doc": "StartQuest passes requirements, hooks phase-0 objectives, and gives rewards scheduled at QuestStart.", "src": "docs/content/quests-challenges.md:171" },
+    { "from": "in-progress", "to": "in-progress", "event": "objective-completed", "calls": ["Quest.refreshQuestCompletion"], "doc": "An objective completes and refreshQuestCompletion re-evaluates current-phase completion.", "src": "docs/content/quests-challenges.md:172" },
+    { "from": "in-progress", "to": "in-progress", "event": "phase-completed", "calls": ["Quest.AdvancePhase"], "doc": "The phase is done while CurrentPhase is below HighestPhase; AdvancePhase runs phase actions and rehooks the next phase.", "src": "docs/content/quests-challenges.md:173" },
+    { "from": "in-progress", "to": "completed", "event": "auto-complete", "calls": ["Quest.CloseQuest"], "doc": "The last phase is done and CompletionType is AutoComplete, so CloseQuest runs immediately with Completed.", "src": "docs/content/quests-challenges.md:174" },
+    { "from": "in-progress", "to": "ready-for-turn-in", "event": "turn-in-required", "doc": "The last phase is done and CompletionType is TurnIn, so the quest waits for hand-in at the giver NPC.", "src": "docs/content/quests-challenges.md:175" },
+    { "from": "ready-for-turn-in", "to": "completed", "event": "turn-in", "calls": ["Quest.CanTurnInQuest", "Quest.CloseQuest"], "doc": "Reward items fit and the player hands in the quest; CloseQuest finalizes it as Completed.", "src": "docs/content/quests-challenges.md:176" },
+    { "from": "in-progress", "to": "failed", "event": "objective-failed", "calls": ["Quest.CloseQuest"], "doc": "An objective ChangeStatus(false) or a lost rally calls CloseQuest(Failed).", "src": "docs/content/quests-challenges.md:177" }
+  ],
+  "notes": [
+    "Completed and Failed terminal paths run the completion event, rewards, POI unlock, chain unlock, and untracking described in the paragraph following the diagram.",
+    "QuestState enum values are NotStarted 0, InProgress 1, ReadyForTurnIn 2, Completed 3, Failed 4."
+  ]
+}

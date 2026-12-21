@@ -1,0 +1,69 @@
+{
+  "id": "game-events-action-lifecycle",
+  "title": "GameEvent action node lifecycle",
+  "level": 2,
+  "parent": "content-overview",
+  "subsystem": "content",
+  "kind": "fsm",
+  "summary": "BaseAction is the single action node contract inside a sequence. Each tick an armed action in the current phase is gated by its requirements, runs OnPerformAction, and returns one of four ActionCompleteStates values that decides completion, phase jumps, Twitch refund propagation, or re-arming on reset.",
+  "stateVar": "GameEvent.SequenceActions.BaseAction.ActionCompleteStates",
+  "sources": [
+    { "function": "GameEvent.SequenceActions.BaseAction::PerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.BaseAction::OnPerformAction", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.BaseAction::CanPerform", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.BaseAction::Reset", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEvent.SequenceActions.BaseAction::Init", "file": "docs/content/game-events.md", "basis": "source" },
+    { "function": "GameEventActionSequence::Update", "file": "docs/content/game-events.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "sequence-tick", "label": "Sequence tick reaches this action", "doc": "GameEventActionSequence.Update touches the action because its Phase equals CurrentPhase and IsComplete is false." },
+    { "id": "requirements-failed", "label": "A requirement returns false", "doc": "UseRequirements is set and one BaseRequirement.CanPerform evaluation fails, returning RequirementsNotMet (2)." },
+    { "id": "requirements-passed", "label": "All requirements pass", "doc": "Every requirement gate passes, so PerformAction calls OnPerformAction for the actual verb." },
+    { "id": "in-complete", "label": "OnPerformAction returns InComplete (0)", "doc": "The action stays live and runs again on the next tick in the same phase." },
+    { "id": "action-complete", "label": "OnPerformAction returns Complete (3)", "doc": "The verb finished, so the action is marked complete and may jump to PhaseOnComplete." },
+    { "id": "action-refund", "label": "OnPerformAction returns InCompleteRefund (1)", "doc": "The action signals an inactivity or Twitch refund outcome, entering the refund branch." },
+    { "id": "ignore-refund", "label": "IgnoreRefund is set", "doc": "An InCompleteRefund result with IgnoreRefund treats the action as complete instead of refunding." },
+    { "id": "twitch-refund", "label": "AllowRefunds and ActionType TwitchAction", "doc": "An InCompleteRefund result on a TwitchAction sequence with AllowRefunds ends the whole sequence with a requester refund." },
+    { "id": "other-action-complete", "label": "Other ActionTypes mark complete without a jump", "doc": "An InCompleteRefund on a non-Twitch action type only marks the action complete and applies no phase jump." },
+    { "id": "phase-on-complete", "label": "PhaseOnComplete is not -1", "doc": "A completed action has a declared PhaseOnComplete target and requests the sequence phase jump." },
+    { "id": "phase-on-denied", "label": "PhaseOnDenied is not -1", "doc": "A denied action has a declared PhaseOnDenied target and requests the sequence phase jump." },
+    { "id": "phase-jump", "label": "Sequence phase jump runs", "doc": "The sequence applies the jump target and resets all actions with Phase at or above the target." },
+    { "id": "reset", "label": "Reset called on phase jump or loop repeat", "doc": "After a phase jump or loop repeat, Reset re-arms the action with IsComplete false." }
+  ],
+  "initial": "armed",
+  "states": [
+    { "id": "armed", "label": "Armed", "doc": "Init or Reset cleared IsComplete so the action is ready for the sequence tick." },
+    { "id": "gating", "label": "Gating", "doc": "PerformAction evaluates the action requirements list before OnPerformAction." },
+    { "id": "denied-out", "label": "Denied outcome", "doc": "RequirementsNotMet (2) was returned; the action is marked complete and may jump to PhaseOnDenied." },
+    { "id": "executing", "label": "Executing", "doc": "All requirements passed and OnPerformAction ran the verb, returning one of the ActionCompleteStates values." },
+    { "id": "complete-out", "label": "Complete outcome", "doc": "Complete (3) was returned; the action is marked complete and may jump to PhaseOnComplete." },
+    { "id": "refund-out", "label": "InCompleteRefund outcome", "doc": "InCompleteRefund (1) was returned and the sequence checks IgnoreRefund, AllowRefunds, and ActionType." },
+    { "id": "sequence-refund", "label": "Sequence refunded", "kind": "final", "doc": "AllowRefunds and ActionType TwitchAction ended the sequence and refunded the requester." },
+    { "id": "jump1", "label": "Complete phase jump", "doc": "The PhaseOnComplete target is applied and actions at or above the target reset." },
+    { "id": "jump2", "label": "Denied phase jump", "doc": "The PhaseOnDenied target is applied and actions at or above the target reset." },
+    { "id": "done", "label": "Done", "doc": "The action result has been dispatched; the action waits for Reset on a phase jump or loop repeat, or the sequence ends." }
+  ],
+  "transitions": [
+    { "from": "armed", "to": "gating", "event": "sequence-tick", "doc": "The sequence tick reaches an armed action whose Phase equals CurrentPhase.", "src": "docs/content/game-events.md:203" },
+    { "from": "gating", "to": "denied-out", "event": "requirements-failed", "calls": ["GameEvent.SequenceActions.BaseAction.PerformAction"], "doc": "A requirement returns false, so PerformAction returns RequirementsNotMet (2).", "src": "docs/content/game-events.md:204" },
+    { "from": "gating", "to": "executing", "event": "requirements-passed", "calls": ["GameEvent.SequenceActions.BaseAction.OnPerformAction"], "doc": "All requirements pass and OnPerformAction runs the concrete action verb.", "src": "docs/content/game-events.md:205" },
+    { "from": "executing", "to": "armed", "event": "in-complete", "doc": "InComplete (0) keeps the action live so it runs again next tick in the same phase.", "src": "docs/content/game-events.md:206" },
+    { "from": "executing", "to": "complete-out", "event": "action-complete", "doc": "Complete (3) marks the action complete and checks PhaseOnComplete.", "src": "docs/content/game-events.md:207" },
+    { "from": "executing", "to": "refund-out", "event": "action-refund", "doc": "InCompleteRefund (1) enters the refund branch for IgnoreRefund and AllowRefunds handling.", "src": "docs/content/game-events.md:208" },
+    { "from": "refund-out", "to": "complete-out", "event": "ignore-refund", "doc": "With IgnoreRefund set the refund outcome is treated as complete.", "src": "docs/content/game-events.md:209" },
+    { "from": "refund-out", "to": "sequence-refund", "event": "twitch-refund", "doc": "AllowRefunds with ActionType TwitchAction refunds the requester and marks the whole sequence complete.", "src": "docs/content/game-events.md:210" },
+    { "from": "refund-out", "to": "done", "event": "other-action-complete", "doc": "Other action types only mark the action complete and apply no phase jump.", "src": "docs/content/game-events.md:211" },
+    { "from": "complete-out", "to": "jump1", "event": "phase-on-complete", "doc": "PhaseOnComplete is not -1, so the completed action requests the sequence phase jump.", "src": "docs/content/game-events.md:212" },
+    { "from": "denied-out", "to": "jump2", "event": "phase-on-denied", "doc": "PhaseOnDenied is not -1, so the denied action requests the sequence phase jump.", "src": "docs/content/game-events.md:213" },
+    { "from": "complete-out", "to": "done", "doc": "No PhaseOnComplete jump is requested, so the completed action reaches Done without changing the phase.", "src": "docs/content/game-events.md:214" },
+    { "from": "denied-out", "to": "done", "doc": "No PhaseOnDenied jump is requested, so the denied action reaches Done without changing the phase.", "src": "docs/content/game-events.md:215" },
+    { "from": "jump1", "to": "done", "event": "phase-jump", "doc": "The sequence performs the phase jump and resets all actions with Phase at or above the target.", "src": "docs/content/game-events.md:216" },
+    { "from": "jump2", "to": "done", "doc": "The denied phase jump path finishes and reaches Done.", "src": "docs/content/game-events.md:217" },
+    { "from": "done", "to": "armed", "event": "reset", "doc": "Reset called on a phase jump or loop repeat re-arms the action with IsComplete false.", "src": "docs/content/game-events.md:218" }
+  ],
+  "notes": [
+    "The diagram also shows Done returning to the terminal marker when the sequence ends; that end is the sequence reaping this action, so no separate final state is modelled.",
+    "RequirementsNotMet (2), Complete (3), and InCompleteRefund (1) are the three nonzero values of BaseAction.ActionCompleteStates; InComplete (0) repeats."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "twitch-integration-voting",
+  "title": "Twitch voting and action execution",
+  "level": 2,
+  "parent": "social-overview",
+  "subsystem": "social",
+  "kind": "fsm",
+  "summary": "For voting integrations the server schedules a vote window, viewers vote through the streamer client, the winning TwitchAction is executed through GameEventManager.HandleAction, its effect runs on the server, and a cooldown gate returns to idle. A direct non-vote redemption skips the vote phases and goes straight to execution.",
+  "sources": [
+    { "function": "NetPackageTwitchVoteScheduling::ProcessPackage", "file": "docs/social/twitch-integration.md", "basis": "source" },
+    { "function": "Twitch.TwitchVoteScheduler::Update", "file": "docs/social/twitch-integration.md", "basis": "source" },
+    { "function": "Twitch.TwitchVoteScheduler::AddParticipant", "file": "docs/social/twitch-integration.md", "basis": "source" },
+    { "function": "Twitch.TwitchManager::Update", "file": "docs/social/twitch-integration.md", "basis": "source" },
+    { "function": "Twitch.TwitchActionPreset::HandleCooldowns", "file": "docs/social/twitch-integration.md", "basis": "source" },
+    { "function": "GameEventManager::HandleAction", "file": "docs/social/twitch-integration.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "schedule-vote", "label": "Server schedules a vote window", "doc": "The server schedules a vote through NetPackageTwitchVoteScheduling and the TwitchVoteScheduler participant queue." },
+    { "id": "viewer-vote", "label": "Viewers vote via client", "doc": "Viewers cast votes through TwitchVotingManager on the client while the window is open." },
+    { "id": "window-closes", "label": "Vote window closes", "doc": "The vote window closes and the winning TwitchAction is chosen." },
+    { "id": "direct-redemption", "label": "Direct non-vote redemption", "doc": "A viewer triggers a direct redemption without a vote and calls GameEventManager.HandleAction." }
+  ],
+  "initial": "idle",
+  "states": [
+    { "id": "idle", "label": "Idle", "doc": "No vote window or action is running; the scheduler waits for the next participant or direct redemption." },
+    { "id": "scheduled", "label": "Scheduled", "doc": "The server scheduled a vote window through NetPackageTwitchVoteScheduling." },
+    { "id": "voting", "label": "Voting", "doc": "Viewers vote through the client TwitchVotingManager while the vote window is open." },
+    { "id": "resolved", "label": "Resolved", "doc": "The window closed and the winning TwitchAction has been chosen." },
+    { "id": "execute", "label": "Execute", "doc": "GameEventManager.HandleAction receives the winning or directly redeemed TwitchAction." },
+    { "id": "effect", "label": "Effect", "doc": "The action effect runs on the server through the game-event systems for spawning, buffs, items, or weather." },
+    { "id": "cooldown", "label": "Cooldown", "doc": "ActionCooldownModifier gates the next action until the cooldown returns the machine to Idle." }
+  ],
+  "transitions": [
+    { "from": "idle", "to": "scheduled", "event": "schedule-vote", "calls": ["NetPackageTwitchVoteScheduling.ProcessPackage"], "doc": "The server schedules a vote window through NetPackageTwitchVoteScheduling.", "src": "docs/social/twitch-integration.md:53" },
+    { "from": "scheduled", "to": "voting", "event": "viewer-vote", "doc": "Viewers vote through the client TwitchVotingManager during the scheduled window.", "src": "docs/social/twitch-integration.md:54" },
+    { "from": "voting", "to": "resolved", "event": "window-closes", "doc": "The vote window closes and the winning TwitchAction is chosen.", "src": "docs/social/twitch-integration.md:55" },
+    { "from": "resolved", "to": "execute", "calls": ["GameEventManager.HandleAction"], "doc": "The winning TwitchAction is passed to GameEventManager.HandleAction.", "src": "docs/social/twitch-integration.md:56" },
+    { "from": "execute", "to": "effect", "doc": "The action applies its spawn, buff, item, or weather effect on the server.", "src": "docs/social/twitch-integration.md:57" },
+    { "from": "effect", "to": "cooldown", "calls": ["Twitch.TwitchActionPreset.HandleCooldowns"], "doc": "ActionCooldownModifier gates the next action after the effect runs.", "src": "docs/social/twitch-integration.md:58" },
+    { "from": "cooldown", "to": "idle", "doc": "The cooldown finishes and the machine returns to Idle for the next vote or redemption.", "src": "docs/social/twitch-integration.md:59" },
+    { "from": "idle", "to": "execute", "event": "direct-redemption", "calls": ["GameEventManager.HandleAction"], "doc": "A direct non-vote redemption calls GameEventManager.HandleAction without a vote window.", "src": "docs/social/twitch-integration.md:60" }
+  ],
+  "notes": [
+    "The Twitch connection (IRC, PubSub, OAuth) and Extension surface are client-hosted residuals; the server validates and executes actions and schedules votes.",
+    "AllowActions, ActionCooldownModifier, UseProgression, HighestGameStage, and IntegrationSetting tune what viewers may do and how strong the effect is.",
+    "The vote scheduler spaces windows 3 seconds apart and registers participants through AddParticipant; its server singleton is Twitch.TwitchVoteScheduler."
+  ]
+}

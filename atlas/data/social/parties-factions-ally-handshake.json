@@ -1,0 +1,50 @@
+{
+  "id": "parties-factions-ally-handshake",
+  "title": "Ally request handshake",
+  "level": 2,
+  "parent": "social-overview",
+  "subsystem": "social",
+  "kind": "fsm",
+  "summary": "AllyStore.ComputeTransition turns a client AllyUpdateRequest or server ProcessAllyRequest into a new symmetric ally status and per-side AllyEvent notifications. A not-allied pair moves to outgoing or incoming invite, an invite is accepted into Allies or cancelled back to NotAllied, and AddAlly requests are idempotent while already allied or inviting.",
+  "stateVar": "AllyStore.AllyStatus",
+  "sources": [
+    { "function": "AllyStore::ComputeTransition", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "AllyStore::ProcessAllyRequest", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "AllyStore::AllyUpdateRequest", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "AllyStore::SetStatus", "file": "docs/social/parties-factions.md", "basis": "source" },
+    { "function": "AllyStore::GetStatus", "file": "docs/social/parties-factions.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "send-invite", "label": "addAlly true while NotAllied", "doc": "A request with addAlly true from NotAllied sends an invite: source OutgoingSent, target IncomingReceived." },
+    { "id": "peer-invite", "label": "Peer sent an invite on the mirror side", "doc": "The other side receives the invite so the mirror status becomes IncomingInvite." },
+    { "id": "cancel-invite", "label": "addAlly false while OutgoingInvite", "doc": "A request with addAlly false cancels the outgoing invite: source OutgoingCanceled, target IncomingCanceled." },
+    { "id": "accept-invite", "label": "addAlly true while IncomingInvite", "doc": "A request with addAlly true accepts the incoming invite: source IncomingAccepted, target OutgoingAccepted, status Allies." },
+    { "id": "decline-invite", "label": "addAlly false while IncomingInvite", "doc": "A request with addAlly false declines the incoming invite: source IncomingDeclined, target OutgoingDeclined." },
+    { "id": "remove-ally", "label": "addAlly false while Allies", "doc": "A request with addAlly false removes the alliance: source AllyRemoved, target RemovedByAlly." },
+    { "id": "repeat-invite", "label": "addAlly true while OutgoingInvite", "doc": "Sending another invite while one is already outgoing is a no-op." },
+    { "id": "repeat-ally", "label": "addAlly true while already Allies", "doc": "An addAlly true request while the pair is already Allies is a no-op." }
+  ],
+  "initial": "not-allied",
+  "states": [
+    { "id": "not-allied", "label": "NotAllied", "doc": "AllyStatus 0 for the pair; no alliance and no pending invite." },
+    { "id": "outgoing-invite", "label": "OutgoingInvite", "doc": "AllyStatus 2; the source sent an invite and the target mirror stores IncomingInvite." },
+    { "id": "incoming-invite", "label": "IncomingInvite", "doc": "AllyStatus 3 on the mirror side; the peer's invite is pending for this player." },
+    { "id": "allies", "label": "Allies", "doc": "AllyStatus 1 in both directions; the two players are allies and IsAlly returns true." }
+  ],
+  "transitions": [
+    { "from": "not-allied", "to": "outgoing-invite", "event": "send-invite", "doc": "addAlly true sends an invite; source sees OutgoingSent and target sees IncomingReceived.", "src": "docs/social/parties-factions.md:394" },
+    { "from": "not-allied", "to": "incoming-invite", "event": "peer-invite", "doc": "The mirror side receives the peer's invite and shows IncomingInvite.", "src": "docs/social/parties-factions.md:395" },
+    { "from": "outgoing-invite", "to": "not-allied", "event": "cancel-invite", "doc": "addAlly false cancels the invite; source sees OutgoingCanceled and target sees IncomingCanceled.", "src": "docs/social/parties-factions.md:396" },
+    { "from": "incoming-invite", "to": "allies", "event": "accept-invite", "doc": "addAlly true accepts the incoming invite; source sees IncomingAccepted and target sees OutgoingAccepted.", "src": "docs/social/parties-factions.md:397" },
+    { "from": "incoming-invite", "to": "not-allied", "event": "decline-invite", "doc": "addAlly false declines the invite; source sees IncomingDeclined and target sees OutgoingDeclined.", "src": "docs/social/parties-factions.md:398" },
+    { "from": "allies", "to": "not-allied", "event": "remove-ally", "doc": "addAlly false removes the alliance; source sees AllyRemoved and target sees RemovedByAlly.", "src": "docs/social/parties-factions.md:399" },
+    { "from": "outgoing-invite", "to": "outgoing-invite", "event": "repeat-invite", "doc": "Another addAlly true request while an invite is already outgoing is a no-op.", "src": "docs/social/parties-factions.md:400" },
+    { "from": "allies", "to": "allies", "event": "repeat-ally", "doc": "An addAlly true request while already allied is a no-op.", "src": "docs/social/parties-factions.md:401" }
+  ],
+  "notes": [
+    "SetStatus writes both directions with complementary statuses: Allies both sides, OutgoingInvite on source paired with IncomingInvite on target, and status 0 clears the pair.",
+    "ProcessAllyRequest is server-only and runs ComputeTransition then sends NetPackageAllyResponse; AllyUpdateResponse applies the status and fires OnAllyChangeEvent on each side.",
+    "NotAllied has a terminal exit in the diagram for a pair that is simply not allied; it has outgoing transitions so it is not marked final."
+  ]
+}
