@@ -1,0 +1,44 @@
+{
+  "id": "progression-perk-purchase",
+  "title": "Perk purchase",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "A player spends skill points on a progression name; CanPurchase checks prerequisites, cost, and max level, then the level rises, points decrease, and RefreshPerks recomputes effects before returning to the ready state.",
+  "sources": [
+    { "function": "Progression::SpendSkillPoints", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "ProgressionValue::CanPurchase", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "Progression::RefreshPerks", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "Progression::addProgressionCurrency", "file": "docs/gameplay/progression.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "spend-requested", "label": "SpendSkillPoints requested", "doc": "Server receives SpendSkillPoints with a progression name and unspent points." },
+    { "id": "can-purchase-false", "label": "CanPurchase false", "doc": "Prerequisites, cost, or max level fails CanPurchase and the purchase is denied." },
+    { "id": "requirements-met", "label": "Requirements met", "doc": "CanPurchase confirms requirements and the ProgressionValue level rises with points spent." }
+  ],
+  "initial": "has-points",
+  "states": [
+    { "id": "has-points", "label": "Has points", "doc": "Player has unspent skill points and awaits a purchase request." },
+    { "id": "check", "label": "Check purchase", "doc": "SpendSkillPoints checks CanPurchase for prerequisites, cost, and max level." },
+    { "id": "denied", "label": "Denied", "doc": "CanPurchase was false so the request is denied without changing the perk." },
+    { "id": "purchased", "label": "Purchased", "doc": "ProgressionValue.Level incremented by one and skill points decreased by cost." },
+    { "id": "refresh", "label": "Refresh perks", "doc": "RefreshPerks recomputes the effects granted by the new perk or attribute level." }
+  ],
+  "transitions": [
+    { "from": "has-points", "to": "check", "event": "spend-requested", "doc": "SpendSkillPoints is called with a progression name to spend unspent points.", "src": "docs/gameplay/progression.md:101" },
+    { "from": "check", "to": "denied", "event": "can-purchase-false", "doc": "CanPurchase false denies the purchase on prerequisite, cost, or max level failure.", "src": "docs/gameplay/progression.md:102" },
+    { "from": "check", "to": "purchased", "event": "requirements-met", "doc": "Requirements met raises ProgressionValue.Level and subtracts the cost from points.", "src": "docs/gameplay/progression.md:103" },
+    { "from": "purchased", "to": "refresh", "doc": "A successful purchase calls RefreshPerks for the attribute.", "src": "docs/gameplay/progression.md:104" },
+    { "from": "refresh", "to": "has-points", "doc": "Effects are applied, including unlocked recipes and modified stats, then the flow restarts.", "src": "docs/gameplay/progression.md:105" },
+    { "from": "denied", "to": "has-points", "doc": "Denied purchase returns to the state with points still unspent.", "src": "docs/gameplay/progression.md:106" }
+  ],
+  "notes": [
+    "The server validates every purchase; the client only requests it.",
+    "ResetProgression is a separate respec path that clears chosen categories and refunds points."
+  ],
+  "findings": [
+    "The prose says SpendSkillPoints raises a ProgressionValue.Level after CanPurchase, while the leaf section describes addProgressionCurrency spending currency per cost and raising the level when cost reaches zero (progression.md:78-83)."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "spawning-entity-replication",
+  "title": "From spawn decision to entity to client",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "A decided spawn is created by EntityFactory, registered in world entity lists, tracked when a player is in interest range, replicated to the client, can become untracked when the player leaves range, and finally removed with biome budget accounting.",
+  "sources": [
+    { "function": "EntityFactory::CreateEntity", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "EntityFactory::SetupEntityCreationData", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "World::SpawnEntityInWorld", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirector::AddEntity", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "NetEntityDistribution::Add", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "SpawnManagerBiomes::OnEntityUnloaded", "file": "docs/gameplay/spawning.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "spawn-in-world", "label": "World.SpawnEntityInWorld", "doc": "Created entity is passed to World.SpawnEntityInWorld for insertion into the world." },
+    { "id": "register-lists", "label": "Register entity lists", "doc": "Entity is added to the map, alive and manager lists, AIDirector, and NetEntityDistribution." },
+    { "id": "player-enters-range", "label": "Player enters interest range", "doc": "A player comes into interest range of the registered entity." },
+    { "id": "player-leaves-range", "label": "Player leaves interest range", "doc": "A player leaves interest range and a despawn package goes to that client only." },
+    { "id": "player-returns", "label": "Player returns", "doc": "The player returns into interest range of an untracked entity." },
+    { "id": "entity-terminated", "label": "Entity removed", "doc": "Entity is killed, despawned, or its chunk unloaded and it leaves the live world." }
+  ],
+  "initial": "created",
+  "states": [
+    { "id": "created", "label": "Created", "doc": "EntityFactory.CreateEntity or SetupEntityCreationData built the entity instance." },
+    { "id": "registered", "label": "Registered", "doc": "World.SpawnEntityInWorld added the entity to world maps, manager lists, AIDirector, and distribution." },
+    { "id": "tracked", "label": "Tracked", "doc": "A player is in interest range and the entity is tracked for that client." },
+    { "id": "replicated", "label": "Replicated", "doc": "NetPackageEntitySpawn with EntityCreationData was sent to the client." },
+    { "id": "live", "label": "Live", "doc": "Client-side entity exists while the server keeps authority over it." },
+    { "id": "untracked", "label": "Untracked", "doc": "Player left range and received a despawn package while the entity stays on the server." },
+    { "id": "removed", "label": "Removed", "doc": "Entity was killed, despawned, or its chunk unloaded and removal handling runs." },
+    { "id": "accounting", "label": "Accounting", "kind": "final", "doc": "OnEntityUnloaded adjusts the biome spawn budget for the removed entity." }
+  ],
+  "transitions": [
+    { "from": "created", "to": "registered", "event": "spawn-in-world", "doc": "World.SpawnEntityInWorld inserts the created entity into the world.", "src": "docs/gameplay/spawning.md:684" },
+    { "from": "registered", "to": "registered", "event": "register-lists", "doc": "AddEntityToMap, alive and manager lists, AIDirector.AddEntity, and NetEntityDistribution.Add run.", "src": "docs/gameplay/spawning.md:685" },
+    { "from": "registered", "to": "tracked", "event": "player-enters-range", "doc": "A player enters interest range and the entity becomes tracked.", "src": "docs/gameplay/spawning.md:686" },
+    { "from": "tracked", "to": "replicated", "doc": "NetPackageEntitySpawn sends EntityCreationData to the client.", "src": "docs/gameplay/spawning.md:687" },
+    { "from": "replicated", "to": "live", "doc": "Client-side entity exists while the server keeps authority.", "src": "docs/gameplay/spawning.md:688" },
+    { "from": "live", "to": "untracked", "event": "player-leaves-range", "doc": "Player leaves range and a despawn package is sent to that client only.", "src": "docs/gameplay/spawning.md:689" },
+    { "from": "untracked", "to": "tracked", "event": "player-returns", "doc": "Player returns into range and the entity is tracked again.", "src": "docs/gameplay/spawning.md:690" },
+    { "from": "live", "to": "removed", "event": "entity-terminated", "doc": "The entity is killed, despawned, or its chunk unloaded.", "src": "docs/gameplay/spawning.md:691" },
+    { "from": "removed", "to": "accounting", "doc": "OnEntityUnloaded adjusts the biome spawn budget for the removed entity.", "src": "docs/gameplay/spawning.md:692" }
+  ],
+  "notes": [
+    "Client place requests arrive through NetPackageRequestToSpawnEntity and GameManager.RequestToSpawnEntityServer before EntityFactory creation.",
+    "Only a biome-sourced entity reaches the budget accounting path; interest management decides who sees the entity."
+  ]
+}

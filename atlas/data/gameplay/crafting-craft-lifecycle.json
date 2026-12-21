@@ -1,0 +1,47 @@
+{
+  "id": "crafting-craft-lifecycle",
+  "title": "Craft lifecycle",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "A craft request is validated by CanCraft, queued as a RecipeQueueItem, accumulates craft time, and completes by consuming ingredients, producing tiered output and granting crafting XP, or is rejected or cancelled.",
+  "sources": [
+    { "function": "Recipe::CanCraft", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" },
+    { "function": "XUiM_Recipes::GetRecipeCraftTime", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" },
+    { "function": "EntityPlayerLocal::GiveExp", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" },
+    { "function": "RecipeQueueItem::Write", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "can-craft-false", "label": "CanCraft is false", "doc": "Ingredient stacks, unlock state, or crafting tier fails the CanCraft check." },
+    { "id": "can-craft-true", "label": "CanCraft is true", "doc": "Request passes CanCraft and a RecipeQueueItem is enqueued with ingredients reserved." },
+    { "id": "time-accumulates", "label": "Craft time accumulates", "doc": "timePassed accumulates from workstation fuel or backpack craft time." },
+    { "id": "craft-time-reached", "label": "Craft time reached", "doc": "timePassed reaches the recipe craft time and the queued craft completes." },
+    { "id": "cancel-queued", "label": "Cancel queued craft", "doc": "Player cancels a queued craft and reserved ingredients are refunded." },
+    { "id": "cancel-crafting", "label": "Cancel running craft", "doc": "Player cancels a craft in progress, leaving partial progress or a refund." }
+  ],
+  "initial": "requested",
+  "states": [
+    { "id": "requested", "label": "Requested", "doc": "Player or workstation has requested a craft that awaits CanCraft validation." },
+    { "id": "rejected", "label": "Rejected", "kind": "final", "doc": "CanCraft failed because of missing ingredients, a locked recipe, or low tier." },
+    { "id": "queued", "label": "Queued", "doc": "RecipeQueueItem is enqueued and its ingredients are reserved." },
+    { "id": "crafting", "label": "Crafting", "doc": "Craft time is accumulating in the workstation or backpack queue." },
+    { "id": "complete", "label": "Complete", "doc": "Craft time elapsed; completion consumes ingredients and produces output." },
+    { "id": "output", "label": "Output produced", "kind": "final", "doc": "Output is produced by tier ModifyValue and AddCraftComplete grants crafting XP." },
+    { "id": "cancelled", "label": "Cancelled", "kind": "final", "doc": "Player cancelled the craft; reserved ingredients or partial progress are handled." }
+  ],
+  "transitions": [
+    { "from": "requested", "to": "rejected", "event": "can-craft-false", "doc": "CanCraft false rejects the request for missing ingredients, lock, or low tier.", "src": "docs/gameplay/crafting-recipes.md:135" },
+    { "from": "requested", "to": "queued", "event": "can-craft-true", "doc": "Valid request enqueues a RecipeQueueItem and reserves ingredients.", "src": "docs/gameplay/crafting-recipes.md:136" },
+    { "from": "queued", "to": "crafting", "event": "time-accumulates", "doc": "timePassed accumulates while workstation fuel or backpack time advances.", "src": "docs/gameplay/crafting-recipes.md:137" },
+    { "from": "crafting", "to": "complete", "event": "craft-time-reached", "doc": "timePassed reaches craftTime and the craft becomes complete.", "src": "docs/gameplay/crafting-recipes.md:138" },
+    { "from": "complete", "to": "output", "doc": "Ingredients are consumed, tier output is produced, and AddCraftComplete grants XP.", "src": "docs/gameplay/crafting-recipes.md:139" },
+    { "from": "queued", "to": "cancelled", "event": "cancel-queued", "doc": "Player cancellation of a queued craft refunds the reserved ingredients.", "src": "docs/gameplay/crafting-recipes.md:140" },
+    { "from": "crafting", "to": "cancelled", "event": "cancel-crafting", "doc": "Cancelling a crafting item yields a partial result or refund.", "src": "docs/gameplay/crafting-recipes.md:141" }
+  ],
+  "notes": [
+    "CanCraft checks ingredient stacks, recipe unlock state, and available crafting tier.",
+    "Workstation crafting runs the same queue inside the workstation tile entity; backpack crafting runs it on the player."
+  ]
+}

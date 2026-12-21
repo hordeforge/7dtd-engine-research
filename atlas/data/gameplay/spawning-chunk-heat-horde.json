@@ -1,0 +1,66 @@
+{
+  "id": "spawning-chunk-heat-horde",
+  "title": "Chunk-heat scouts and screamer hordes",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "AIDirectorChunkEventComponent decays region heat every 5 seconds; crossing activity 25 with horde stats enabled picks a chunk event, starts cooldowns and neighbors, spawns a gamestage-scaled scout party, and optionally turns reaching scouts into a horde before cleanup.",
+  "sources": [
+    { "function": "AIDirectorChunkEventComponent::NotifyEvent", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkEventComponent::CheckToSpawn", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkEventComponent::StartCooldownOnNeighbors", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkEventComponent::SpawnScouts", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkEventComponent::CreateHorde", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkData::AddEvent", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkData::DecayEvents", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkData::FindBestEventAndReset", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIDirectorChunkData::Tick", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIHordeSpawner::Tick", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "AIScoutHordeSpawner::Update", "file": "docs/gameplay/spawning.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "tick-decay", "label": "Five-second decay tick", "doc": "AIDirectorChunkEventComponent ticks every 5 seconds and active chunk activity decays." },
+    { "id": "activity-threshold", "label": "Activity 25 and horde stats enabled", "doc": "Region ActivityLevel reaches at least 25 while ZombieHordeMeter and IsSpawnEnemies stats are set." },
+    { "id": "no-event-found", "label": "No chunk event found", "doc": "CheckToSpawn finds no eligible chunk event and the region returns to cooling." },
+    { "id": "event-found", "label": "Chunk event found", "doc": "FindBestEventAndReset picks the best event and StartCooldownOnNeighbors arms cooldowns." },
+    { "id": "spawn-tick", "label": "Spawner tick", "doc": "The spawner spawns one mob per tick until numToSpawn and calls IncSpawnCount." },
+    { "id": "spawns-complete", "label": "Spawns complete", "doc": "Spawned mobs are given SetInvestigatePosition toward the target for 2400 ticks." },
+    { "id": "scouts-reach-target", "label": "Scouts reach target", "doc": "Scouts reach the target and may create a follow-up horde." },
+    { "id": "spawn-stopped", "label": "Spawner stops", "doc": "Spawn update ends because canSpawn is false or the spawn count was reached." }
+  ],
+  "initial": "cooling",
+  "states": [
+    { "id": "cooling", "label": "Cooling", "doc": "Region heat cells decay over time while waiting for activity to cross the spawn threshold." },
+    { "id": "check", "label": "Check chunk event", "doc": "Activity crossed 25 with horde stats enabled and CheckToSpawn looks for an event." },
+    { "id": "cooldown", "label": "Cooldown armed", "doc": "FindBestEventAndReset armed a 240 cooldown and neighbors were escalated." },
+    { "id": "scouts", "label": "Spawn scouts", "doc": "SpawnScouts picks a Scouts1, Scouts2, ScoutsFeral, or ScoutsRadiated group by gamestage." },
+    { "id": "spawning", "label": "Spawning mobs", "doc": "A scout or horde spawner gathers a player party and spawns one mob per tick." },
+    { "id": "hunting", "label": "Hunting target", "doc": "Spawned mobs investigate the target position for 2400 ticks." },
+    { "id": "horde", "label": "Horde created", "doc": "Scouts reached the target and CreateHorde optionally made a follow-up horde." },
+    { "id": "done", "label": "Done spawning", "doc": "The spawner finished or stopped and awaits teardown." },
+    { "id": "cleanup", "label": "Cleanup", "kind": "final", "doc": "Cleanup clears IsHordeZombie and bIsChunkObserver and removes the spawner." }
+  ],
+  "transitions": [
+    { "from": "cooling", "to": "cooling", "event": "tick-decay", "doc": "Every 5 seconds the component ticks and chunk activity decays.", "src": "docs/gameplay/spawning.md:502" },
+    { "from": "cooling", "to": "check", "event": "activity-threshold", "doc": "Activity reaches at least 25 with ZombieHordeMeter and IsSpawnEnemies enabled.", "src": "docs/gameplay/spawning.md:503" },
+    { "from": "check", "to": "cooling", "event": "no-event-found", "doc": "CheckToSpawn finds no chunk event and returns the region to cooling.", "src": "docs/gameplay/spawning.md:504" },
+    { "from": "check", "to": "cooldown", "event": "event-found", "doc": "FindBestEventAndReset picks the best event and StartCooldownOnNeighbors arms cooldowns.", "src": "docs/gameplay/spawning.md:505" },
+    { "from": "cooldown", "to": "scouts", "doc": "SpawnScouts picks Scouts1, Scouts2, ScoutsFeral, or ScoutsRadiated by gamestage.", "src": "docs/gameplay/spawning.md:506" },
+    { "from": "scouts", "to": "spawning", "doc": "AIScoutHordeSpawner or AIHordeSpawner gathers the player party and starts spawning.", "src": "docs/gameplay/spawning.md:507" },
+    { "from": "spawning", "to": "spawning", "event": "spawn-tick", "doc": "One mob spawns per tick until numToSpawn and IncSpawnCount updates the count.", "src": "docs/gameplay/spawning.md:508" },
+    { "from": "spawning", "to": "hunting", "event": "spawns-complete", "doc": "Each spawned mob gets SetInvestigatePosition toward the target for 2400 ticks.", "src": "docs/gameplay/spawning.md:509" },
+    { "from": "hunting", "to": "horde", "event": "scouts-reach-target", "doc": "Scouts reach the target and CreateHorde optionally spawns a follow-up horde.", "src": "docs/gameplay/spawning.md:510" },
+    { "from": "horde", "to": "done", "doc": "When all horde mobs are spawned the spawner is done.", "src": "docs/gameplay/spawning.md:511" },
+    { "from": "spawning", "to": "done", "event": "spawn-stopped", "doc": "Spawner stops when canSpawn is false or the count has been reached.", "src": "docs/gameplay/spawning.md:512" },
+    { "from": "done", "to": "cleanup", "doc": "Cleanup clears IsHordeZombie and bIsChunkObserver and removes the spawner from its list.", "src": "docs/gameplay/spawning.md:513" }
+  ],
+  "notes": [
+    "The screamer path uses AIHordeSpawner position radii of 45/55/45 m by day and 55/70/55 m by night; chunk-heat scouts use 0/8/10 without a day branch.",
+    "Blood-moon and wandering hordes are separate director components owned by aidirector.md."
+  ],
+  "findings": [
+    "The diagram treats Cooldown and Scouts as sequential drawing steps, while the prose describes cooldown as an AIDirectorChunkData delay that can be raised by StartNeighborCooldown or SetLongDelay (spawning.md:488-492)."
+  ]
+}

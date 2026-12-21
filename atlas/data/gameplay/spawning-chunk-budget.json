@@ -1,0 +1,44 @@
+{
+  "id": "spawning-chunk-budget",
+  "title": "Per-chunk spawn budget accounting",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "dispatcher",
+  "summary": "When a biome-sourced entity unloads, OnEntityUnloaded classifies the removal reason: unloaded keeps the reserved slot, despawn frees only count, and kill or capture decrements both count and maxCount for attrition until respawn restores it.",
+  "sources": [
+    { "function": "SpawnManagerBiomes::OnEntityUnloaded", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "ChunkAreaBiomeSpawnData::DecCount", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "ChunkAreaBiomeSpawnData::ResetRespawn", "file": "docs/gameplay/spawning.md", "basis": "source" },
+    { "function": "ChunkAreaBiomeSpawnData::DelayAllEnemySpawningUntil", "file": "docs/gameplay/spawning.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "unloaded-or-undef", "label": "Undef or Unloaded reason", "doc": "Removal reason is Undef 0 or Unloaded 1; the chunk budget is left untouched." },
+    { "id": "despawned", "label": "Despawned reason", "doc": "Removal reason is Despawned 3 and DecCount runs with killed false." },
+    { "id": "killed-human", "label": "Killed EntityHuman", "doc": "Removal reason is Killed 2 for an EntityHuman and death timing decides the branch." },
+    { "id": "killed-nonhuman-or-captured", "label": "Killed non-human or Captured", "doc": "Reason is Killed 2 for a non-human or Captured 4 or later; DecCount runs with killed true." },
+    { "id": "old-age", "label": "Past timeToDie", "doc": "Human entity removal occurs past timeToDie as old age." },
+    { "id": "violent-death", "label": "Before timeToDie", "doc": "Human entity removal occurs before timeToDie as a violent death." }
+  ],
+  "initial": "reason",
+  "states": [
+    { "id": "reason", "label": "Removal reason received", "doc": "OnEntityUnloaded receives a Biome-sourced entity removal reason and begins classification." },
+    { "id": "ignore", "label": "Ignored", "kind": "final", "doc": "Budget is untouched and the slot stays reserved so the entity can respawn." },
+    { "id": "dec-only", "label": "Decrement count only", "kind": "final", "doc": "count is decremented while maxCount is preserved so the slot is free to refill." },
+    { "id": "human", "label": "Human killed", "doc": "A killed EntityHuman is classified by comparing removal time to timeToDie." },
+    { "id": "attrition", "label": "Count and maxCount decremented", "kind": "final", "doc": "count and maxCount both decrement so the chunk group thins out until respawn resets it." }
+  ],
+  "transitions": [
+    { "from": "reason", "to": "ignore", "event": "unloaded-or-undef", "doc": "Undef or Unloaded removal ignores accounting and leaves the chunk budget untouched.", "src": "docs/gameplay/spawning.md:285" },
+    { "from": "reason", "to": "dec-only", "event": "despawned", "doc": "Despawned reason calls DecCount with killed false to decrement count only.", "src": "docs/gameplay/spawning.md:286" },
+    { "from": "reason", "to": "human", "event": "killed-human", "doc": "Killed reason on an EntityHuman enters the human death timing check.", "src": "docs/gameplay/spawning.md:287" },
+    { "from": "reason", "to": "attrition", "event": "killed-nonhuman-or-captured", "doc": "Killed non-human or Captured reason calls DecCount with killed true.", "src": "docs/gameplay/spawning.md:288" },
+    { "from": "human", "to": "dec-only", "event": "old-age", "doc": "Human removal past timeToDie counts as old age and decrements count only.", "src": "docs/gameplay/spawning.md:289" },
+    { "from": "human", "to": "attrition", "event": "violent-death", "doc": "Human removal before timeToDie counts as violent and applies attrition.", "src": "docs/gameplay/spawning.md:290" }
+  ],
+  "notes": [
+    "A killed entity lowers the group maxCount for that chunk until the respawn delay elapses and ResetRespawn restores it.",
+    "Count and maxCount are clamped to a byte in the persisted chunk custom data blob."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "buffs-lifecycle",
+  "title": "Buff instance lifecycle",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "EntityBuffs.AddBuff creates or refreshes a BuffValue per entity; EntityBuffs.Tick starts effects, counts duration down each tick, and drains marked or expired instances through onSelfBuffFinish and onSelfBuffRemove.",
+  "sources": [
+    { "function": "EntityBuffs::AddBuff", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "EntityBuffs::RemoveBuff", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "EntityBuffs::RemoveBuffsByTag", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "EntityBuffs::RemoveDeathBuffs", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "EntityBuffs::Tick", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "BuffValue::Tick", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "BuffClass::Tick", "file": "docs/gameplay/buffs.md", "basis": "source" },
+    { "function": "BuffValue::DurationTick", "file": "docs/gameplay/buffs.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "new-buff", "label": "New buff", "doc": "AddBuff found no same-name buff and created a BuffValue with effects applied." },
+    { "id": "existing-buff", "label": "Buff already present", "doc": "AddBuff found a same-name active buff and refreshes duration or stack state." },
+    { "id": "tick", "label": "Buff tick", "doc": "EntityBuffs.Tick advances the active BuffValue and runs DurationTick." },
+    { "id": "duration-reached", "label": "Duration reached", "doc": "DurationInTicks reaches zero so the BuffValue is expired." },
+    { "id": "remove-requested", "label": "Removal requested", "doc": "RemoveBuff, RemoveBuffsByTag, or RemoveDeathBuffs marks the active buff for removal." }
+  ],
+  "initial": "added",
+  "states": [
+    { "id": "added", "label": "Added", "doc": "AddBuff was called and the request is being resolved against active buffs." },
+    { "id": "active", "label": "Active", "doc": "BuffValue is active on the entity; effects applied and duration counts down each tick." },
+    { "id": "refreshed", "label": "Refreshed", "doc": "Existing same-name buff had its duration or stack state refreshed before becoming active again." },
+    { "id": "expired", "label": "Expired", "doc": "Buff duration is exhausted and the instance is marked for removal." },
+    { "id": "marked", "label": "Marked for removal", "doc": "Remove flag is set on the BuffValue; EntityBuffs.Tick will drain it on the next pass." },
+    { "id": "removed", "label": "Removed", "kind": "final", "doc": "EntityBuffs.Tick dropped the entry and fired EntityBuffRemoved for player stats fan-out." }
+  ],
+  "transitions": [
+    { "from": "added", "to": "active", "event": "new-buff", "doc": "New buff path creates the BuffValue and applies its effects on the next tick.", "src": "docs/gameplay/buffs.md:227" },
+    { "from": "added", "to": "refreshed", "event": "existing-buff", "doc": "Existing same-name buff refreshes its duration or stack multiplier and fires stack events.", "src": "docs/gameplay/buffs.md:228" },
+    { "from": "refreshed", "to": "active", "doc": "The refreshed buff returns to the active set with its updated duration or stack.", "src": "docs/gameplay/buffs.md:229" },
+    { "from": "active", "to": "active", "event": "tick", "doc": "Each tick calls DurationTick to advance elapsed duration and periodic update counters.", "src": "docs/gameplay/buffs.md:230" },
+    { "from": "active", "to": "expired", "event": "duration-reached", "doc": "The buff duration reaches its end and BuffClass.Tick sets Finished.", "src": "docs/gameplay/buffs.md:231" },
+    { "from": "active", "to": "marked", "event": "remove-requested", "doc": "RemoveBuff, RemoveBuffsByTag, or RemoveDeathBuffs sets the Remove flag on the active buff.", "src": "docs/gameplay/buffs.md:232" },
+    { "from": "expired", "to": "marked", "doc": "Expiry sets Remove so the next EntityBuffs.Tick drain removes the buff.", "src": "docs/gameplay/buffs.md:233" },
+    { "from": "marked", "to": "removed", "doc": "EntityBuffs.Tick removes the entry and fires onSelfBuffRemove and EntityBuffRemoved.", "src": "docs/gameplay/buffs.md:234" }
+  ],
+  "notes": [
+    "The diagram shows an Added state for both new and refreshed buffs; the prose says AddBuff merges into the existing BuffValue on the same-name path.",
+    "Start effects land on the next Tick through the Started flag rather than inside AddBuff."
+  ],
+  "findings": [
+    "The diagram label says remaining duration decreases to zero, but BuffValue.DurationTick increments durationTicks and BuffClass.Tick compares DurationInSeconds against DurationMax (buffs.md:145-155)."
+  ]
+}

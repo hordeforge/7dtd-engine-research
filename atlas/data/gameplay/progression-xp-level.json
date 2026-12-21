@@ -1,0 +1,45 @@
+{
+  "id": "progression-xp-level",
+  "title": "XP and level-up",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "AddLevelExp applies XP bonuses and accumulates XP; crossing the next-level threshold increments player level and skill points, and recursive level-ups continue while XP remains above the next threshold.",
+  "sources": [
+    { "function": "Progression::AddLevelExp", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "Progression::AddLevelExpRecursive", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "Progression::getExpForLevel", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "Progression::getLevelFloat", "file": "docs/gameplay/progression.md", "basis": "source" },
+    { "function": "Progression::GetExpForNextLevel", "file": "docs/gameplay/progression.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "add-level-exp", "label": "XP granted", "doc": "AddLevelExp is called with XP from a kill, harvest, craft, or quest source." },
+    { "id": "threshold-reached", "label": "XP reaches next-level threshold", "doc": "Accumulated XP reaches getExpForLevel(next) and a level-up runs." },
+    { "id": "below-threshold", "label": "XP below threshold", "doc": "Accumulated XP stays below the next-level threshold and play continues." },
+    { "id": "still-over-threshold", "label": "Still over next threshold", "doc": "AddLevelExpRecursive sees XP still at or above the next threshold and levels up again." },
+    { "id": "below-next-threshold", "label": "Leftover XP below threshold", "doc": "After granting points the leftover XP is below the next threshold and play continues." }
+  ],
+  "initial": "playing",
+  "states": [
+    { "id": "playing", "label": "Playing", "doc": "Player is in normal gameplay with current level, XP, and skill points stored on the server." },
+    { "id": "gain-xp", "label": "Gain XP", "doc": "AddLevelExp received an XP grant and applies bonus multipliers before adding to current XP." },
+    { "id": "accumulate", "label": "Accumulate XP", "doc": "Bonus-scaled XP is added to current XP and compared with the next level threshold." },
+    { "id": "level-up", "label": "Level up", "doc": "The player level increments by one and the next level threshold is evaluated." },
+    { "id": "grant-points", "label": "Grant skill points", "doc": "Skill points for the level are awarded and recursive threshold checks continue." }
+  ],
+  "transitions": [
+    { "from": "playing", "to": "gain-xp", "event": "add-level-exp", "doc": "AddLevelExp receives XP from a kill, harvest, craft, or quest.", "src": "docs/gameplay/progression.md:60" },
+    { "from": "gain-xp", "to": "accumulate", "doc": "Bonus multipliers are applied and the scaled XP is added to current XP.", "src": "docs/gameplay/progression.md:61" },
+    { "from": "accumulate", "to": "level-up", "event": "threshold-reached", "doc": "Accumulated XP reaches the next-level threshold and the player levels up.", "src": "docs/gameplay/progression.md:62" },
+    { "from": "accumulate", "to": "playing", "event": "below-threshold", "doc": "Accumulated XP stays below the threshold and the player returns to play.", "src": "docs/gameplay/progression.md:63" },
+    { "from": "level-up", "to": "grant-points", "doc": "Player level increments and skill points for the level are awarded.", "src": "docs/gameplay/progression.md:64" },
+    { "from": "grant-points", "to": "level-up", "event": "still-over-threshold", "doc": "AddLevelExpRecursive finds XP still over the next threshold and levels up again.", "src": "docs/gameplay/progression.md:65" },
+    { "from": "grant-points", "to": "playing", "event": "below-next-threshold", "doc": "Leftover XP is below the next threshold so the player returns to play.", "src": "docs/gameplay/progression.md:66" }
+  ],
+  "notes": [
+    "AddLevelExpRecursive handles multi-level jumps in a single XP grant.",
+    "XP amounts and bonus multipliers are server-authoritative; leftover XP and getLevelFloat expose progress."
+  ]
+}

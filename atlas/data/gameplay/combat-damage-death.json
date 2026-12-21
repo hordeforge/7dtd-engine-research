@@ -1,0 +1,60 @@
+{
+  "id": "combat-damage-death",
+  "title": "Death and kill flow",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "When health reaches zero the entity dies, runs OnEntityDeath to award kill XP, remove death buffs and drop loot, then goes to despawn for zombies and animals or respawn for players.",
+  "sources": [
+    { "function": "EntityAlive::OnEntityDeath", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::AwardKillXPServer", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::PartyShareKillServer", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::Kill", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::dropItemOnDeath", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::OnDeathUpdate", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityBuffs::RemoveDeathBuffs", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "Entity::DropBagServer", "file": "docs/gameplay/combat-damage.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "health-depleted", "label": "Health reaches zero", "doc": "DamageEntity reduced health to zero and the entity enters dying." },
+    { "id": "entity-death", "label": "EntityAlive dies", "doc": "EntityAlive.OnEntityDeath or SetDead runs the death handling." },
+    { "id": "award-kill-xp", "label": "Award kill", "doc": "OnEntityDeath awards the kill through AwardKillXPServer and PartyShareKillServer." },
+    { "id": "remove-death-buffs", "label": "Remove death buffs", "doc": "OnEntityDeath calls EntityBuffs.RemoveDeathBuffs to clear buffs not persisting through death." },
+    { "id": "drop-loot", "label": "Drop loot", "doc": "OnEntityDeath runs dropItemOnDeath for corpse inventory and loot bag creation." },
+    { "id": "zombie-or-animal", "label": "Zombie or animal", "doc": "The victim is a zombie or animal and is removed from the world as a despawn." },
+    { "id": "player-entity", "label": "Player entity", "doc": "The victim is a player and enters the player respawn flow." }
+  ],
+  "initial": "alive",
+  "states": [
+    { "id": "alive", "label": "Alive", "doc": "Entity has positive health and has not entered the death path." },
+    { "id": "dying", "label": "Dying", "doc": "Health reached zero through DamageEntity and death processing is starting." },
+    { "id": "on-death", "label": "OnEntityDeath", "doc": "OnEntityDeath runs SetDead and fans out death side effects in order." },
+    { "id": "award-kill", "label": "Award kill", "doc": "Kill XP and party share are granted to the attacker through server methods." },
+    { "id": "death-buffs", "label": "Remove death buffs", "doc": "Death buffs are removed from the victim through EntityBuffs.RemoveDeathBuffs." },
+    { "id": "drop-loot", "label": "Drop loot", "doc": "Corpse inventory and bag loot are dropped through dropItemOnDeath and DropBagServer." },
+    { "id": "gone", "label": "Gone", "doc": "Death side effects completed and the entity is dead in the world." },
+    { "id": "despawn", "label": "Despawn", "kind": "final", "doc": "Zombie or animal corpse is removed from the world after death." },
+    { "id": "respawn", "label": "Respawn", "kind": "final", "doc": "Player death enters the respawn path owned by server lifecycle." }
+  ],
+  "transitions": [
+    { "from": "alive", "to": "dying", "event": "health-depleted", "doc": "DamageEntity lowers health to zero or below and the entity starts dying.", "src": "docs/gameplay/combat-damage.md:474" },
+    { "from": "dying", "to": "on-death", "event": "entity-death", "doc": "EntityAlive.OnEntityDeath or SetDead handles the death transition.", "src": "docs/gameplay/combat-damage.md:475" },
+    { "from": "on-death", "to": "award-kill", "event": "award-kill-xp", "doc": "Attacker gains kill XP through the centralized AwardKillXPServer flow.", "src": "docs/gameplay/combat-damage.md:476" },
+    { "from": "on-death", "to": "death-buffs", "event": "remove-death-buffs", "doc": "EntityBuffs.RemoveDeathBuffs clears buffs not marked to persist through death.", "src": "docs/gameplay/combat-damage.md:477" },
+    { "from": "on-death", "to": "drop-loot", "event": "drop-loot", "doc": "Corpse and bag loot drops are produced by the death drop path.", "src": "docs/gameplay/combat-damage.md:478" },
+    { "from": "award-kill", "to": "gone", "doc": "Kill award branch completes and the entity reaches the gone state.", "src": "docs/gameplay/combat-damage.md:479" },
+    { "from": "death-buffs", "to": "gone", "doc": "Death buff cleanup branch completes and the entity reaches the gone state.", "src": "docs/gameplay/combat-damage.md:480" },
+    { "from": "drop-loot", "to": "gone", "doc": "Loot drop branch completes and the entity reaches the gone state.", "src": "docs/gameplay/combat-damage.md:481" },
+    { "from": "gone", "to": "despawn", "event": "zombie-or-animal", "doc": "A zombie or animal is removed from the world after the death flow.", "src": "docs/gameplay/combat-damage.md:482" },
+    { "from": "gone", "to": "respawn", "event": "player-entity", "doc": "A player death enters the respawn flow owned by server lifecycle.", "src": "docs/gameplay/combat-damage.md:483" }
+  ],
+  "notes": [
+    "AwardKillXPServer returns early when the damage source is null or buff-sourced; PartyShareKillServer skips trap kills and non-unit KillXPScale.",
+    "The diagram models the three OnEntityDeath branches as parallel exits, but the prose gives OnEntityDeath a sequential order."
+  ],
+  "findings": [
+    "OnEntityDeath ordering in the prose runs AwardKill before ModEvents.SEntityKilled and dropItemOnDeath, while the state diagram draws AwardKill, DeathBuffs, and DropLoot as separate sibling exits."
+  ]
+}

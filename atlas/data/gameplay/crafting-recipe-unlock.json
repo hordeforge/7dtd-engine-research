@@ -1,0 +1,38 @@
+{
+  "id": "crafting-recipe-unlock",
+  "title": "Recipe unlock progression",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "A learnable recipe starts locked by skill, perk, or schematic requirements and becomes unlocked when the player meets the requirement; while locked it blocks CanCraft regardless of ingredients.",
+  "sources": [
+    { "function": "Recipe::IsUnlocked", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" },
+    { "function": "Recipe::GetCraftingTier", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" },
+    { "function": "CraftingManager::UnlockRecipe", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" },
+    { "function": "CraftingManager::LockRecipe", "file": "docs/gameplay/crafting-recipes.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "requirement-met", "label": "Requirement met", "doc": "Player meets the skill level, perk, or schematic requirement for the recipe." },
+    { "id": "craft-check", "label": "CanCraft check", "doc": "CanCraft may proceed on an unlocked recipe, subject to ingredients and tier." },
+    { "id": "craft-blocked", "label": "CanCraft blocked", "doc": "CanCraft is blocked while the recipe is locked regardless of ingredients." }
+  ],
+  "initial": "locked",
+  "states": [
+    { "id": "locked", "label": "Locked", "doc": "Learnable recipe is locked by a RecipeLockTypes skill, perk, or schematic requirement." },
+    { "id": "unlocked", "label": "Unlocked", "doc": "Player meets the unlock requirement and CanCraft may proceed subject to ingredients and tier." }
+  ],
+  "transitions": [
+    { "from": "locked", "to": "unlocked", "event": "requirement-met", "doc": "Player meets the requirement through a skill level up or reading a schematic.", "src": "docs/gameplay/crafting-recipes.md:262" },
+    { "from": "unlocked", "to": "unlocked", "event": "craft-check", "doc": "On an unlocked recipe CanCraft may proceed, subject to ingredients and tier.", "src": "docs/gameplay/crafting-recipes.md:263" },
+    { "from": "locked", "to": "locked", "event": "craft-blocked", "doc": "While locked, CanCraft is blocked regardless of ingredients.", "src": "docs/gameplay/crafting-recipes.md:264" }
+  ],
+  "notes": [
+    "Always-available recipes are not locked and are outside this machine; it models recipes that start locked.",
+    "Unlock state is part of player progression and is saved with the player profile."
+  ],
+  "findings": [
+    "IsUnlocked short-circuits true when XUiM_Recipes.CraftingProgression is off or the recipe is not learnable, so those recipes bypass the locked state (crafting-recipes.md:270-275)."
+  ]
+}

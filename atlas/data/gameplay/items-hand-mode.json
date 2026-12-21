@@ -1,0 +1,52 @@
+{
+  "id": "items-hand-mode",
+  "title": "Holding and using an item (equip and switch)",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "The Hand holding mode selects which inventory instance is held: no slot, Current toolbelt slot, Bare hand, or Transient external item, and a slot switch runs Unequip and TransitionRoutine before reconciling and equipping.",
+  "sources": [
+    { "function": "Hand::SelectSlot", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::SelectHoldingMode", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::CompleteTransition", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::Reconcile", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::get_Held", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::Equip", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::Unequip", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Inventory::SetHoldingItemIdx", "file": "docs/gameplay/items.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "select-first-slot", "label": "Select first slot", "doc": "SelectSlot selects a toolbelt slot and SelectHoldingMode switches to Current." },
+    { "id": "same-slot", "label": "Same slot reselected", "doc": "The same slot and item are selected again and OnHoldingReset runs." },
+    { "id": "select-bare", "label": "Select bare hand", "doc": "SelectHoldingMode(Bare) selects an empty or holstered slot so the bare hand is held." },
+    { "id": "select-transient", "label": "Select transient item", "doc": "SelectHoldingMode(Transient) selects an externally held item instance." },
+    { "id": "select-current-from-bare", "label": "Current from bare", "doc": "SelectHoldingMode(Current) returns from the bare hand to the current toolbelt item." },
+    { "id": "select-current-from-transient", "label": "Current from transient", "doc": "SelectHoldingMode(Current) returns from a transient held item to the current toolbelt item." },
+    { "id": "select-other", "label": "Select other holding mode", "doc": "SelectHoldingMode(other) starts Unequip and TransitionRoutine before switching." },
+    { "id": "transition-complete", "label": "Transition complete", "doc": "CompleteTransition clears switching, reconciles the hand, and equips the new item." }
+  ],
+  "initial": "no-slot",
+  "states": [
+    { "id": "no-slot", "label": "No slot", "doc": "No toolbelt slot has been selected for the hand yet." },
+    { "id": "current", "label": "Current toolbelt item", "doc": "HoldingMode Current is active and the hand uses the selected toolbelt slot item." },
+    { "id": "bare", "label": "Bare hand", "doc": "HoldingMode Bare is active because the slot is empty or holstered." },
+    { "id": "transient", "label": "Transient item", "doc": "HoldingMode Transient is active and the hand holds an external transient item." },
+    { "id": "switching", "label": "Switching", "doc": "Unequip and TransitionRoutine are running while changing holding mode or item." }
+  ],
+  "transitions": [
+    { "from": "no-slot", "to": "current", "event": "select-first-slot", "doc": "SelectSlot selects an index and SelectHoldingMode switches to Current with holster time.", "src": "docs/gameplay/items.md:1555" },
+    { "from": "current", "to": "current", "event": "same-slot", "doc": "Selecting the same slot and item triggers OnHoldingReset and stays in Current.", "src": "docs/gameplay/items.md:1556" },
+    { "from": "current", "to": "bare", "event": "select-bare", "doc": "SelectHoldingMode(Bare) selects an empty slot or a holstered hand.", "src": "docs/gameplay/items.md:1557" },
+    { "from": "current", "to": "transient", "event": "select-transient", "doc": "SelectHoldingMode(Transient) selects an externally held item instance.", "src": "docs/gameplay/items.md:1558" },
+    { "from": "bare", "to": "current", "event": "select-current-from-bare", "doc": "SelectHoldingMode(Current) returns to the current toolbelt held item.", "src": "docs/gameplay/items.md:1559" },
+    { "from": "transient", "to": "current", "event": "select-current-from-transient", "doc": "SelectHoldingMode(Current) returns from the transient item to the current item.", "src": "docs/gameplay/items.md:1560" },
+    { "from": "current", "to": "switching", "event": "select-other", "doc": "SelectHoldingMode(other) starts Unequip and TransitionRoutine for the switch.", "src": "docs/gameplay/items.md:1561" },
+    { "from": "switching", "to": "current", "event": "transition-complete", "doc": "CompleteTransition reconciles held instances and Equip installs the new item.", "src": "docs/gameplay/items.md:1562" }
+  ],
+  "notes": [
+    "Remote entities call CompleteTransition directly instead of starting TransitionRoutine.",
+    "HoldingMode values are Current 0, Bare 1, and Transient 2; Hand.get_Held resolves which instance is held."
+  ]
+}

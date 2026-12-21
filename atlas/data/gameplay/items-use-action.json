@@ -1,0 +1,58 @@
+{
+  "id": "items-use-action",
+  "title": "Holding and using an item (primary action)",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "sequence",
+  "summary": "The hand draws a selected toolbelt item, accepts Execute press and release around per-tick updates, resolves the action to hit, fire, or consume, applies cooldown, and returns to ready or holsters on a switch.",
+  "sources": [
+    { "function": "Hand::Execute", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::OnUpdate", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::SelectSlot", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::SelectHoldingMode", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::Equip", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Hand::Unequip", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "ItemClass::ExecuteAction", "file": "docs/gameplay/items.md", "basis": "source" },
+    { "function": "Inventory::DecHoldingItem", "file": "docs/gameplay/items.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "select-slot", "label": "SelectSlot", "doc": "Player selects a toolbelt slot, setting Current holding mode and equipping the item." },
+    { "id": "execute-press", "label": "Execute press", "doc": "Execute is called with bReleased false to start the primary action." },
+    { "id": "execute-update", "label": "Execute update tick", "doc": "OnUpdate advances charge, auto-fire, or reload state during execution." },
+    { "id": "execute-release", "label": "Execute release", "doc": "Execute is called with bReleased true to release the primary action." },
+    { "id": "action-executed", "label": "Action has executed", "doc": "HasExecuted becomes true and the action resolves through hit, fireShot, or consume." },
+    { "id": "delay-elapsed", "label": "Cooldown elapsed", "doc": "The attack interval or action delay elapsed so the hand is ready again." },
+    { "id": "cancel-action", "label": "Cancel action", "doc": "CancelAction or CancelReload cancels the executing action or reload." },
+    { "id": "switch-item", "label": "Switch item", "doc": "Player switches item, causing Unequip and TransitionRoutine to holster the hand." }
+  ],
+  "initial": "holstered",
+  "states": [
+    { "id": "holstered", "label": "Holstered", "doc": "Hand holds no drawn item and the held-item action lifecycle is idle." },
+    { "id": "drawn", "label": "Drawn", "doc": "SelectSlot set Current holding mode and Equip placed the item in the hand." },
+    { "id": "ready", "label": "Ready", "doc": "Item is equipped and idle; OnUpdate runs while the hand waits for input." },
+    { "id": "executing", "label": "Executing", "doc": "Primary action is in progress, advancing charge, auto-fire, or reload each tick." },
+    { "id": "released", "label": "Released", "doc": "Execute release arrived and the action awaits resolution if it has executed." },
+    { "id": "resolve", "label": "Resolve action", "doc": "Action resolves by hit, fireShot, or consume and mutates the held ItemValue." },
+    { "id": "cooldown", "label": "Cooldown", "doc": "Degradation, effects, and buffs are applied while the attack interval or delay runs." },
+    { "id": "canceled", "label": "Canceled", "doc": "Executing action or reload was canceled and the hand returns to ready." }
+  ],
+  "transitions": [
+    { "from": "holstered", "to": "drawn", "event": "select-slot", "doc": "SelectSlot selects holding mode Current and Equip draws the chosen item.", "src": "docs/gameplay/items.md:1537" },
+    { "from": "drawn", "to": "ready", "doc": "OnUpdate runs while drawn and the item settles into the ready state.", "src": "docs/gameplay/items.md:1538" },
+    { "from": "ready", "to": "executing", "event": "execute-press", "doc": "Execute with bReleased false starts the primary action.", "src": "docs/gameplay/items.md:1539" },
+    { "from": "executing", "to": "executing", "event": "execute-update", "doc": "OnUpdate advances charge, auto-fire, or reload state during execution.", "src": "docs/gameplay/items.md:1540" },
+    { "from": "executing", "to": "released", "event": "execute-release", "doc": "Execute with bReleased true releases the currently executing action.", "src": "docs/gameplay/items.md:1541" },
+    { "from": "released", "to": "resolve", "event": "action-executed", "doc": "When HasExecuted is true the action resolves by hit, fireShot, or consume and mutates the ItemValue.", "src": "docs/gameplay/items.md:1542" },
+    { "from": "resolve", "to": "cooldown", "doc": "Resolution applies degradation, effects, and buffs before entering cooldown.", "src": "docs/gameplay/items.md:1543" },
+    { "from": "cooldown", "to": "ready", "event": "delay-elapsed", "doc": "When the attack interval or delay elapses the hand is ready again.", "src": "docs/gameplay/items.md:1544" },
+    { "from": "executing", "to": "canceled", "event": "cancel-action", "doc": "CancelAction or CancelReload cancels the executing action or reload.", "src": "docs/gameplay/items.md:1545" },
+    { "from": "canceled", "to": "ready", "doc": "Canceled action returns the hand directly to ready.", "src": "docs/gameplay/items.md:1546" },
+    { "from": "ready", "to": "holstered", "event": "switch-item", "doc": "Switching item runs Unequip and TransitionRoutine and holsters the hand.", "src": "docs/gameplay/items.md:1547" }
+  ],
+  "notes": [
+    "Hand.Execute gates on isSwitching and WaitForSecondaryRelease before calling ItemClass.ExecuteAction.",
+    "The cancel paths name CancelAction and CancelReload; only their effect on the hand state is modeled."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "combat-damage-application",
+  "title": "Damage response application flow",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "sequence",
+  "summary": "An incoming damage hit is rejected for dead or invulnerable targets, otherwise resolves the body part and equipment slot, applies armor and buff modifiers, subtracts health, and runs ProcessDamageResponse to decide survive or death.",
+  "sources": [
+    { "function": "EntityAlive::DamageEntity", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::ProcessDamageResponse", "file": "docs/gameplay/combat-damage.md", "basis": "source" },
+    { "function": "EntityAlive::ProcessDamageResponseLocal", "file": "docs/gameplay/combat-damage.md", "basis": "source" }
+  ],
+  "variables": [],
+  "events": [
+    { "id": "dead-or-invulnerable", "label": "Target dead or invulnerable", "doc": "Incoming damage hits an entity that is already dead or invulnerable and returns immediately." },
+    { "id": "resolve-hit", "label": "Resolve damage source", "doc": "DamageSource resolves the target body part and equipment slot for the hit." },
+    { "id": "affected-by-armor", "label": "Affected by armor", "doc": "Armor mitigates the hit and ArmorDamage is applied to the resolved equipment slot." },
+    { "id": "not-affected-by-armor", "label": "Not affected by armor", "doc": "The hit bypasses the armor mitigation branch." },
+    { "id": "health-positive", "label": "Health above zero", "doc": "After the damage response the entity still has health above zero and survives." },
+    { "id": "health-zero-or-below", "label": "Health zero or below", "doc": "After the damage response health is zero or lower and the entity enters death." }
+  ],
+  "initial": "incoming",
+  "states": [
+    { "id": "incoming", "label": "Incoming damage", "doc": "A damage request arrives at the server entity from an attack or external package." },
+    { "id": "ignored", "label": "Ignored", "kind": "final", "doc": "The entity is already dead or invulnerable, so the damage returns without changes." },
+    { "id": "resolve", "label": "Resolved", "doc": "DamageSource resolved the body part and equipment slot for this hit." },
+    { "id": "armor", "label": "Armor mitigation", "doc": "AffectedByArmor is true; armor mitigates damage and receives ArmorDamage on its slot." },
+    { "id": "no-armor", "label": "No armor", "doc": "The damage is not affected by armor and proceeds straight to modifiers." },
+    { "id": "modifiers", "label": "Damage modifiers", "doc": "Buff and passive-effect damage modifiers are evaluated for the hit." },
+    { "id": "apply-health", "label": "Apply health loss", "doc": "damageEntityLocal builds the damage response and health is subtracted in the response." },
+    { "id": "response", "label": "Process damage response", "doc": "ProcessDamageResponse applies pain, crit, dismember, and stun outcomes." },
+    { "id": "survives", "label": "Survives", "kind": "final", "doc": "Health after the response is above zero and the entity remains alive." },
+    { "id": "dies", "label": "Dies", "doc": "Health after the response is zero or below and the entity is routed to death." },
+    { "id": "death", "label": "Death", "kind": "final", "doc": "The death path takes over and transitions to the separate death and kill machine." }
+  ],
+  "transitions": [
+    { "from": "incoming", "to": "ignored", "event": "dead-or-invulnerable", "doc": "Entity already dead or invulnerable returns early without applying damage.", "src": "docs/gameplay/combat-damage.md:315" },
+    { "from": "incoming", "to": "resolve", "event": "resolve-hit", "doc": "DamageSource resolves the target body part and equipment slot for the hit.", "src": "docs/gameplay/combat-damage.md:316" },
+    { "from": "resolve", "to": "armor", "event": "affected-by-armor", "doc": "AffectedByArmor path mitigates damage and applies ArmorDamage to the slot.", "src": "docs/gameplay/combat-damage.md:317" },
+    { "from": "resolve", "to": "no-armor", "event": "not-affected-by-armor", "doc": "Hit is not affected by armor and skips mitigation.", "src": "docs/gameplay/combat-damage.md:318" },
+    { "from": "armor", "to": "modifiers", "doc": "Armor mitigation completes and buff and passive damage modifiers run next.", "src": "docs/gameplay/combat-damage.md:319" },
+    { "from": "no-armor", "to": "modifiers", "doc": "Without armor the hit proceeds directly to damage modifiers.", "src": "docs/gameplay/combat-damage.md:320" },
+    { "from": "modifiers", "to": "apply-health", "doc": "damageEntityLocal builds the damage response and health is subtracted.", "src": "docs/gameplay/combat-damage.md:321" },
+    { "from": "apply-health", "to": "response", "doc": "ProcessDamageResponse applies pain, crit, dismember, and stun results.", "src": "docs/gameplay/combat-damage.md:322" },
+    { "from": "response", "to": "survives", "event": "health-positive", "doc": "Health remains above zero so the entity survives the hit.", "src": "docs/gameplay/combat-damage.md:323" },
+    { "from": "response", "to": "dies", "event": "health-zero-or-below", "doc": "Health is zero or below, routing the entity into death processing.", "src": "docs/gameplay/combat-damage.md:324" },
+    { "from": "dies", "to": "death", "doc": "The dying entity proceeds into the death state handled by the kill machine.", "src": "docs/gameplay/combat-damage.md:326" }
+  ],
+  "notes": [
+    "The death state is a handoff to combat-damage-death; this machine ends after health and response resolution.",
+    "Armor wear splits ArmorDamage across equipment pieces, and armor can be skipped through AffectedByArmor."
+  ]
+}
