@@ -33,7 +33,9 @@ Not listed (no own `write()` body - inherited serialization, abstract bases, enu
 | 1 | `PackageId` | u16 |
 
 ## NetPackageAddRemoveBuff
-`write` IL=28, 6 wire field(s).
+`write` IL=36, 7 wire field(s).
+
+> Control-flow: conditional branch(es) present. Flat sequence below is the backbone.
 
 | # | Source (field/getter) | Wire |
 |---:|---|---|
@@ -43,6 +45,7 @@ Not listed (no own `write()` body - inherited serialization, abstract bases, enu
 | 4 | `adding` | bool |
 | 5 | `instigatorId` | i32 |
 | 6 | `instigatorPos` | `StreamUtils.Write` |
+| 7 | `instigatorItemName` | string |
 
 ## NetPackageAllyRequest
 `write` IL=18, 3 wire field(s).

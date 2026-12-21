@@ -1,6 +1,6 @@
 # RE coverage report (auto-generated)
 
-**Assembly studied:** Assembly-CSharp V3.4.0 (b10), sha256 00a962dbbb5ef1bb. The numbers below are for THIS build only: if the corpus pin
+**Assembly studied:** Assembly-CSharp V3.5.0 (b16), sha256 1c29d6724fb11d90. The numbers below are for THIS build only: if the corpus pin
 moved (`docs/meta/coverage.md` header), regenerate before quoting any number here.
 
 **Tool:** `tools/src/Coverage`. **Lens:** call-graph reachability from the
@@ -45,15 +45,15 @@ The tiers are reported separately and deliberately **not summed into a headline*
 
 | Metric | Value |
 |---|---:|
-| Reached methods (with body) | 47189 |
-| Reached types (incl. compiler-generated) | 7416 |
-| Reached, non-generated | 6241 |
-| ...third-party / BCL (System, Unity, Newtonsoft, ...) | 2372 (excluded from %) |
-| ...**game types** (the RE surface) | **3725** |
-| ...**narrated** (backticked in a narrative doc) | **3698 (99.3%)** |
+| Reached methods (with body) | 47416 |
+| Reached types (incl. compiler-generated) | 7462 |
+| Reached, non-generated | 6281 |
+| ...third-party / BCL (System, Unity, Newtonsoft, ...) | 2375 (excluded from %) |
+| ...**game types** (the RE surface) | **3748** |
+| ...**narrated** (backticked in a narrative doc) | **3702 (98.8%)** |
 | ...**catalogued only** (generated inventory, not narrated) | 1 |
-| ...**classified** out-of-scope | 5 |
-| ...**unaccounted** (appears nowhere) | 21 |
+| ...**classified** out-of-scope | 8 |
+| ...**unaccounted** (appears nowhere) | 37 |
 | of the base: XUi/XUiC_ client-UI types (over-approximation) | 504 |
 | of the base: `ConsoleCmd*` (recovered by interface devirt) | 181 |
 
@@ -71,11 +71,11 @@ as an upper bound; this table is its actual depth.
 
 | Narrative mentions | Types | Share of base |
 |---|---:|---:|
-| 0 (catalogued, classified, or unaccounted) | 27 | 0.7% |
-| exactly 1 | 2313 | 62.1% |
-| 2-4 | 760 | 20.4% |
-| 5-19 | 525 | 14.1% |
-| 20+ | 100 | 2.7% |
+| 0 (catalogued, classified, or unaccounted) | 46 | 1.2% |
+| exactly 1 | 2247 | 60.0% |
+| 2-4 | 799 | 21.3% |
+| 5-19 | 545 | 14.5% |
+| 20+ | 111 | 3.0% |
 
 ## Whole-assembly accounting (all types and methods)
 
@@ -85,32 +85,32 @@ reached-and-documented plus unreached-and-classified (client / editor / dead).
 
 | Metric | Value |
 |---|---:|
-| All types (incl. nested) | 7549 |
-| Reached (Assembly-CSharp own types) | 4843 (64.2%) |
-| Unreached | 2706 (35.8%) |
-| ...compiler-generated / obfuscated | 360 (excluded) |
+| All types (incl. nested) | 7585 |
+| Reached (Assembly-CSharp own types) | 4872 (64.2%) |
+| Unreached | 2713 (35.8%) |
+| ...compiler-generated / obfuscated | 362 (excluded) |
 | ...third-party / BCL | 57 (excluded) |
-| ...**unreached game types** (need classification) | **2289** |
-| All methods with body | 54064 |
-| Reached methods (Assembly-CSharp own) | 31860 (58.9%) |
-| Unreached methods | 22204 (41.1%) |
-| ...in reached game types (uncalled members) | 13380 |
+| ...**unreached game types** (need classification) | **2294** |
+| All methods with body | 54276 |
+| Reached methods (Assembly-CSharp own) | 32019 (59.0%) |
+| Unreached methods | 22257 (41.0%) |
+| ...in reached game types (uncalled members) | 13430 |
 | ...in unreached game types | 4493 |
 
 **Whole-assembly accounting (the 100% view):**
 
 | Metric | Value |
 |---|---:|
-| Accounted game types (reached documented + unreached classified) | **6014 / 6014 (100%)** |
-| Methods in accounted game types | **47036 / 47036 (100%)** |
-| (excluded by design: 1398 compiler-generated, 99 third-party/BCL, 38 both; sums to 7549 of 7549) | |
+| Accounted game types (reached documented + unreached classified) | **6042 / 6042 (100%)** |
+| Methods in accounted game types | **47233 / 47233 (100%)** |
+| (excluded by design: 1406 compiler-generated, 99 third-party/BCL, 38 both; sums to 7585 of 7585) | |
 
-Unreached game types (2289), grouped by top namespace:
+Unreached game types (2294), grouped by top namespace:
 
 | Namespace | count |
 |---|---:|
-| `<global>` | 1790 |
-| `Platform` | 155 |
+| `<global>` | 1789 |
+| `Platform` | 157 |
 | `Twitch` | 57 |
 | `DynamicMusic` | 45 |
 | `GameEvent` | 41 |
@@ -120,10 +120,10 @@ Unreached game types (2289), grouped by top namespace:
 | `MusicUtils` | 13 |
 | `GearVariants` | 12 |
 | `CoverClippingTool` | 11 |
+| `Services` | 10 |
 | `Webserver` | 9 |
 | `Audio` | 9 |
 | `XMLEditing` | 8 |
-| `Services` | 7 |
 | `Challenges` | 7 |
 | `GamePath` | 6 |
 | `mumblelib` | 5 |
@@ -142,17 +142,21 @@ Unreached game types (2289), grouped by top namespace:
 | `SDF` | 1 |
 | `GUI_2` | 1 |
 | `UAI` | 1 |
+| `SDCS` | 1 |
 | `AssetManagement` | 1 |
 
-Unreached game types already mentioned in docs: **2271** (accounted).
-Unreached game types with **no mention anywhere**: **18** (the whole-assembly gap).
+Unreached game types already mentioned in docs: **2268** (accounted).
+Unreached game types with **no mention anywhere**: **26** (the whole-assembly gap).
 
 Gap list (no mention in any doc):
 
+- `BindingExpressionCache` (<global>)
+- `ChunkRegenerationState` (<global>)
 - `HideIfAttribute` (<global>)
 - `HonkOpenTypes` (<global>)
 - `IItemStackController` (<global>)
 - `InspectorReadOnlyAttribute` (<global>)
+- `IpPortEqualityComparer` (<global>)
 - `MatchesFiltersDelegate` (<global>)
 - `QuestEvent_ContainerOpened` (<global>)
 - `QuestSource` (<global>)
@@ -162,13 +166,18 @@ Gap list (no mention in any doc):
 - `XuiBindingBoxWriterDelegate` (<global>)
 - `IAssetManager` (AssetManagement)
 - `OpenDoorStates` (GameEvent.SequenceActions)
+- `AuthTicketDelegate` (Platform.Kraken.LoginTicketProviders)
+- `IKrakenLoginTicketProvider` (Platform.Kraken.LoginTicketProviders)
+- `RaceSkinTones` (SDCS)
+- `GenderType` (Services.Analytics)
 - `changeTypes` (Services.Analytics.Events)
+- `ChangeTypes` (Services.Analytics.Events)
 - `EntitlementData` (Services.Analytics.Events)
 - `OfferedQuest` (Services.Analytics.Events)
 - `RewardData` (Services.Analytics.Events)
 - `triggerReasons` (Services.Analytics.Events)
 
-Full unreached game-type list (2289):
+Full unreached game-type list (2294):
 
 | Type | Namespace | methods |
 |---|---|---:|
@@ -271,6 +280,7 @@ Full unreached game-type list (2289):
 | `BenchmarkObject` | <global> | 7 |
 | `BiDictionary`2` | <global> | 8 |
 | `BinaryReaderExtensions` | <global> | 2 |
+| `BindingExpressionCache` | <global> | 3 |
 | `BiomeFilterTypes` | <global> | 0 |
 | `BiomeIntensityMap` | <global> | 6 |
 | `BiomePixel` | <global> | 0 |
@@ -345,7 +355,7 @@ Full unreached game-type list (2289):
 | `CharacterConfiguratorUIController` | <global> | 46 |
 | `CharacterConstruct` | <global> | 30 |
 | `CharacterConstructUIController` | <global> | 15 |
-| `CharacterConstructUtils` | <global> | 46 |
+| `CharacterConstructUtils` | <global> | 45 |
 | `CharacterMatrixOverride` | <global> | 8 |
 | `CharacterShaderLODControl` | <global> | 3 |
 | `CharLayer` | <global> | 0 |
@@ -355,8 +365,8 @@ Full unreached game-type list (2289):
 | `ChunkGroupVisualiser` | <global> | 3 |
 | `ChunkProtectionLevel` | <global> | 0 |
 | `ChunkProviderParameter` | <global> | 1 |
+| `ChunkRegenerationState` | <global> | 0 |
 | `ChunkResetCommandHelpers` | <global> | 5 |
-| `ChunkState` | <global> | 0 |
 | `ChunkStateHelper` | <global> | 1 |
 | `CircleLayer` | <global> | 0 |
 | `ClientConnectionAction` | <global> | 0 |
@@ -958,6 +968,7 @@ Full unreached game-type list (2289):
 | `IPackageInformation` | <global> | 0 |
 | `IPowered` | <global> | 0 |
 | `IPowerSystemCamera` | <global> | 0 |
+| `IpPortEqualityComparer` | <global> | 4 |
 | `IProtocolManagerProtocolInterface` | <global> | 0 |
 | `IRegionFileChunkSnapshot` | <global> | 0 |
 | `IRegionFileChunkSnapshotUtil` | <global> | 0 |
@@ -1633,10 +1644,8 @@ Full unreached game-type list (2289):
 | `TraderActionTypes` | <global> | 0 |
 | `TraderAreaStates` | <global> | 0 |
 | `TraderDaysPresets` | <global> | 0 |
-| `TraderDoorController` | <global> | 9 |
 | `TraderHourPresets` | <global> | 0 |
 | `TraderWindowState` | <global> | 0 |
-| `TransformDebug` | <global> | 8 |
 | `TransformState` | <global> | 3 |
 | `TransformWarp` | <global> | 0 |
 | `TransitionCellData` | <global> | 3 |
@@ -1658,7 +1667,6 @@ Full unreached game-type list (2289):
 | `Tryer` | <global> | 0 |
 | `Tryer`1` | <global> | 0 |
 | `TryParseFunc`1` | <global> | 0 |
-| `TSOverrides` | <global> | 0 |
 | `TurnTable` | <global> | 2 |
 | `TurretState` | <global> | 0 |
 | `TurretState` | <global> | 0 |
@@ -2180,7 +2188,6 @@ Full unreached game-type list (2289):
 | `EnumUpdateType` | Platform | 0 |
 | `EPartyVoiceStatus` | Platform | 0 |
 | `EPlatformIdentifier` | Platform | 0 |
-| `EPlatformIdentifierExtensions` | Platform | 4 |
 | `EPlatformLoadSaveGameState` | Platform | 0 |
 | `EPlayGroup` | Platform | 0 |
 | `ESaveGameProviderStatus` | Platform | 0 |
@@ -2278,6 +2285,9 @@ Full unreached game-type list (2289):
 | `ESteamNetChannels` | Platform.EOS | 0 |
 | `NetworkCommonEos` | Platform.EOS | 0 |
 | `Api` | Platform.GameCore | 5 |
+| `Factory` | Platform.Kraken | 2 |
+| `AuthTicketDelegate` | Platform.Kraken.LoginTicketProviders | 0 |
+| `IKrakenLoginTicketProvider` | Platform.Kraken.LoginTicketProviders | 0 |
 | `Factory` | Platform.LAN | 2 |
 | `LANServerSearchConfig` | Platform.LAN | 1 |
 | `UpdateTimes` | Platform.LAN | 0 |
@@ -2315,14 +2325,18 @@ Full unreached game-type list (2289):
 | `OptionTypes` | SandboxOptions | 0 |
 | `SandboxOptionCategory` | SandboxOptions | 1 |
 | `SandboxOptions` | SandboxOptions | 0 |
+| `RaceSkinTones` | SDCS | 1 |
 | `SdfTagType` | SDF | 0 |
 | `EventTypes` | Services.Analytics | 1 |
+| `GenderType` | Services.Analytics | 0 |
 | `CameraToggleEventData` | Services.Analytics.Events | 12 |
 | `changeTypes` | Services.Analytics.Events | 0 |
+| `ChangeTypes` | Services.Analytics.Events | 0 |
 | `EntitlementData` | Services.Analytics.Events | 0 |
 | `OfferedQuest` | Services.Analytics.Events | 0 |
 | `RewardData` | Services.Analytics.Events | 0 |
 | `triggerReasons` | Services.Analytics.Events | 0 |
+| `HardwareInfoEventData` | Services.Analytics.GameLog | 12 |
 | `Rotate` | ShinyScreenSpaceRaytracedReflections | 2 |
 | `TriggerEffectDualsense` | TriggerEffects | 14 |
 | `BaseTwitchVoteOperationRequirement` | Twitch | 7 |
@@ -2466,15 +2480,15 @@ Full unreached game-type list (2289):
 
 | Namespace | reached | narrated+catalogued+classified | remaining | % |
 |---|---:|---:|---:|---:|
-| `<global>` | 2906 | 2901 | 5 | 99.8% |
+| `<global>` | 2910 | 2903 | 7 | 99.8% |
 | `GameEvent` | 180 | 180 | 0 | 100.0% |
-| `Platform` | 147 | 147 | 0 | 100.0% |
+| `Platform` | 157 | 150 | 7 | 95.5% |
 | `Twitch` | 110 | 110 | 0 | 100.0% |
 | `Webserver` | 73 | 73 | 0 | 100.0% |
 | `DynamicMusic` | 47 | 47 | 0 | 100.0% |
 | `Challenges` | 47 | 47 | 0 | 100.0% |
+| `Services` | 41 | 20 | 21 | 48.8% |
 | `WorldGenerationEngineFinal` | 39 | 39 | 0 | 100.0% |
-| `Services` | 33 | 18 | 15 | 54.5% |
 | `UAI` | 24 | 24 | 0 | 100.0% |
 | `PrefabVolumes` | 16 | 16 | 0 | 100.0% |
 | `GamePath` | 13 | 13 | 0 | 100.0% |
@@ -2494,6 +2508,7 @@ Full unreached game-type list (2289):
 | `XMLEditing` | 1 | 1 | 0 | 100.0% |
 | `TriggerEffects` | 1 | 1 | 0 | 100.0% |
 | `GUI_2` | 1 | 1 | 0 | 100.0% |
+| `SDCS` | 1 | 0 | 1 | 0.0% |
 
 ## Triage of the unaccounted set
 
@@ -2517,17 +2532,33 @@ code, client-shared helpers. Cross-check against `residuals.md` before acting.)
 | `PlayerPerkProgressionEventData` | Services.Analytics.Events | 24 |
 | `PlayerCraftingSkillEventData` | Services.Analytics.Events | 22 |
 | `PlayerStateData` | Services.Analytics.Events | 18 |
-| `ActiveConditionData` | Services.Analytics.Events | 12 |
-| `ActiveConditionData` | Services.Analytics.Events | 12 |
+| `PlatformLoginResult` | Services.Analytics.GameLog | 16 |
+| `PlatformLoginsEventData` | Services.Analytics.GameLog | 11 |
 | `InventoryItemData` | Services.Analytics.Events | 10 |
+| `SkinToneTable` | SDCS | 9 |
+| `UserIdentifierKraken` | Platform.Kraken | 7 |
 | `AssetHandle`1` | AssetManagement | 7 |
 | `PlayerStateEventData` | Services.Analytics.Events | 6 |
 | `PlayerInventoryData` | Services.Analytics.Events | 6 |
 | `ToolBeltUsageEventData` | Services.Analytics.Events | 6 |
+| `ConsoleCmdLogChunkGenerationDebugInfo` | <global> | 6 |
+| `SessionGrouping` | Platform.EOS | 4 |
+| `LoggerEventData` | Services.Analytics.GameLog | 4 |
 | `EngagedEnemyData` | Services.Analytics.Events | 4 |
+| `SessionsGroup` | Platform.EOS | 4 |
+| `SessionsResult` | Platform.EOS | 3 |
+| `MinEventActionDamage` | <global> | 3 |
 | `QuestRewardEventData` | Services.Analytics.Events | 3 |
 | `EnumBoxCache`1` | <global> | 3 |
 | `ItemValueExtensions` | <global> | 2 |
+| `PsnLoginTicketProvider` | Platform.Kraken.LoginTicketProviders | 2 |
+| `SteamLoginTicketProvider` | Platform.Kraken.LoginTicketProviders | 2 |
+| `XblLoginTicketProvider` | Platform.Kraken.LoginTicketProviders | 2 |
+| `DuplicateServerSessionEventData` | Services.Analytics.GameLog | 2 |
+| `KrakenAuthEventData` | Services.Analytics.GameLog | 2 |
+| `ActiveConditionData` | Services.Analytics.Events | 2 |
+| `ActiveConditionData` | Services.Analytics.Events | 2 |
+| `ContextDataType` | Services.Analytics.Events | 1 |
 | `PlayerSignWriteRequest` | <global> | 1 |
 | `PlayerSignLibraryState` | <global> | 1 |
 | `ModificationData` | Services.Analytics.Events | 1 |
@@ -2553,8 +2584,11 @@ out-of-scope-surface.md. A backticked mention in a narrative doc moves them to
 | Type | Namespace | methods |
 |---|---|---:|
 | `ItemActionEntryUse` | <global> | 6 |
+| `TransformDebug` | <global> | 11 |
+| `TSOverrides` | <global> | 1 |
+| `EPlatformIdentifierExtensions` | Platform | 5 |
 | `ChallengeClaimedEventData` | Services.Analytics.Events | 26 |
 | `ChallengeCompletedEventData` | Services.Analytics.Events | 24 |
-| `CosmeticUsageEventData` | Services.Analytics.Events | 14 |
+| `CosmeticUsageEventData` | Services.Analytics.Events | 16 |
 | `DlcOwnershipEventData` | Services.Analytics.Events | 6 |
 

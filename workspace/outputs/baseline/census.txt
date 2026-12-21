@@ -1,8 +1,8 @@
-TopLevelTypes                = 4468
-MethodsWithBody (top-level)  = 44747
-AllTypes (incl nested)       = 7549
-AllMethodsWithBody           = 54064
+TopLevelTypes                = 4487
+MethodsWithBody (top-level)  = 44946
+AllTypes (incl nested)       = 7585
+AllMethodsWithBody           = 54276
 NetPackage* (top-level)      = 194
 NetPackage* (incl nested)    = 199
-WorldState.SaveLoad(Stream)  = 926
+WorldState.SaveLoad(Stream)  = 922
 GameManager.gmUpdate IL      = 638

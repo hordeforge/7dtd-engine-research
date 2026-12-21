@@ -76,8 +76,8 @@ listitems	ConsoleCmdListItems
 listplayerids	ConsoleCmdListPlayerIds
 listplayers	ConsoleCmdListPlayers
 listthreads	ConsoleCmdListThreads
+lcg	ConsoleCmdLogChunkGenerationDebugInfo
 logenv	ConsoleCmdLogEnvironment
-ftw	ConsoleCmdLogFellThroughWorldDebugInfo
 loggamestate	ConsoleCmdLogGameState
 loglevel	ConsoleCmdLogLevel
 playerOwnedEntities	ConsoleCmdLogOwnedEntities
