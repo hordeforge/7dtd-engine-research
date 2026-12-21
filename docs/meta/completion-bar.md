@@ -53,7 +53,7 @@ For each unaccounted type:
 | Check | How | Result |
 |---|---|---|
 | stock_facts vs live ASM | `make stock-check` | exit 0 (V 3.5.0 b16) |
-| Unaccounted reached types | `Coverage.exe` | **100%** accounted (3748 game types; narrated 3741 / catalogued 0 / classified 7 / unaccounted 0); whole-assembly unreached gap 0 |
+| Unaccounted reached types | `Coverage.exe` | **100%** accounted (3748 game types; narrated 3743 / catalogued 0 / classified 5 / unaccounted 0); whole-assembly unreached gap 0 |
 | Families 1-11 | coverage.md Status column | Closed |
 | Non-IL residuals | residuals.md §1 | Honest permanent list only |
 | Tier A+B | this doc | **Met** for V3.5.0 b16 managed dedi bar |

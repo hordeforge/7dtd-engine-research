@@ -374,8 +374,19 @@ scan), not by the steady sim loop.
 | [console-commands.md](../admin/console-commands.md) | `visitmap` host for MapVisitor |
 | [../inventories/xmlsToLoad.md](../inventories/xmlsToLoad.md) | 49-entry stock config table |
 
+## V3.5.0 b16 mod/XML delta
+
+`ModManager.loadModsFromFolder` grows 66 to 68 IL
+(`il/full-v3.5.0/_global/ModManager.il.txt:87`) and logs folder failures through
+`Log.Exception(ex, ..., "MODS", (SdtdErrorCodes)500101)`; `Mod.InitModCode` and
+`XmlFile` error paths are the same error-code migration. `XmlPatchMethods.Include`
+stays IL=95 and `XmlPatcher.ReadPatchXmlWithFixedModFolders` IL=57
+(`il/full-v3.5.0/_global/XmlPatchMethods.il.txt:1415`,
+`il/full-v3.5.0/_global/XmlPatcher.il.txt:16`); neither changes patch semantics.
+
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: `ModManager.loadModsFromFolder` IL=68 error-code migration (`MODS`, 500101); XML patch include/patch methods unchanged in behavior (IL 95 / 57).
 - **2026-08-11:** Mod-load IL re-verified: LoadMods IL=71, LoadMod IL=69, parseModInfoV2 IL=148, parseModInfoV1 IL=7, DetectContents IL=46, ContainsAssembly IL=5, LoadPatchStuff IL=6, WorldStaticData.cctor IL=871, XmlPatcher.PatchXml IL=71 / singlePatch IL=120, CleanupBlocks IL=4, CleanupGamestages IL=3, CleanupSpawning IL=3, CleanupChallenges IL=2, CleanupTwitch/CleanupTwitchEvents IL=5, SendXmlsToClient IL=41, ReceivedConfigFile IL=42, handleReceivedConfigs IL=3 (exact).
 - **2026-08-10:** Mod IL re-verified: parseModInfoV1 IL=7, DetectContents IL=46, ContainsAssembly IL=5 (exact).
 - **2026-08-10:** ModManager.LoadMods IL=71, Mod.parseModInfoV2 IL=148 re-verified (exact).

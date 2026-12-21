@@ -1,5 +1,7 @@
 # Optimization scan RE (V3.2.0)
 
+**Status (2026-12-21):** superseded by [`v3.5.0-delta-ledger.md`](v3.5.0-delta-ledger.md). The body below holds V3.2.0 dump notes with only IL sizes refreshed to V3.5.0; do not cite its IL figures as current V3.5.0 claims.  
+
 **Kind:** auto dump notes (not primary narrative).  
 **Prefer:** [`../../../7dtd-server-optimizer/docs/OPTIMIZATION_CANDIDATES.md`](../../../7dtd-server-optimizer/docs/OPTIMIZATION_CANDIDATES.md).  
 **Raw IL:** [`../il/opt-scan-v3.2.0/`](../../il/opt-scan-v3.2.0/).

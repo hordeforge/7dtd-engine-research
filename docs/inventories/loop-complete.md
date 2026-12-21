@@ -1,5 +1,7 @@
 # Loop-complete dump notes (V3.2.0)
 
+**Status (2026-12-21):** superseded by [`v3.5.0-delta-ledger.md`](v3.5.0-delta-ledger.md). The body below holds V3.2.0 dump notes with only IL sizes refreshed to V3.5.0; do not cite its IL figures as current V3.5.0 claims.  
+
 **Kind:** auto inventory from `DumpLoopComplete` (not the primary narrative).  
 **Prefer:** [`loop.md`](../loop/loop.md), [`save-region.md`](../world/save-region.md), [`managers.md`](../loop/managers.md).  
 **Raw IL:** [`../il/loop-complete-v3.2.0/`](../../il/loop-complete-v3.2.0/).
@@ -504,4 +506,3 @@ UTC: 2026-07-16 10:27:14Z
 - 1x `UpdateLight::ManagerFirstUpdate`
 - 1x `Object::GetHashCode`
 - 1x `List`1::RemoveRange`
-

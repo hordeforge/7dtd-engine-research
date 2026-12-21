@@ -1245,8 +1245,21 @@ controller's own entry (`:99-118`). `World.UnloadWorld` calls `OnWorldUnloaded`,
 [vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2. The
 outer trader door path (`TraderOuter`) reacts, while interior doors use the
 `oldWoodDoorNoHonk` variant (`HonkOpenType None`). Whether a dedicated server
-ever creates a `TraderDoorController` depends on
-`BlockEntityData.bHasTransform` being true server-side, which is not decoded.
+creates a `TraderDoorController` is settled: it does, because the dedicated
+server still copies collision chunks and runs the block-entity display path.
+`GameManager.Update` calls `ChunkManager.CopyChunksToUnity` for every server
+build (`il/full-v3.5.0/_global/GameManager.il.txt:1958-1970`), and remote
+players' observers pass `bBuildVisualMeshAround=false`
+(`il/full-v3.5.0/_global/GameManager.il.txt:4799-4803`), so their chunks are
+selected from `collisionChunkPositionsCopy` (`ChunkManager.il.txt:1538`).
+`Chunk.OnDisplayBlockEntities` sets `BlockEntityData.bHasTransform = true`
+(`il/full-v3.5.0/_global/Chunk.il.txt:8655`) and calls
+`Block.OnBlockEntityTransformAfterActivated` (`:8735`), reaching
+`TEFeatureDoor.SetBlockEntityData` and its
+`TraderDoorController.AddTraderDoorController` call (`:491`). The controller is
+then removed by `TEFeatureDoor.OnUnload` / `OnRemove` / `OnDestroy`,
+`Chunk.poolBlockEntityTransform`, `EntityVehicle.OnEntityUnload` and
+`World.UnloadWorld` as described above.
 
 Land-claim repair package drives `TEFeatureAreaRepair.RepairAll` (protocol
 §6.19). Storage/lock features are the composite replacement for classic

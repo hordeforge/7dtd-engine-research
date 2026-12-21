@@ -404,6 +404,24 @@ resolve to a different entity (SDTD-29330). Buff definitions:
 
 ---
 
+### V3.5.0 progression code delta
+
+- `Progression::ResetProgression` gains a trailing `String _source` parameter
+  (IL=278, `il/full-v3.5.0/_global/Progression.il.txt:1531`; was 4 boolean-only
+  arguments in V3.4.0). `ActionResetPlayerData.OnServerPerform` (IL=260) passes the
+  reset source; `MinEventActionResetProgression.Execute` (IL=110,
+  `il/full-v3.5.0/_global/MinEventActionResetProgression.il.txt:5`) passes its
+  source string. `GetAllTimeSkillPoint` is replaced by `GetAllTimeSkillPointSpent`
+  (IL=65, `:1875`), used by `ActionAddSkillPoints.OnClientPerform` (IL=110,
+  `il/full-v3.5.0/GameEvent.SequenceActions/ActionAddSkillPoints.il.txt:5`), the
+  client skill UI, and the `PlayerSkillPointEventData.TotalSpent` field
+  ([server-lifecycle.md](../admin/server-lifecycle.md) §7.2b). `AddLevelExp`
+  (IL=239, `:329`) and `SpendSkillPoints` (IL=95, `:902`) carry the same
+  transaction fields; `ProgressionValue::get_ProgressionClass` shrinks 22 to 18 IL.
+  None of these move progression data on disk or change the XP curve.
+
+---
+
 ## 5. Player `gameStage` (`EntityPlayer.get_gameStage`, IL=124)
 
 Used by party/horde spawner sizing ([aidirector.md](../entities/aidirector.md)
@@ -470,6 +488,8 @@ player's own `get_gameStage`.
 | [server-lifecycle.md](../admin/server-lifecycle.md) | Progression persisted with the player profile |
 
 ## Changelog
+
+- **2026-12-21:** V3.5.0 b16 progression code delta: `ResetProgression` gains `String _source` (IL=278); `GetAllTimeSkillPointSpent` replaces `GetAllTimeSkillPoint` (IL=65); `AddLevelExp` IL=239 and `SpendSkillPoints` IL=95 carry the skill-point transaction fields. IL anchors in the V3.5.0 code delta section.
 
 - **2026-12-21:** V3.5.0 b16 data delta: `perkPhysician` rank 5 splits the
   `onSelfDamagedOther` Euthanizer into one `.perkPhysicianEuthanizerRoll`

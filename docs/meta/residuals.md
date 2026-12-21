@@ -36,6 +36,7 @@ limit, or process).
 | **Aron Granberg A\* library internals** | **Closed (2026-08-12):** `AstarPathfindingProject.dll` is a **managed .NET assembly** (349 types) - the "third-party permanent" reading is retracted, consistent with the LiteNetLib closure. The game-side handoff was already closed (`AstarVoxelGrid` / `AstarManager` / `AstarPath.StartPath` call sites, all IL-verified, [raycast-pathing.md](../entities/raycast-pathing.md) §5). Now the search internals are narrated too (raycast-pathing.md §5.1): `PathNode` packed state (flags u32 with G + flag bits, heapIndex u16 with 65535 sentinel), the `BinaryHeap` open list (min-heap on F; Add = DecreaseKey or insert + sift-up, Expand doubles), and `Path.CalculateHScore` (IL=153) heuristics (Manhattan / DiagonalManhattan / Euclidean = costMagnitude x heuristicScale, max'd with `EuclideanEmbedding.GetHeuristic`). Corpus rule still applies: docs quote at most a few disassembly lines for commentary |
 | **ModEvents subscriber sets** | **Closed for stock + standard mod set (2026-08-09/10, runtime):** **pure-stock** V3.1.0 dedi (no mods): 15/22 events have GameCore subscribers, all `mod=(null) core=True` (WorldShuttingDown 3; GameStarting / GameStartDone / GameShutdown / PlayerSpawnedInWorld 2; GameFocus / MainMenuOpening / MainMenuOpened / GameUpdate / ServerRegistered / UnityUpdate / PlayerJoinedGame / PlayerSpawning / PlayerDisconnected / CalcChunkColorsDone 1; GameAwake / CreateWorldDone / PlayerLogin / SavePlayerData / GameMessage / ChatMessage / EntityKilled 0). With EfficientServer 1.17.0 + 7dtd-server-apm-bridge: **identical except GameStartDone 2 -> 3** (one anonymous mod handler added). So the stock baseline is fully pinned and the delta for the standard mod set is exactly one anonymous GameStartDone handler; both subscribe via Harmony directly, not ModEvents. Hook names closed in [managers.md](../loop/managers.md); probe in `workspace/experiments/script-order-probe` (git-ignored). Note: any other mod set can add handlers, so this pins the stock baseline + this delta, not a universal answer |
 | **Post-patch IL drift** | TFP updates move offsets; regenerate dumps (process residual) |
+| **Stale auto-note inventories (`gaps.md`, `loop-complete.md`, `opt-scan.md`, `deeper.md`)** | **Superseded 2026-12-21** by [`../inventories/v3.5.0-delta-ledger.md`](../inventories/v3.5.0-delta-ledger.md); those files retain V3.2.0 dump bodies with refreshed IL numbers and are not current V3.5.0 claims |
 | **Region sector payload byte codec detail** | **Closed (2026-08-06/07 + 2026-08-12):** Raw free-list + V1/V2 WriteData ([save-region.md](../world/save-region.md) 3.3-3.4); location/timestamp packing (3.5); Raw **11-byte** header `7rr`+version:i32+paddingBytes:i32 from `New`/`Load`. 2026-08-12: the sector payload is now **byte-exact verified end-to-end** - V2 framing (len + 12-byte gap + data), `ttc\0` + Chunk.CurrentSaveVersion 47 preamble, raw Noemax deflate, and the whole `Chunk.save` body (layers, maps, channels, volumes) parse on 16 probe saves; the stock server boots the saves back (game-reader round-trip, gettime matches the parsed worldTime). `.7rr` is a dead path on stock dedicated (sector factory is unconditional). |
 | **Client-only UI / avatar / NGUI / camera** | Out of dedicated scope (non-goal) |
 | **Full NetPackage body catalog (194 top-level types plus `NetPackageManager` = 195 name-prefixed, 190 registered wire packages)** | **Closed:** metadata census for all 194 `NetPackage*` types plus `NetPackageManager`; auto body sequences in [../inventories/netpackage-bodies.md](../inventories/netpackage-bodies.md); P0/P1 + high-traffic families hand-narrated in [protocol-packages.md](../network/protocol-packages.md) sections 1-6.23; per-flag framing for all 37 conditional-heavy packages verified from write IL in §6.23 (2026-08-10) |
@@ -87,14 +88,14 @@ For **dedicated managed** surfaces under the coverage bar (families 1-11 in
 | Tier | Count |
 |---|---:|
 | Reached game types | 3748 |
-| Narrated | 3741 (99.8%) |
+| Narrated | 3743 (99.9%) |
 | Catalogued only | 0 |
-| Classified OOS | 7 |
+| Classified OOS | 5 |
 | **Unaccounted** | **0** |
 
 Source: the committed V3.5.0 report, generated from the V3.5.0 assembly. Both
 the reached unaccounted tier and the whole-assembly unreached gap list are empty
-(0 and 0); the 7 remaining non-narrated reached types are the classified
+(0 and 0); the 5 remaining non-narrated reached types are the classified
 out-of-scope tier.
 
 The dynamic-mesh server-call-site closure ([dynamic-mesh.md](../world/dynamic-mesh.md))
@@ -163,11 +164,14 @@ These are **not** stock RE open items. They live in sibling TODO lists. Pointed 
 
 Managed RE stop condition: every reached game type narrated, catalogued or
 classified. The committed V3.5.0 report shows 0 unaccounted, 0 catalogued only,
-3741 narrated and 7 classified OOS, so the condition is met on that report. The
+3743 narrated and 5 classified OOS, so the condition is met on that report. The
 whole-assembly view also has 0 unreached game types with no mention anywhere.
 The non-IL table in section 1 is unchanged by that count.
 
 ## Changelog
+
+- **2026-12-21:** V3.5.0 delta ledger doc narrates `TransformDebug` and `EPlatformIdentifierExtensions` in owner docs; regenerated report now 3743 narrated (99.9%), 5 classified OOS, 0 unaccounted.
+- **2026-12-21:** Marked `gaps.md`, `loop-complete.md`, `opt-scan.md` and `deeper.md` superseded by the generated [V3.5.0 delta ledger](../inventories/v3.5.0-delta-ledger.md); their bodies are V3.2.0 with refreshed IL numbers.
 
 - **2026-12-21:** Narrated the remaining 35 unaccounted reached game types and
   the 2 catalogued-only reached types, and mentioned the 26 unreached game types

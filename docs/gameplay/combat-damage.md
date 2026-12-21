@@ -491,6 +491,18 @@ the server validates and applies them uniformly.
 
 ---
 
+### V3.5.0 b16 hit-gating delta
+
+`ItemActionAttack::Hit` grows 1564 to 1578 IL
+(`il/full-v3.5.0/_global/ItemActionAttack.il.txt:891`). It adds a zero-block-damage
+guard: when the target is an `EntityPlayer` and `BlockDamagePercent == 0` (or
+`TerrainDamagePercent == 0` for terrain), or an `EntityZombie` and
+`EntityBlockDamagePercent == 0`, the guard sets `AttackHitInfo.damagePerHit` to 0
+(IL_0417) and skips the block-damage contribution to `AttackHitInfo.damage`
+(IL_0580). No damage-type, body-part, buff or death path changed.
+
+---
+
 ## 4. Dedicated relevance and residuals
 
 - **Server-authoritative:** all mitigation, health changes, death, and kill
@@ -603,6 +615,8 @@ Leaf types on the edges of the damage flow above:
 | [blocks.md](../world/blocks.md) | Block damage (separate but parallel) |
 
 ## Changelog
+
+- **2026-12-21:** V3.5.0 b16: `ItemActionAttack.Hit` IL=1578 adds the zero block damage percent guard for players/zombies (terrain percent for player terrain), setting `damagePerHit` and block damage contribution to 0. IL anchors in the V3.5.0 hit-gating section.
 
 - **2026-11-28:** The dismember roll's units and its leg gate are pinned from
   the dumped `EntityAlive` IL: `RandomFloat()` is 0..1, so `GetDismemberChance`

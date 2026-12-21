@@ -943,6 +943,12 @@ boot; a dedicated host therefore emits one health-check logger record
 (`LogType` 3 on failure, 2 on success; error code 700100 on failure or missing
 service) plus one per exception log.
 
+**V3.5.0 GameLog config fetch.** `GameManager.GamelogConfigProviderCallback`
+(IL=26, `il/full-v3.5.0/_global/GameManager.il.txt:10918`) consumes the fetched
+GameLog config bytes; `GameManager..cctor` (IL=29, `:11173`) sets
+`fileDownloadTimeout = 5`. A failed/missing config leaves the default logger
+state. These are logging/telemetry only.
+
 `PlatformLoginsEventData` (event type `PlatformLoginsEvent`) holds four
 `PlatformLoginResult` records (`NativePlatformLoginResult`,
 `MultiPlatformLoginResult`, `CrossPlatformLoginResult`,
@@ -969,7 +975,7 @@ listed above.
 
 ### 7.3 Server-start payload detail
 
-`LogServerStartEventAnalytics(Boolean isOffline)` (IL=**265**, was 268 in b10) is
+`LogServerStartEventAnalytics(Boolean isOffline)` (IL=**271** at V3.5.0, was 265 in b10) is
 skipped in edit/playtesting mode. It resolves the sandbox preset (GamePrefs 295,
 localized name, group), loads the code-based options (GamePrefs 296), and builds
 `ServerStartEventData` (server id, save guid, UTC timestamp, `ServerType`, sandbox

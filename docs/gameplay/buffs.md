@@ -100,8 +100,9 @@ buffs; `progression.xml` and `buffs.xml` are the two changed gameplay files).
 
 `EntityBuffs.AddBuff` creates or refreshes a `BuffValue`.
 
-**`AddBuff(name, instigatorPos, instigatorId, netSync, fromElectrical, duration)`
-(IL=238) gates / `BuffStatus` returns:**
+**`AddBuff(name, instigatorPos, instigatorId, netSync, fromElectrical, duration, instigatorItemName)`
+(IL=248 at V3.5.0, was 238 at V3.4.0; the 6-argument overload is IL=10) gates /
+`BuffStatus` returns:**
 
 | Code | Meaning | When |
 |---:|---|---|
@@ -266,6 +267,23 @@ Replace 3`).
 
 ## 3. Network sync
 
+**V3.5.0 b16: `instigatorItemName` travels with the buff.** `EntityBuffs.AddBuff`
+gains a trailing `String instigatorItemName` (7-argument overload IL=248,
+`il/full-v3.5.0/_global/EntityBuffs.il.txt:339`; 6-argument overload IL=10 at `:327`;
+old body IL=238) and stores it in the new `BuffValue.InstigatorItemName` field
+(`il/full-v3.5.0/_global/BuffValue.il.txt:3`). `AddBuffNetwork` (IL=35,
+`il/full-v3.5.0/_global/EntityBuffs.il.txt:589`) passes it to
+`NetPackageAddRemoveBuff.Setup` (IL=23,
+`il/full-v3.5.0/_global/NetPackageAddRemoveBuff.il.txt:5`);
+`RemoveBuffNetwork` passes `ldnull` (IL=35, `:684`). The only non-null source is
+`MinEventActionAddBuff.Execute` (IL=321), which reads `_params.ItemValue.ItemClass.ItemData.Name`
+(`il/full-v3.5.0/_global/MinEventActionAddBuff.il.txt`); `EntityPlayer.Kill` falls
+back to it for `PlayerDeathEventData.CauseOfDeathItemId` when the damage source has
+no item class (IL=414, `il/full-v3.5.0/_global/EntityPlayer.il.txt`). The wire change
+is [protocol-packages.md](../network/protocol-packages.md) §1.5.0. All other
+`AddBuff` call sites pass `ldnull`, which is why their bodies change only by the
+added argument.
+
 **`RemoveBuff(name, instigator, netSync)` (IL=56):** resolve class via
 `BuffManager.GetBuff`; for each active with matching name set `Remove=true`;
 if any marked and `netSync`, `RemoveBuffNetwork` (instigator defaults to
@@ -336,6 +354,7 @@ see [protocol-packages.md](../network/protocol-packages.md) section 6.16 and
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: `EntityBuffs.AddBuff` gains trailing `String instigatorItemName` (IL=248); `AddBuffNetwork` (IL=35) passes it to `NetPackageAddRemoveBuff.Setup`; `RemoveBuffNetwork` passes null; `BuffValue.InstigatorItemName` field added; `MinEventActionAddBuff.Execute` is the only non-null source; `EntityPlayer.Kill` uses it for death cause. IL anchors in §3.
 - **2026-12-21:** V3.5.0 b16 data delta: `buffPhysicianEuthanizer` reduced to
   feedback, new hidden `buffPhysicianEuthanized` applies the `Health` set
   `-25000` on the victim (`buffs.xml:3444`-`:3468`); `buffPlayerFallingDamage`

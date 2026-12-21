@@ -663,6 +663,26 @@ challenge list, restores group days, and marks the tracked challenge.
 
 ---
 
+### V3.5.0 b16 quest code delta
+
+- `ObjectiveEntityKill::InternalToParametersDictionary` grows 24 to 59 IL and now
+  emits `target_ids` as the comma-joined non-empty `entityNames` prefixed with the
+  objective `ID` when both are present, plus `count` from `neededKillCount`
+  (`il/full-v3.5.0/_global/ObjectiveEntityKill.il.txt:296`). The serialized quest
+  objective strings stay the same; the parameters dictionary feeds the quest
+  display/description path.
+- `Quest::StartQuest` grows 600 to 606 IL
+  (`il/full-v3.5.0/_global/Quest.il.txt:1497`) and `Quest::CloseQuest` stays 522
+  (`:3109`); both add `Services.Analytics.Helper.IsEditingOrPlaytesting` guards and
+  build analytics DTOs (`QuestAddedEventData`, `QuestProgressionEventData`), with
+  the same state transitions. `QuestEventManager..cctor` (IL=41,
+  `il/full-v3.5.0/_global/QuestEventManager.il.txt:4453`) includes `infestedTag` in
+  `allQuestTags`. `Challenges.Challenge::HandleComplete` shrinks 147 to 143 IL
+  (`il/full-v3.5.0/Challenges/Challenge.il.txt:480`) with a simplified initial
+  state guard; the completion and advance path is unchanged.
+
+---
+
 ## 9. Quest criteria and reward leaves
 
 Small leaf types orbiting the quest engine that the main flow (§1-§5) only
@@ -1334,6 +1354,8 @@ usedPOILocations, player.entityId)` runs; on failure
 **`QuestCriteriaLevel`** (2 IL): quest level criterion (XML-instantiated via the `QuestCriteria` reflection prefix).
 
 ## Changelog
+
+- **2026-12-21:** V3.5.0 b16: `ObjectiveEntityKill.InternalToParametersDictionary` IL=59 (target_ids/count), `Quest.StartQuest` IL=606 and `CloseQuest` IL=522 analytics guards, `QuestEventManager..cctor` IL=41 adds `infestedTag`, `Challenges.Challenge.HandleComplete` IL=143. IL anchors in the V3.5.0 quest code delta section.
 
 - **2026-11-01:** `QuestJournal.CompleteQuest` IL=91 credit rule pinned
   (`AddsToTierComplete`, the `add_to_tier_complete` property, default true and

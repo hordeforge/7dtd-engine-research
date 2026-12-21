@@ -1,5 +1,7 @@
 # DumpDeeper auto notes
 
+**Status (2026-12-21):** superseded by [`v3.5.0-delta-ledger.md`](v3.5.0-delta-ledger.md). The body below holds V3.2.0 dump notes with only IL sizes refreshed to V3.5.0; do not cite its IL figures as current V3.5.0 claims.  
+
 **Kind:** auto dump notes (not primary narrative).
 **Prefer:** [`entity-ai.md`](../entities/entity-ai.md).
 **Raw IL:** [`../il/deeper-v3.2.0/`](../../il/deeper-v3.2.0/) (`DEEPER.md` source).

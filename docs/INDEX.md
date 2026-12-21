@@ -261,12 +261,13 @@ Chat, parties and factions, and third-party integration.
 | [inventories/frame-entries.md](inventories/frame-entries.md) | loop.md |
 | [inventories/gmupdate-calls.md](inventories/gmupdate-calls.md) | loop-gmupdate.md |
 | [inventories/manager-updates.md](inventories/manager-updates.md) | managers.md |
-| [inventories/loop-complete.md](inventories/loop-complete.md) | loop.md, save-region.md |
-| [inventories/deeper.md](inventories/deeper.md) | entity-ai.md |
-| [inventories/gaps.md](inventories/gaps.md) | closed-gaps.md |
-| [inventories/opt-scan.md](inventories/opt-scan.md) | 7dtd-server-optimizer [OPTIMIZATION_CANDIDATES.md](../../7dtd-server-optimizer/docs/OPTIMIZATION_CANDIDATES.md) |
+| [inventories/loop-complete.md](inventories/loop-complete.md) | loop.md, save-region.md (superseded 2026-12-21 by v3.5.0-delta-ledger.md; V3.2.0 bodies) |
+| [inventories/deeper.md](inventories/deeper.md) | entity-ai.md (superseded 2026-12-21 by v3.5.0-delta-ledger.md; V3.2.0 bodies) |
+| [inventories/gaps.md](inventories/gaps.md) | closed-gaps.md (superseded 2026-12-21 by v3.5.0-delta-ledger.md; V3.2.0 bodies) |
+| [inventories/opt-scan.md](inventories/opt-scan.md) | 7dtd-server-optimizer [OPTIMIZATION_CANDIDATES.md](../../7dtd-server-optimizer/docs/OPTIMIZATION_CANDIDATES.md) (superseded 2026-12-21 by v3.5.0-delta-ledger.md; V3.2.0 bodies) |
 | [inventories/netpackages.md](inventories/netpackages.md) | protocol.md, protocol-packages.md, network.md |
 | [inventories/netpackage-bodies.md](inventories/netpackage-bodies.md) | protocol-packages.md (auto-extracted wire bodies; regenerate with WireBodies.exe) |
+| [inventories/v3.5.0-delta-ledger.md](inventories/v3.5.0-delta-ledger.md) | V3.4.0 -> V3.5.0 delta accounting: every report lens item classified with a doc home or mechanical rule, zero unclassified (generated; linked from changelog-3.5.0.md §7) |
 | [inventories/coverage-report.md](inventories/coverage-report.md) | coverage.md (auto-generated reachability vs doc-mention coverage) |
 | [inventories/state-machines.md](inventories/state-machines.md) | index of all 74 modelled lifecycles, grouped by cluster (generated) |
 | [inventories/te-features.md](inventories/te-features.md) | tile-entities-power.md (11 TEFeatureAbs leaves) |

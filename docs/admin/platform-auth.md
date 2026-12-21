@@ -569,6 +569,43 @@ flowchart TD
   remains `NotImplementedException`. No wire / NetPackage / join-auth impact.
   Full IL table: [changelog-3.2.0.md](../releases/changelog-3.2.0.md) §8.
 
+### V3.5.0 b16 platform delta
+
+- `Platform.EPlatformIdentifier` gains `Kraken = 8`, and `Count` moves from 8 to 9
+  (`il/full-v3.5.0/Platform/EPlatformIdentifier.il.txt:3`). `EPlatformIdentifierExtensions`
+  adds `IsBackend` (IL=41, `il/full-v3.5.0/Platform/EPlatformIdentifierExtensions.il.txt:91`);
+  `IsNative` / `IsCross` / `IsServer` grow from 38 to 41 IL (`:5`, `:48`, `:134`).
+- `PlatformConfiguration` gains `defaultBackendPlatform` / `backendPlatform` fields
+  and `get_BackendPlatform` / `set_BackendPlatform` (IL=14 / 4,
+  `il/full-v3.5.0/Platform/PlatformConfiguration.il.txt:3`, `:49`, `:65`);
+  `ParsePlatform` grows 118 to 146 IL (`:71`) and `WriteString` 52 to 67 (`:219`).
+  `PlatformManager` adds `BackendPlatform` accessors (IL=2 / 3,
+  `il/full-v3.5.0/Platform/PlatformManager.il.txt:41`, `:45`), reads the
+  `backendplatform` key in `GetCommandLineOverrides` (IL=45, `:640`), adds
+  `initBackendPlatformFromIdentifier` (IL=23, `:582`), and `Init` / `Destroy` grow
+  191 to 246 / 52 to 58 (`:81`, `:416`). `Platform.Kraken.Factory.CreateInstances`
+  returns early on a dedicated server (IL=10,
+  `il/full-v3.5.0/Platform.Kraken/Factory.il.txt:5`), so the dedicated server does
+  not instantiate Kraken; the Kraken account path and `backendplatform=Kraken` are
+  in [twitch-integration.md](../social/twitch-integration.md) §3.
+- `IUserClient` gains `GetLoginTicketForWebApi(String, Action`3)` as a declaration
+  with no body (`il/full-v3.5.0/Platform/IUserClient.il.txt`). `Platform.Steam.User`
+  implements it in `GetLoginTicketForWebApi` (IL=37,
+  `il/full-v3.5.0/Platform.Steam/User.il.txt:290`) with
+  `GetTicketForWebApiCallback` (IL=56, `:329`) and local function `:555`;
+  `Platform.EOS.UserBase` (IL=2,
+  `il/full-v3.5.0/Platform.EOS/UserBase.il.txt:117`) and `Platform.Kraken.User`
+  (IL=2, `il/full-v3.5.0/Platform.Kraken/User.il.txt:344`) return defaults;
+  `Platform.MultiPlatform.User` forwards and `Platform.Local.User` returns a
+  default.
+- `AuthorizationManager.Disconnect` / `tryAuthorizer` (IL=83 / 93,
+  `il/full-v3.5.0/_global/AuthorizationManager.il.txt:462`, `:164`) and
+  `AuthorizerAbs.get_PlatformRestriction` (IL=2,
+  `il/full-v3.5.0/_global/AuthorizerAbs.il.txt:5`) compare against
+  `EPlatformIdentifier.Count`; only the literal moves 8 to 9.
+- `TitleStorageOverridesManager` gains a default override instance and `GetUtcNow`
+  (IL=19). It feeds the Kraken account path, which is skipped on dedicated.
+
 ---
 
 ## Related docs
@@ -587,6 +624,7 @@ flowchart TD
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16 platform delta: `EPlatformIdentifier.Kraken = 8` and `Count` 8 to 9; `EPlatformIdentifierExtensions.IsBackend` added; `PlatformConfiguration` / `PlatformManager` backend platform selection and `backendplatform` command-line override; `IUserClient.GetLoginTicketForWebApi` and the Steam Web API ticket callback; `AuthorizationManager` / `AuthorizerAbs` count literals 8 to 9; `Platform.Kraken.Factory.CreateInstances` skips the dedicated server; `TitleStorageOverridesManager` default instance and `GetUtcNow`. IL anchors in §6.
 - **2026-09-05:** V3.2.0 b10: EOS `RemoteFileStorage` cancel path (`RequestDetails.Transfer`/`Cancelled`, `CancelGetFile` IL 16→70, completes with `EFileDownloadResult.Other`). Flow diagram in §6; IL table in [changelog-3.2.0.md](../releases/changelog-3.2.0.md) §8.
 - **2026-08-11:** Auth IL re-verified: AuthorizationAccepted IL=24, AuthorizationDenied IL=17, KickPlayerForClientInfo IL=24, NetConnectionAbs.UpgradeToFullConnection IL=7 (exact).
 - **2026-08-10:** Authorizer orders re-verified from IL: NativePlatform 400,

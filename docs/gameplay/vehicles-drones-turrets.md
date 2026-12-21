@@ -379,10 +379,33 @@ trigger callbacks run where a local player drives the horn. On a dedicated
 server there is no local player horn use, so nearest-controller selection is
 client-side; the server-side reach is limited to the shared cleanup calls in
 `World.UnloadWorld`, `EntityVehicle.OnEntityUnload` and
-`Chunk.poolBlockEntityTransform`, plus any block entity lifecycle handling.
-Whether a dedicated server ever creates a `TraderDoorController` depends on
-`BlockEntityData.bHasTransform` being true server-side, which is not decoded
-here.
+`Chunk.poolBlockEntityTransform`, plus the block entity lifecycle handling in
+`TEFeatureDoor.OnUnload` / `OnRemove` / `OnDestroy`.
+
+**V3.5.0 b16 dedicated-server construction (verified):** a dedicated server
+does create `TraderDoorController` instances for trader/gate doors in copied
+chunks. `GameManager.Update` calls `ChunkManager.CopyChunksToUnity`
+unconditionally; `IsDedicatedServer` only selects the copy time budget
+(`il/full-v3.5.0/_global/GameManager.il.txt:1958-1970`). Remote players receive
+`AddChunkObserver(..., false, viewDim, entityId)` for their chunk observers
+(`GameManager.RequestToSpawnPlayer` IL_04E8-IL_04F1,
+`il/full-v3.5.0/_global/GameManager.il.txt:4799-4803`), so their chunks stay
+out of `m_ViewingChunkPositions`
+(`ChunkManager.DetermineChunksToLoad` IL_027C,
+`il/full-v3.5.0/_global/ChunkManager.il.txt:2571`) and are copied through the
+collision-position list (`IL_016D`, `ChunkManager.il.txt:1538`). The copy calls
+`Chunk.OnDisplay` and `Chunk.OnDisplayBlockEntities`
+(`ChunkManager.il.txt:911`, `:927`); `OnDisplayBlockEntities` sets
+`BlockEntityData.bHasTransform = true` (`il/full-v3.5.0/_global/Chunk.il.txt:8655`)
+and invokes `Block.OnBlockEntityTransformAfterActivated` (`:8735`), which
+reaches `TileEntityComposite.SetBlockEntityData`
+(`il/full-v3.5.0/_global/BlockCompositeTileEntity.il.txt:559`) and then
+`TEFeatureDoor.SetBlockEntityData`. With `bHasTransform` true and a trader
+`HonkOpenType`, that method calls
+`TraderDoorController.AddTraderDoorController` (`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:491`).
+The server therefore allocates door controller GameObjects and removes them
+through the cleanup paths above; no local player is required for that
+construction.
 `ToggleHeadlight()` (IL=7) flips `IsHeadlightOn`; `HasHeadlight()` (IL=19) is
 a `VPHeadlight` part with a transform or `modInstalled`;
 `AddMaxFuel()` (IL=7) tops the tank up (`vehicle.AddFuel(GetMaxFuelLevel())`);

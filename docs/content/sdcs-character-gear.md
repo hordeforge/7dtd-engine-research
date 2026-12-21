@@ -281,9 +281,22 @@ With `S = Sex` (`Male`/`Female`), `R = Race`, `V = Variant.ToString("00")`:
 |---|---:|---|
 | `SDCSUtils::get_baseBodyLoc()` | 26 | `@:Entities/Player/{S}/Common/Meshes/player{S}.fbx` |
 | `SDCSUtils::get_baseHeadLoc()` | 58 | `@:Entities/Player/{S}/Heads/{R}/{V}/Meshes/player{S}{R}{V}.fbx` |
-| `SDCSUtils::get_baseBodyMatLoc()` | 58 | `@:Entities/Player/{S}/Heads/{R}/{V}/Materials/player{S}{R}{V}_Body.mat` |
+| `SDCSUtils::get_baseBodyMatLoc()` | 58 | `@:Entities/Player/{S}/Heads/{R}/{V}/Materials/player{S}{R}{V}_Body.mat` (removed in V3.5.0) |
 | `SDCSUtils::get_baseHeadMatLoc()` | 58 | `.../player{S}{R}{V}_Head.mat` |
-| `SDCSUtils::get_baseHandsMatLoc()` | 58 | `.../player{S}{R}{V}_Hand.mat` |
+| `SDCSUtils::get_baseHandsMatLoc()` | 58 | `.../player{S}{R}{V}_Hand.mat` (removed in V3.5.0) |
+| `CharacterConstructUtils::get_skinToneTableLoc()` | 2 | `@:Entities/Player/Common/SkinToneTable.asset` (added in V3.5.0) |
+| `SDCSUtils::get_skinToneTableLoc()` | 2 | same (added in V3.5.0) |
+
+**V3.5.0 b16:** `CharacterConstructUtils::get_baseBodyMatLoc` and
+`get_baseHandsMatLoc` are removed from `CharacterConstructUtils`
+(`il/full-v3.5.0/_global/CharacterConstructUtils.il.txt:1202` is the new
+`get_skinToneTableLoc`, IL=2; `SDCSUtils::get_skinToneTableLoc` IL=2 at
+`il/full-v3.5.0/_global/SDCSUtils.il.txt:1614`). `BasePartsExist` shrinks 48 to 37
+IL in `CharacterConstructUtils` and no longer preflights the body/hands material
+paths; `Stitch` shrinks 173 to 159 / 256 to 223 IL and loads the `SkinToneTable`
+asset for the tint transfer. Tint transfer now compares the gear material's
+`_Tint` against the `SkinToneTable` record rather than the removed base material
+paths; the table fields are described below.
 
 `SDCSUtils::BasePartsExist(Archetype)` (IL=37) is the preflight: body mesh, head
 mesh, body material, head material. Each miss logs
@@ -618,12 +631,13 @@ to look for when a custom armor piece deforms wrongly.
 
 Material handling per SMR:
 
-1. **Tint transfer.** For each shared material that `HasColor("_Tint")`: if its
-   name contains `_Body` / `_Head` / `_Hand`, load the corresponding
-   `baseBodyMatLoc` / `baseHeadMatLoc` / `baseHandsMatLoc`, and if that also has
-   `_Tint`, clone the gear material and copy the base `_Tint` colour into it. This
-   is the skin-tone match: gear authored with a `_Tint` property inherits the
-   wearer's race/variant skin colour automatically.
+1. **Tint transfer.** For each shared material that `HasColor("_Tint")`: in V3.5.0
+   compare its `_Tint` against the `SkinToneTable` record selected by
+   `TryGetTone` (the V3.4.0 `baseBodyMatLoc` / `baseHeadMatLoc` /
+   `baseHandsMatLoc` lookups are removed); if tintable, clone the gear material
+   and copy the base `_Tint` colour into it. This is the skin-tone match: gear
+   authored with a `_Tint` property inherits the wearer's race/variant skin colour
+   automatically.
 2. **Eyes.** If the renderer's GameObject is named exactly `eyes` and an
    `eyeMat` was passed, `sharedMaterials[0] = eyeMat`.
 3. Every material is then cloned (`new Material(m)`) and reassigned, SDCS never
@@ -1204,6 +1218,7 @@ bound `1..4` is likewise a literal range check, not derived from `SDCSDataUtils`
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: `CharacterConstructUtils::get_baseBodyMatLoc` / `get_baseHandsMatLoc` removed; `get_skinToneTableLoc` (IL=2) added on both `CharacterConstructUtils` and `SDCSUtils`; `BasePartsExist` IL 48 to 37 / `Stitch` IL 173 to 159 and 256 to 223; tint transfer uses `SkinToneTable`. IL anchors in §4.2.
 - **2026-12-21:** V3.5.0 b16: `CosmeticSets` cctor IL 184 -> 312, nine -> thirteen
   tuples with four new sets (NaughtyList 49, MolassesMarauder 50,
   CreepyTheSnowman 53, Watcher02 55) and 16 new SDCS item rows at

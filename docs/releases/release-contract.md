@@ -55,13 +55,17 @@ new number.
 
 ## Unreleased
 
-**2 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
+**5 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
 section described is published under the tag and in
 [`release-v3.5.0.md`](release-v3.5.0.md); what follows is post-cut bookkeeping.
 
 - The tag history row for `v3.5.0` and the reset of this section land after the
   cut, so the release notes stay the record of what shipped and this file stays
   the contract for what comes next.
+- V3.5.0 delta accounting: the generated per-item ledger
+  `docs/inventories/v3.5.0-delta-ledger.md` and its gate
+  `tools/tests/test_delta_ledger.py`; the V3.5.0 coverage-gap narration pass and
+  live package-id measurement are committed with it.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.6.0`.

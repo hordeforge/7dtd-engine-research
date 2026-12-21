@@ -1905,7 +1905,16 @@ itself carries no world data; the generated world is entirely the §5 artifacts.
   `il/full-v3.5.0/_global/WorldDecoratorBlocksFromBiome.il.txt:247-253`) and
   `DecoObject.CreateGameObjectCallback` (IL=99,
   `il/full-v3.5.0/_global/DecoObject.il.txt:108-113`). No guard was added; the
-  issue remains in the shipped server DLL and the throw site is data-triggered
+  issue remains in the shipped server DLL and the throw site is data-triggered.
+  A fresh V3.5.0 b16 Navezgane new-game run with observers at `0,0`, `190,-144`
+  and `941,-1566` generated 81 chunks plus two trader POI areas without the NRE
+  (`.scratch/v350/deco-run/server.log`,
+  `.scratch/v350/deco-run/evidence.txt`). The unchecked `PrefabCache.GetPrefab`
+  result before `Prefab::CopyIntoLocal` in
+  `WorldDecoratorPOIFromImage.DecorateChunkOverlapping`
+  (`il/full-v3.5.0/_global/WorldDecoratorPOIFromImage.il.txt:621-636`) is the
+  strongest unchanged-code candidate for a missing POI model; see
+  [chunk-providers.md](chunk-providers.md) §3.3.
   or in an unchanged helper. See
   [`chunk-providers.md`](../world/chunk-providers.md) §3.3.
 

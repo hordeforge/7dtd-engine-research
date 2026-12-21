@@ -84,6 +84,17 @@ admin's invocation routes to the admin's client via
 `give` (`ConsoleCmdGive`) and `listitems`/`li` (`ConsoleCmdListItems`) and
 removed or renamed nothing. The live `help` dump was not repeated for b16.
 
+**Other V3.5.0 command deltas:** `ConsoleCmdTransformDebug.ToggleDebugging` is
+removed; `ConsoleCmdTransformDebug.Execute` (IL=13,
+`il/full-v3.5.0/_global/ConsoleCmdTransformDebug.il.txt:34`) now reads
+`TransformDebug.IsEnabled` (IL=3) and calls `TransformDebug.SetEnabled` (IL=24) /
+`ApplyRemoteSetting` (IL=27, `il/full-v3.5.0/_global/TransformDebug.il.txt:10`,
+`:36`). `ConsoleCmdBuff.Execute` (IL=79) and other `AddBuff` call sites pass null
+for the new buff instigator item name; `ConsoleCmdGfx` / `ConsoleCmdSmoothWorldAll`
+/ `ConsoleCmdTestSystemAbs` changed only error-log formatting. `SdtdConsole.singletonAwake`
+(IL=11, `il/full-v3.5.0/_global/SdtdConsole.il.txt:18`) registers the 7-argument
+`LogCallback` with `LoggerData&` (see [webserver.md](webserver.md)).
+
 `ExecuteAsync`/`ExecuteSync` funnel into `executeCommand(line, senderInfo)`, which
 tokenizes the line (quote-aware, `tokenizeCommand`), looks up the command by its
 first token, gates on `CanExecuteForDevice` / `AllowedInMainMenu`, and runs

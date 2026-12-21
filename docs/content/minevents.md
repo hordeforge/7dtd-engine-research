@@ -820,6 +820,26 @@ server path emits them.
 
 ---
 
+### V3.5.0 b16 MinEvent action delta
+
+- `MinEventActionDamage` is added: `.ctor` IL=3, `Execute` IL=55,
+  `ParseXmlAttribute` IL=35 (`il/full-v3.5.0/_global/MinEventActionDamage.il.txt:5`,
+  `:62`, `:99`). It reads `amount`/`damageType` from XML and constructs a
+  `DamageSource` from the current buff's `BuffClass.DamageSource` (see the leaf
+  entry in §7.0b).
+- `MinEventActionAddBuff::Execute` grows 292 to 321 IL
+  (`il/full-v3.5.0/_global/MinEventActionAddBuff.il.txt:5`) and passes the applied
+  item's `ItemData.Name` as `instigatorItemName` to `EntityBuffs.AddBuff`; other
+  `AddBuff` callers pass null ([buffs.md](../gameplay/buffs.md) §3).
+- `MinEventActionResetProgression::Execute` grows 83 to 110 IL
+  (`il/full-v3.5.0/_global/MinEventActionResetProgression.il.txt:5`) and passes
+  its source string to the new `Progression.ResetProgression` parameter;
+  `MinEventActionSetProgressionLevel::Execute` grows 181 to 189 IL
+  (`il/full-v3.5.0/_global/MinEventActionSetProgressionLevel.il.txt:27`) with the
+  analytics guard.
+
+---
+
 ## 8. Contrast with `GameEvent.*`
 
 MinEvent and [`GameEvent`](../content/game-events.md) are sibling data-driven effect
@@ -882,6 +902,8 @@ side that raises the item and reload triggers.
 **Leaf catalog:** every instance is enumerated in [`../inventories/minevent-actions.md`](../inventories/minevent-actions.md) (all 71 triggered-effect leaves).
 
 ## Changelog
+
+- **2026-12-21:** V3.5.0 b16: `MinEventActionDamage` added (Execute IL=55), `MinEventActionAddBuff.Execute` IL=321 passes `instigatorItemName`, `MinEventActionResetProgression.Execute` IL=110 passes reset source, `MinEventActionSetProgressionLevel.Execute` IL=189. IL anchors in the V3.5.0 action delta section.
 
 - **2026-08-11:** Action Execute IL re-verified (14): AddProgressionLevel IL=143, ModifyStat IL=117, GiveExp IL=63, GiveSkillExp IL=112, SetProgressionLevel IL=104, AwardChallenge/AwardQuestStat IL=41, SetItemInSlot IL=38, ResetHeldItem IL=13, SetHeldItemJammed IL=13, Rage IL=38, SetOverrideLoot IL=56, ShowToolbeltMessage IL=53, SetNavObject Execute IL=53 / ParseXmlAttribute IL=67, Entity.AddNavObject IL=24 / RemoveNavObject IL=15 (exact).
 - **2026-08-11:** Requirement leaves IL re-verified (28, approximations upgraded to exact): IsItemActive IL=30, HoldingItemBroken IL=32, IsPrimaryAttack/IsSecondaryAttack IL=65, RoundsInMagazine IL=45, CatapultStrainAmount IL=79, CompareLightLevel IL=36, TargetRange IL=59, HasTrackedEntity IL=93, IsSDCS IL=27, IsMale IL=19, IsCorpse IL=16, IsLocalPlayer IL=23, IsSleeping IL=27, WasAlive IL=26, IsBloodMoon IL=11, IsIndoors IL=25, InSafeZone IL=25, IsAlly IL=36, InBiome IL=30, GameStatFloat IL=29 / GameStatInt IL=31, SandboxOptionFloat IL=29 / SandboxOptionInt IL=31, TimeOfDay IL=60, RandomRoll IL=71, HasParticle IL=23, BurstRoundCount IL=61 (exact).

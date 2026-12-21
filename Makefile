@@ -28,7 +28,7 @@ GAME_ROOT := $(shell $(GAME_ROOT_RESOLVE))
 endif
 ASM_VARS := ASM, SEVENDTD_ASM, SEVENDTD_DS_DIR
 
-.PHONY: install-check bench-bodydiff tools stock-sync stock-check post-update census drift gate test test-docs lint verify verify-live facts regen-check readiness help cross-links sibling-cites save-roundtrip save-roundtrip-all latest release-count
+.PHONY: install-check bench-bodydiff tools stock-sync stock-check post-update census drift gate test test-docs lint verify verify-live facts regen-check readiness help cross-links sibling-cites save-roundtrip save-roundtrip-all latest release-count delta-ledger
 
 help:
 	@echo "Fresh clone, no game install? These need no game:"
@@ -66,6 +66,7 @@ help:
 	@echo "make sandbox-fanout - gate the sandbox per-option fan-out table (docs only)"
 	@echo "make worldgen-progress - gate the RWG progress phase table (docs only)"
 	@echo "make release-count - the commit count docs/releases/release-contract.md must state"
+	@echo "make delta-ledger - regenerate the V3.5.0 delta ledger from the two builds and full dumps"
 
 tools:
 	cd "$(TOOLS)" && ./build.sh --skip-legacy
@@ -92,6 +93,9 @@ stock-check:
 # Quick view of the machine-checked stock pins (version, sim, behaviour).
 facts:
 	python3 "$(TOOLS)/facts.py"
+
+delta-ledger:
+	python3 "$(TOOLS)/delta_ledger.py" --new-dll "$(ASM)" --out docs/inventories/v3.5.0-delta-ledger.md
 
 # The commit count the release contract's Unreleased section has to state.
 # tests/test_release_contract.py fails every commit that lands without it, so
@@ -215,6 +219,7 @@ test:
 	python3 "$(TOOLS)/tests/test_inventory_type_existence.py" "$(ASM)"
 	python3 "$(TOOLS)/tests/test_entityclass_props_current.py" "$(ASM)"
 	python3 "$(TOOLS)/tests/test_il_citations.py" "$(ASM)"
+	python3 "$(TOOLS)/tests/test_delta_ledger.py" "$(ASM)"
 	python3 "$(TOOLS)/tests/test_xref_claims.py" "$(ASM)"
 	python3 "$(TOOLS)/tests/test_fetch_version_fake_steamcmd.py"
 	python3 "$(TOOLS)/tests/test_committed_diff_artifacts.py"
@@ -275,6 +280,7 @@ test-docs:
 	python3 "$(TOOLS)/tests/test_state_machines_current.py"
 	python3 "$(TOOLS)/tests/test_inventory_counts.py"
 	python3 "$(TOOLS)/tests/test_env_vars_documented.py"
+	python3 "$(TOOLS)/tests/test_delta_ledger.py"
 	python3 "$(TOOLS)/tests/test_readme_test_table.py"
 
 # Everything in one command: doc gates (no DLL), pins, readiness, facts view.

@@ -50,9 +50,9 @@ The tiers are reported separately and deliberately **not summed into a headline*
 | Reached, non-generated | 6281 |
 | ...third-party / BCL (System, Unity, Newtonsoft, ...) | 2375 (excluded from %) |
 | ...**game types** (the RE surface) | **3748** |
-| ...**narrated** (backticked in a narrative doc) | **3741 (99.8%)** |
+| ...**narrated** (backticked in a narrative doc) | **3743 (99.9%)** |
 | ...**catalogued only** (generated inventory, not narrated) | 0 |
-| ...**classified** out-of-scope | 7 |
+| ...**classified** out-of-scope | 5 |
 | ...**unaccounted** (appears nowhere) | 0 |
 | of the base: XUi/XUiC_ client-UI types (over-approximation) | 504 |
 | of the base: `ConsoleCmd*` (recovered by interface devirt) | 181 |
@@ -71,11 +71,11 @@ as an upper bound; this table is its actual depth.
 
 | Narrative mentions | Types | Share of base |
 |---|---:|---:|
-| 0 (catalogued, classified, or unaccounted) | 7 | 0.2% |
-| exactly 1 | 2239 | 59.7% |
-| 2-4 | 844 | 22.5% |
-| 5-19 | 542 | 14.5% |
-| 20+ | 116 | 3.1% |
+| 0 (catalogued, classified, or unaccounted) | 5 | 0.1% |
+| exactly 1 | 2221 | 59.3% |
+| 2-4 | 855 | 22.8% |
+| 5-19 | 549 | 14.6% |
+| 20+ | 118 | 3.1% |
 
 ## Whole-assembly accounting (all types and methods)
 
@@ -2520,9 +2520,7 @@ out-of-scope-surface.md. A backticked mention in a narrative doc moves them to
 | Type | Namespace | methods |
 |---|---|---:|
 | `ItemActionEntryUse` | <global> | 6 |
-| `TransformDebug` | <global> | 11 |
 | `TSOverrides` | <global> | 1 |
-| `EPlatformIdentifierExtensions` | Platform | 5 |
 | `ChallengeClaimedEventData` | Services.Analytics.Events | 26 |
 | `ChallengeCompletedEventData` | Services.Analytics.Events | 24 |
 | `CosmeticUsageEventData` | Services.Analytics.Events | 16 |

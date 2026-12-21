@@ -211,6 +211,7 @@ under the relevant types.
 | Shapes light opacity, DLC armor, localization | [`../world/blocks.md`](../world/blocks.md), [`../gameplay/items.md`](../gameplay/items.md) |
 | Twitch Drops platform backend | [`../social/twitch-integration.md`](../social/twitch-integration.md) |
 | Coverage and residuals | [`../meta/coverage.md`](../meta/coverage.md), [`../meta/residuals.md`](../meta/residuals.md) |
+| Per-item delta ledger (all eight lenses, zero unclassified) | [`../inventories/v3.5.0-delta-ledger.md`](../inventories/v3.5.0-delta-ledger.md) |
 
 ## 8. Verified against the build
 

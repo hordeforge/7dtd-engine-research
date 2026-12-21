@@ -501,6 +501,37 @@ shipped server DLL still carries the unchanged decoration generation path. The
 throw site is not in the changed IL: it is either data-triggered or in an
 unchanged helper, and was not located here.
 
+**V3.5.0 b16 runtime check and candidates (2026-12-21):** a fresh dedicated
+Navezgane new game (`GameName=headless350-deco`) was booted and driven with
+`chunkobserver add 0 0 3` plus observers at `190,-144` and `941,-1566`
+(`server.log`: `.scratch/v350/deco-run/server.log`, evidence summary:
+`.scratch/v350/deco-run/evidence.txt`). The server loaded 81 chunks around
+`0,0` and generated the two trader POI areas without a
+`DecorateChunkOverlapping` error or a `NullReferenceException` in the log; the
+only `EXC` lines are Telnet socket-close errors. This does not prove the issue
+absent for every biome or RWG world, only that the fresh Navezgane spawn and
+those trader POIs did not reproduce it.
+
+Two unchanged sites can produce an NRE during decoration:
+
+- `WorldDecoratorPOIFromImage.DecorateChunkOverlapping` calls
+  `PrefabCache.GetPrefab` (`IL_0497`,
+  `il/full-v3.5.0/_global/WorldDecoratorPOIFromImage.il.txt:626`) and passes
+  its result directly to `Prefab::CopyIntoLocal` (`IL_04B4`, `:636`) without a
+  null check. `PrefabCache.GetPrefab` returns `null` when `Prefab.Load` fails
+  (`IL_0054`, `IL_0063`,
+  `il/full-v3.5.0/_global/PrefabCache.il.txt:124-133`), so a POI map model
+  whose prefab fails to load dereferences null here. This matches the
+  "new games only" condition because the decorator runs when fresh chunks are
+  decorated.
+- `WorldDecoratorBlocksFromBiome.DecorateChunkOverlapping` wraps
+  `decoratePrefabs` and `decorateSingleBlocks` in a catch that logs only
+  `{frame} DecorateChunkOverlapping {chunk}, {exception}` (`IL_0212-IL_0230`,
+  `il/full-v3.5.0/_global/WorldDecoratorBlocksFromBiome.il.txt:246-254`), so a
+  null dereference there is swallowed as a log line instead of a crash. An
+  unhandled NRE is therefore more likely outside this try block or in the
+  POI-from-image decorator above.
+
 **V3.5.0 b16 error-log migration (chunk and prefab paths):** many bodies change
 only by converting `Log.Error` / `Log.Exception(ex)` pairs to
 `String.Format` plus `Log.Exception(ex, message, subsystem, SdtdErrorCodes)` or

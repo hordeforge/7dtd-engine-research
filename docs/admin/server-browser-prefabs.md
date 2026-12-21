@@ -31,15 +31,21 @@ and chunk decoration respectively).
 ## 1. `GameServerInfo`: the typed server-info store
 
 `GameServerInfo` is a three-map key-value store keyed by enums:
-`GameInfoString` (20 keys: `GameType`, `GameName`, `GameHost`,
+`GameInfoString` (21 keys: `GameType`, `GameName`, `GameHost`,
 `ServerDescription`, `ServerWebsiteURL`, `LevelName`, `GameMode`, `IP`,
 `SteamID`, `ServerVersion`, `Platform`, `ServerLoginConfirmationText`, `Region`,
 `Language`, `UniqueId`, `CombinedPrimaryId`, `CombinedNativeId`, `PlayGroup`,
-`SandboxPreset`, `SandboxCode`), `GameInfoInt` (54 keys: ports, player counts,
+`SandboxPreset`, `SandboxCode`, `SessionId`), `GameInfoInt` (54 keys: ports, player counts,
 and the whole sandbox ruleset from `GameDifficulty` through `JarRefund`) and
 `GameInfoBool` (17 keys incl. `IsDedicated`, `IsPasswordProtected`,
 `EACEnabled`, `SanctionsIgnored`, `StockSettings`, `StockFiles`,
 `ModdedConfig`, `RequiresMod`, `AllowCrossplay`, `BiomeProgression`).
+`GameInfoString.SessionId` (value 20) is new in V3.5.0
+(`il/full-v3.5.0/_global/GameInfoString.il.txt:3`); no IL reference sets or
+reads it, and `BuildGameServerInfo` does not publish it. `GameServerInfo` also
+gains `SessionCount` and `HasServerKey` (`il/full-v3.5.0/_global/GameServerInfo.il.txt:3`);
+both are populated by the client EOS browser path below, not by the dedicated
+announcers.
 
 `SetValue` fires `OnChangedString/Int/Bool` plus `OnChangedAny` events; every
 publisher below subscribes to those, so a single `SetValue` on the live
@@ -534,6 +540,24 @@ and saved server passwords keyed by `GameHost:Port`; its consumers are
 types are reachable from dedicated entry points, so the dedicated-relevant
 surface is exactly sections 1 and 2.
 
+**V3.5.0 b16 browser totals (client-only):** the EOS browser gains
+`SessionsResult`, `SessionsGroup` and `SessionGrouping` under
+`Platform.EOS.SessionsClient` (`il/full-v3.5.0/Platform.EOS/SessionsClient_SessionsResult.il.txt:5`,
+`SessionsClient_SessionsGroup.il.txt:29`,
+`SessionsClient_SessionGrouping.il.txt:5`). `SessionGrouping` compares the
+server IP (`GameInfoString` 7) and port (`GameInfoInt` 0); `SessionGrouping::Equals`
+returns true only when both match
+(`SessionsClient_SessionGrouping.il.txt:18-33`). `searchFinishedCallback`
+(IL=416) collects matching sessions into `SessionsResult::AddSession`, which
+groups them (`SessionsResult.il.txt:5-31`), sets `GameServerInfo.HasServerKey`
+from `SessionDetailsInfo::get_OwnerServerClientId()` (`SessionsClient.il.txt:1174-1180`,
+IL_02F9-IL_0300), then walks each group, logs a duplicate-session analytics
+event when a group has more than one session, and sets every member's
+`SessionCount` to the group size (`SessionsClient.il.txt:1209-1260`,
+IL_035D-IL_03DD). This is the client server-browser total fix; no dedicated
+entry point calls `SessionsClient.searchFinishedCallback` or consumes
+`SessionCount` / `HasServerKey`.
+
 ---
 
 ## Related docs
@@ -551,6 +575,7 @@ surface is exactly sections 1 and 2.
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: `GameInfoString.SessionId=20` added (21 keys, not published by `BuildGameServerInfo`); `GameServerInfo` gains `SessionCount` and `HasServerKey`. Client-only `Platform.EOS.SessionsClient` gains `SessionsResult`, `SessionsGroup`, `SessionGrouping`; `searchFinishedCallback` (IL=416) groups sessions by IP (`GameInfoString` 7) and port (`GameInfoInt` 0), sets `HasServerKey`, and sets each member's `SessionCount` to its group size. No dedicated call path.
 - **2026-08-11:** Server-list IL re-verified: ParseAny IL=80, get_IsDedicatedStock IL=16, get_IsDedicatedModded IL=10, get_AllowsCrossplay IL=4, get_EACEnabled IL=4, get_PlayGroup IL=11, get_Version IL=3, BlockStatistics Clear IL=16 / ToString IL=29 (exact).
 - **2026-08-11:** Prefab IL re-verified: CheckForAnyPlayerHome IL=10, GameUtils.CheckForAnyPlayerHome IL=164, CopyIntoWorld IL=85, GetPrefab IL=47, GetPrefabRotated IL=79, GetOccupiedChunks IL=65, AddWorldPrefab IL=32, DecorateChunk IL=70/6, prefabInstanceSizeComparison IL=20, SortPrefabs IL=38, CopyIntoChunk IL=34, CopyBlocksIntoChunkNoEntities IL=715, InitTerrainFillers IL=17, IsCullThisPrefab IL=5 (exact).
 - **2026-08-10:** Server-browser/prefab IL re-verified: get_PlayGroup IL=11, get_Version IL=3, CheckForAnyPlayerHome IL=10, CopyIntoLocal IL=680 (exact).

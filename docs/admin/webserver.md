@@ -346,8 +346,19 @@ dump-derived.
 | `PermissionsApiHelpers` | Object | TryParseId |
 | `Animals` | EntityFilterList | predicate (live-data animal filter) |
 
+## V3.5.0 b16 webserver delta
+
+`Webserver.LogBuffer.LogCallback` gains a trailing `LoggerData&` parameter (IL=64,
+`il/full-v3.5.0/Webserver/LogBuffer.il.txt:185`) and keeps the same field order
+otherwise; `Webserver.Web::.ctor` reaches IL=121
+(`il/full-v3.5.0/Webserver/Web.il.txt:45`) with its error path migrated to
+`Log.Exception(ex, ..., "WebServer", (SdtdErrorCodes)100102)`; `Webserver.SSE.SseClient`
+and the REST handlers changed log formatting/error codes only. No route, auth or
+SSE byte shape moved.
+
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: `Webserver.LogBuffer.LogCallback` IL=64 adds `LoggerData&`; `Webserver.Web::.ctor` IL=121 and REST/SSE handlers migrate log errors to `SdtdErrorCodes`; no route or SSE shape change.
 - **2026-08-11:** Webserver IL re-verified: RegisterDefaultHandlers IL=60, UserRegistrationTokens.CreateToken IL=31 / TryValidate IL=13, WebUtils WriteText IL=40 / WriteJsonData IL=26 / SendEnvelopedResult IL=70 / IsSslRedirected IL=15 / GenerateGuid IL=6, MimeType.GetMimeType IL=22 (exact).
 - **2026-08-10:** Webserver.Web.RegisterDefaultHandlers IL=60 re-verified (exact).
 - **2026-08-08:** Newly-reached webserver leaves narrated (reachability-seed pass).

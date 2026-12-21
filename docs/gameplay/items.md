@@ -2243,6 +2243,62 @@ client-supplied token, then calls `TransactionalInventory::UpdateInventory` and
 
 ---
 
+### V3.5.0 b16 item code delta
+
+- **Launcher and bow family.** `ItemActionLauncher::StartHolding` shrinks 41 to
+  26 IL (`il/full-v3.5.0/_global/ItemActionLauncher.il.txt:17`): it resolves the
+  missing `projectileJointT` from the item model through
+  `Extensions.FindInChilds(model, "ProjectileJoint", false)` and calls the new
+  `TryToAddProjectiles` (IL=40, `:57`) instead of checking the item metadata; the
+  new `OnHoldingUpdate` (IL=10, `:45`) drives projectile updates.
+  `ItemActionCatapult::OnHoldingUpdate` (IL=19,
+  `il/full-v3.5.0/_global/ItemActionCatapult.il.txt:338`) delegates to the launcher
+  path. Projectile wire fields and `ExecuteAction` are unchanged.
+- **Toolbelt usage instrumentation.** `Inventory` adds `RemoveItemFromSlotAndLog`
+  (IL=65, `il/full-v3.5.0/_global/Inventory.il.txt:224`) and
+  `IsVariantHelperShapeChange` (IL=14, `:393`); `LogToolBeltUsageEvent` grows 478
+  to 609 IL (`:409`) and `ToolBeltChangeType` / `SuppressToolBeltUsageLog` track
+  change types. `ItemActionEat::consume` (IL=163, `il/full-v3.5.0/_global/ItemActionEat.il.txt:670`)
+  and `ExecuteInstantAction` (IL=192, `:404`) set `RemovedConsumedStack`; the
+  `ToolBeltUsageEventData/ChangeTypes` enum and stats payload are in
+  [server-lifecycle.md](../admin/server-lifecycle.md) §7.2b. The toolbelt is still
+  gated on `EntityPlayerLocal` for the analytics send; consumption behavior itself
+  is the same stack/UseTimes path.
+
+### V3.5.0 b16 armor scrapping and workstation/campfire consumption
+
+- **Armor scrapping updates the source grid in real time.**
+  `ItemActionEntryScrap::OnActivated` grows 210 to 244 IL
+  (`il/full-v3.5.0/_global/ItemActionEntryScrap.il.txt:22`). After subtracting
+  the consumed count it resolves the backing grid through the new
+  `XUiC_ItemStack::get_Source()` (IL=54,
+  `il/full-v3.5.0/_global/XUiC_ItemStack.il.txt:4655`), then writes the
+  remainder with `Inventory::SetItem` for the ToolBelt (or `ItemStackGrid::SetItem`
+  for backpack/bag), with the old `IItemStackController::set_ItemStack(Clone())`
+  kept only as the fallback when no source grid exists
+  (`ItemActionEntryScrap.il.txt:224-262`, IL_022B-IL_0297). V3.4.0 only set the
+  controller's own `ItemStack` (`old il/full-v3.4.0/_global/ItemActionEntryScrap.il.txt:213-235`),
+  so an armor item scraped in the inventory UI left the real grid stale until
+  the window refreshed.
+- **Items are consumed from a workstation/campfire grid.** Campfire is a
+  `BlockCampfire : BlockWorkstation` (`il/full-v3.5.0/_global/BlockCampfire.il.txt:2-7`),
+  so it uses `TileEntityWorkstation` and `XUiC_WorkstationGrid`, whose
+  `get_StackLocation` returns `7` (IL=2,
+  `il/full-v3.5.0/_global/XUiC_WorkstationGrid.il.txt:10-12`). `XUiC_ItemStack::get_Source()`
+  has no case for location `7` and returns null (`XUiC_ItemStack.il.txt:4655-4709`),
+  so the use-item coroutine now checks `StackLocationTypes` 7 when the source is
+  null, clones the stack, decrements the slot count in place, wraps the single
+  item in a temporary `ItemStackGrid`, and runs
+  `Inventory::SimulateActionExecution` against it
+  (`il/full-v3.5.0/_global/ItemActionEntryUse___c__DisplayClass6_0___OnActivated_g__UseItemWithAnimationCoroutine_0_d.il.txt:48-132`,
+  calls at `:48`, `:99`, `:122`). `XUiC_ItemActionList::AddActionActions` (IL=184,
+  `il/full-v3.5.0/_global/XUiC_ItemActionList.il.txt:1056`) also filters the
+  use action for a workstation grid unless `ItemAction.UseAnimation` is set.
+  `ItemActionEat::consume` / `ExecuteInstantAction` keep the same stack and
+  buff behavior; their changes are ToolBelt analytics fields.
+
+---
+
 ## Related docs
 
 | Doc | Role |
@@ -2334,6 +2390,8 @@ The non-action leaves:
 | `ItemStackExtensions` | Object | GetArrayHashCode |
 
 ## Changelog
+
+- **2026-12-21:** V3.5.0 b16 item code delta: `ItemActionLauncher.StartHolding` IL=26 / `TryToAddProjectiles` IL=40 / `OnHoldingUpdate` IL=10 and `ItemActionCatapult.OnHoldingUpdate` IL=19; `Inventory.LogToolBeltUsageEvent` IL=609, `RemoveItemFromSlotAndLog` IL=65, `ItemActionEat.consume` IL=163 / `ExecuteInstantAction` IL=192 set ToolBelt change types. IL anchors in the V3.5.0 item code delta section.
 
 - **2026-12-21:** V3.5.0 b16 data rows: 16 new SDCS cosmetic armor items at
   `items.xml:18045`-`:18317` and `:18623`-`:18639` (NaughtyList,
