@@ -1,4 +1,4 @@
-# Console command catalog (V3.4.0)
+# Console command catalog (V3.5.0)
 
 **Kind:** per-command behavioral reference (name, permission, function) for every
 `ConsoleCmdAbstract` subclass; function text is each command's own `getDescription`.  
@@ -61,7 +61,7 @@ Permission: blank = inherits default (0 = highest admin; higher number = less pr
 | `floatingorigin` | `ConsoleCmdFloatingOrigin` |  | (no description) |
 | `ForceEventDate` | `ConsoleCmdForceEventDate` |  | Specify date for testing event dates |
 | `fov` | `ConsoleCmdFov` |  | Camera field of view |
-| `ftw` | `ConsoleCmdLogFellThroughWorldDebugInfo` |  | Log the fell through world debug information for testing purposes. |
+| `lcg` | `ConsoleCmdLogChunkGenerationDebugInfo` |  | Log the chunk generation debug information for testing purposes. |
 | `gamestage` | `ConsoleCmdGameStage` |  | Shows the gamestage of the local player |
 | `getgamepref` | `ConsoleCmdGetGamePrefs` | 1000 | Gets game preferences |
 | `getgamestat` | `ConsoleCmdGetGameStats` | 1000 | Gets game stats |

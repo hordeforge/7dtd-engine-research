@@ -1,9 +1,9 @@
-# Managers and ModEvents (dedicated V3.4.0)
+# Managers and ModEvents (dedicated V3.5.0)
 
 **Owns:** gmUpdate-relevant manager Update ILs + full `ModEvents` field list.  
 **Hub:** [`INDEX.md`](../INDEX.md).  
 **Raw inventory (all Update* names):** [`../inventories/manager-updates.md`](../inventories/manager-updates.md).  
-**Dumps:** [`../il/dedi-complete-v3.4.0/`](../../il/dedi-complete-v3.4.0) §2, §11; [`../il/loop-complete-v3.4.0/`](../../il/loop-complete-v3.4.0).  
+**Dumps:** [`../il/dedi-complete-v3.5.0/`](../../il/dedi-complete-v3.5.0) §2, §11; [`../il/loop-complete-v3.5.0/`](../../il/loop-complete-v3.5.0).  
 **Loop context:** [`loop.md`](../loop/loop.md) §10.
 
 ---

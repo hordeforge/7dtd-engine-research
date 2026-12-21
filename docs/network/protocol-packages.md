@@ -1,13 +1,13 @@
-# Wire package body catalog (V3.4.0 pin; IL-derived)
+# Wire package body catalog (V3.5.0 pin; IL-derived)
 
 **Owns:** per-`NetPackage` wire metadata (channel/compress/direction/auth) and
 hand-annotated `read`/`write` byte layouts beyond the join-critical set in
 [`protocol.md`](../network/protocol.md).
 **Hub:** [`INDEX.md`](../INDEX.md).  
-**Pin:** dedicated V **3.4.0 (b10)**; bodies re-read against `il/netpackages-v3.4.0/`
-(byte-identical to `il/netpackages-v3.3.0/` for every shared package), census
-refreshed against the same v3.4.0 set, and the id map measured from a live
-V3.4.0 join (§1.6.1). The earlier `il/netpackages-v3.2.0/` set stays as the
+**Pin:** dedicated V **3.5.0 (b16)**; census refreshed against
+`il/netpackages-v3.5.0/`, and the id map is the last live measurement from a
+V3.4.0 join (§1.6.1; the Steam client remains V3.4.0 b10 and was not
+re-extracted for V3.5.0). The earlier `il/netpackages-v3.4.0/` set stays as the
 previous build.
 **Not:** framing/join/challenge (that is [`protocol.md`](../network/protocol.md)); visual
 frames ([`protocol-frames.md`](../network/protocol-frames.md)).
@@ -24,12 +24,12 @@ All widths little-endian. `string` = .NET 7-bit length prefix + UTF-8. `bool` =
 
 ## 1. Protocol-wide metadata census
 
-Full table: `il/netpackages-v3.4.0/META.md` (194 packages). Regenerate with
-`mono bin/NetProtocolCensus.exe "$ASM" ../il/netpackages-v3.4.0/META.md`.
+Full table: `il/netpackages-v3.5.0/META.md` (194 packages). Regenerate with
+`mono bin/NetProtocolCensus.exe "$ASM" ../il/netpackages-v3.5.0/META.md`.
 
 **Per-package wire bodies:** this doc hand-annotates the load-bearing packages; the
 **complete** ordered `write()` field sequence for every package (184 packages
-with an extractable body, regenerated from the V3.4.0 assembly) is auto-extracted in
+with an extractable body, regenerated from the V3.5.0 assembly) is auto-extracted in
 [`../inventories/netpackage-bodies.md`](../inventories/netpackage-bodies.md)
 (`tools/src/WireBodies`).
 
@@ -131,7 +131,7 @@ the envelope bot path): `NetPackageChunk`, `NetPackageMapChunks`,
 `NetPackageSignDataResponse`. So bulk terrain/map/config is compressed on the
 wire even though the join handshake packets are not. This nuances
 [`protocol.md`](../network/protocol.md) §8 ("bots use uncompressed path"): true for the
-join set, false for these bulk packages. The set is unchanged at V3.4.0.
+join set, false for these bulk packages. The set is unchanged at V3.5.0.
 
 ### 1.3 Direction tally
 
@@ -147,7 +147,7 @@ inherit `Both`.
 ### 1.4 Pre-auth surface (`AllowedBeforeAuth = 1`)
 
 Exactly **10 packages** may cross the wire before authentication, unchanged at
-V3.4.0. This is the complete attack/handshake surface a server must accept
+V3.5.0. This is the complete attack/handshake surface a server must accept
 pre-auth:
 
 `NetPackagePackageIds`, `NetPackagePlayerLogin`, `NetPackagePlayerDenied`,

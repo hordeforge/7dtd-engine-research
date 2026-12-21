@@ -1,4 +1,4 @@
-# Entity and survival stats (dedicated V3.4.0)
+# Entity and survival stats (dedicated V3.5.0)
 
 **Owns:** the stat container and survival tick: `EntityStats` (base entity stats +
 `Tick`), `PlayerEntityStats` (food / water / stamina / health over-time), and how

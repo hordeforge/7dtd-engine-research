@@ -1,10 +1,11 @@
-# All MonoBehaviour-like Update/LateUpdate/FixedUpdate (V3.4.0)
+# All MonoBehaviour-like Update/LateUpdate/FixedUpdate (V3.5.0)
 
 **Kind:** inventory table (not primary narrative).  
 **Prefer:** [`loop.md`](../loop/loop.md) §1.  
-**Raw:** [`../il/frame-entries-v3.4.0/`](../../il/frame-entries-v3.4.0/).  
+**Raw:** [`../il/frame-entries-v3.5.0/`](../../il/frame-entries-v3.5.0/).  
 **Count:** 242 zero-arg `Update`/`LateUpdate`/`FixedUpdate` bodies over the transitive `MonoBehaviour` closure (including 2 nested types, marked). Almost all are client/render/UI; the loop doc owns the dedicated-relevant ones.
 **Hub:** [`INDEX.md`](../INDEX.md).  
+
 
 | Type | Base | Method | IL |
 |---|---|---|---:|
@@ -46,7 +47,7 @@
 | `CharacterGazeController` | MonoBehaviour | `LateUpdate` | 23 |
 | `CharacterShaderLODControl` | MonoBehaviour | `Update` | 39 |
 | `CloneToTransform` | MonoBehaviour | `LateUpdate` | 192 |
-| `ConnectionManager` | SingletonMonoBehaviour`1 | `Update` | 213 |
+| `ConnectionManager` | SingletonMonoBehaviour`1 | `Update` | 263 |
 | `ConnectionManager` | SingletonMonoBehaviour`1 | `LateUpdate` | 4 |
 | `ContactShadows` | MonoBehaviour | `Update` | 8 |
 | `ControllerCamera` | MonoBehaviour | `LateUpdate` | 179 |
@@ -125,7 +126,7 @@
 | `MiniTurretFireController` | MonoBehaviour | `Update` | 467 |
 | `ModelViewerCam` | MonoBehaviour | `Update` | 392 |
 | `MotionSensorController` | MonoBehaviour | `Update` | 107 |
-| `MumblePositionalAudio` | SingletonMonoBehaviour`1 | `Update` | 102 |
+| `MumblePositionalAudio` | SingletonMonoBehaviour`1 | `Update` | 104 |
 | `MuzzleFlash` | MonoBehaviour | `Update` | 32 |
 | `NGSS_Directional` | MonoBehaviour | `Update` | 274 |
 | `NGSS_Local` | MonoBehaviour | `Update` | 9 |
@@ -159,7 +160,7 @@
 | `ScriptBase` | MonoBehaviour | `Update` | 3 |
 | `ScriptBase` | MonoBehaviour | `FixedUpdate` | 3 |
 | `ScriptBase` | MonoBehaviour | `LateUpdate` | 3 |
-| `SdtdConsole` | SingletonMonoBehaviour`1 | `Update` | 60 |
+| `SdtdConsole` | SingletonMonoBehaviour`1 | `Update` | 64 |
 | `SelectionBox` | MonoBehaviour | `Update` | 10 |
 | `SelectionBoxManager` | MonoBehaviour | `Update` | 352 |
 | `ShaderGlobalsHelper` | MonoBehaviour | `Update` | 1 |

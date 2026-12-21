@@ -1,4 +1,4 @@
-# Progression: levels, skills, perks (dedicated V3.4.0)
+# Progression: levels, skills, perks (dedicated V3.5.0)
 
 **Owns:** the server-authoritative player progression: `Progression` (per-player
 level + XP + skill points + owned skills/perks), `ProgressionValue` (a skill /
@@ -8,7 +8,7 @@ math applied by perks ([buffs.md](../gameplay/buffs.md)).
 **Evidence:** `Progression`, `ProgressionValue`, `ProgressionClass` IL (dump
 locally with `tools/src/DumpMethod`, git-ignored). **Hub:** [`INDEX.md`](../INDEX.md).
 **Method:** [`re-methodology.md`](../meta/re-methodology.md).
-**Build:** V3.4.0 b10. The death/backpack and capacity IL sections were re-read
+**Build:** V3.5.0 b16. The death/backpack and capacity IL sections were re-read
 against b18; the capacity numbers below were re-derived from the V3.4.0 data
 files. The XP/level/perk method bodies the b18 diff did not touch keep their
 b10 widths.

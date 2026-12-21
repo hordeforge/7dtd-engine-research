@@ -1,4 +1,4 @@
-# Raycast pathing and drone steering (dedicated V3.4.0)
+# Raycast pathing and drone steering (dedicated V3.5.0)
 
 **Owns:** the `RaycastPathing` namespace (`RaycastPath`, `FloodFillPath`,
 `RaycastNode`, `RaycastNodeHierarcy` (sic), `FloodFillNode`, `RaycastPathUtils`,

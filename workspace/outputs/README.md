@@ -12,8 +12,8 @@ without the matching install changes what the gates assert:
 | Path | Read by | Holds |
 |---|---|---|
 | `baseline/` | `tools/parity/drift-check.sh` (`make drift`) | The studied build's census, type surface, method and enum dumps, one file per axis. |
-| `parity/parity_b18.json`, `parity_v3.4.0.json` | `parity_diff.py`, `research_diff.py --pair`, `drift-check.sh` | `ParitySurface` wire snapshots of the two builds on disk, and the wire baseline `drift-check.sh` uses on a fresh checkout; `parity_b10.json` and `parity_b9.json` are kept for the older claims. |
-| `diffs/b10-to-v3.3.0-20261024.md`, `diffs/b18-to-v3.4.0-20261105.md` | `tests/test_committed_diff_artifacts.py`, `docs/releases/changelog-3.3.0.md`, `docs/meta/coverage.md` | The eight-lens build-to-build reports, newest for the studied pair. One report per build pair; a rerun republishes over it. `diffs/b9-to-b10-20260920.md` is the oldest kept report. |
+| `parity/parity_b18.json`, `parity_v3.4.0.json`, `parity_v3.5.0.json` | `parity_diff.py`, `research_diff.py --pair`, `drift-check.sh` | `ParitySurface` wire snapshots of the builds on disk; `parity_v3.5.0.json` is the wire baseline `drift-check.sh` uses on a fresh checkout, while `parity_b10.json` and `parity_b9.json` are kept for the older claims. |
+| `diffs/b10-to-v3.3.0-20261024.md`, `diffs/b18-to-v3.4.0-20261105.md`, `diffs/v3.4.0-to-v3.5.0-20261221.md` | `tests/test_committed_diff_artifacts.py`, `docs/releases/changelog-3.3.0.md`, `docs/releases/changelog-3.4.0.md`, `docs/meta/coverage.md` | The eight-lens build-to-build reports, newest for the studied pair. One report per build pair; a rerun republishes over it. `diffs/b9-to-b10-20260920.md` is the oldest kept report. |
 | `census-history.csv` | `make census` (`census-pct.py --history`), `tests/test_census_pct_history.py` | One dated row per census run, replaced in place on a same-date rerun. |
 
 Regenerate them through the command the owning tool documents, never by hand
@@ -43,6 +43,9 @@ and are superseded by the current corpus; nothing reads them.
 
 `wire/` holds observations of the running game, not regenerable IL artifacts and
 not gate inputs. `netpackage-ids-b18.json` records the 188 registered package
-ids read out of a live V3.3.0 b18 join (client and server, loopback), with the
-capture and log paths, sizes and sha256. It is published in
-[`protocol-packages.md`](../../docs/network/protocol-packages.md) §1.6.
+ids read out of a live V3.3.0 b18 join, and `netpackage-ids-v3.4.0.json` the 190
+ids from a live V3.4.0 b10 join (client and server, loopback), with the capture
+and log paths, sizes and sha256. They are published in
+[`protocol-packages.md`](../../docs/network/protocol-packages.md) §1.6. The Steam
+client remains V3.4.0 b10 and was not re-extracted for V3.5.0, so there is no
+V3.5.0 live join capture.

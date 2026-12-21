@@ -1,4 +1,4 @@
-# Item framework (dedicated V3.4.0)
+# Item framework (dedicated V3.5.0)
 
 **Owns:** the item system core that runs on the server: `ItemValue` (the packed
 item instance), `ItemStack` (value plus count), `ItemClass` (the definition and
@@ -18,10 +18,10 @@ rendering); the `MinEvent` action framework internals (see
 **Evidence:** `ItemValue`, `ItemStack`, `ItemClass`, `ItemAction`,
 `ItemActionAttack`, `ItemActionRanged`, `ItemActionEat`, `ItemActionDynamic`,
 `Inventory`, `Equipment` IL (dump locally with `tools/src/DumpMethod`,
-git-ignored). Type census from `il/surface-v3.4.0/surface-types.md`; 38
+git-ignored). Type census from `il/surface-v3.5.0/surface-types.md`; 38
 concrete `ItemAction` leaves, see catalog. **Hub:** [`INDEX.md`](../INDEX.md).
 **Method:** [`re-methodology.md`](../meta/re-methodology.md).
-**Build:** V3.4.0 b10. The container, equipment, holding, save and wire
+**Build:** V3.5.0 b16. The container, equipment, holding, save and wire
 sections (§2 framing, §5, §6, the held-entity and transaction notes) were
 re-read against b18. V3.4.0 changes `ItemValue.Read` (body, no layout) and the
 `Equipment` cosmetic readers (unknown-id guard) and adds

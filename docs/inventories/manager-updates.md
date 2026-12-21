@@ -2,7 +2,7 @@
 
 **Kind:** inventory table (not primary narrative).  
 **Prefer:** [`managers.md`](../loop/managers.md) (manager Update table).  
-**Raw:** [`../il/frame-entries-v3.4.0/`](../../il/frame-entries-v3.4.0/).  
+**Raw:** [`../il/frame-entries-v3.5.0/`](../../il/frame-entries-v3.5.0/).  
 **Hub:** [`INDEX.md`](../INDEX.md) · Inventories section.
 
 - `AchievementManager::UpdateAchievement(EnumAchievementDataStat,Single)` IL=34 MB=False
@@ -30,14 +30,14 @@
 - `ChunkManager::UpdateChunkKeysToUnloadSnapshot()` IL=36 MB=False
 - `ChunkPreviewManager::Update()` IL=47 MB=False
 - `ConnectionManager::UpdatePings()` IL=20 MB=True
-- `ConnectionManager::Update()` IL=213 MB=True
+- `ConnectionManager::Update()` IL=263 MB=True
 - `DayTimeTracker::Update()` IL=14 MB=False
 - `DayTimeTracker::UpdateDay()` IL=8 MB=False
 - `DayTimeTracker::UpdateDayPeriod()` IL=48 MB=False
 - `DecoManager::UpdateTick(World)` IL=330 MB=False
 - `DecoManager::UpdateDecorationsCo()` IL=6 MB=False
 - `DismembermentManager::Update()` IL=60 MB=False
-- `DroneManager::Update()` IL=305 MB=False
+- `DroneManager::Update()` IL=295 MB=False
 - `DroneManager::UpdateWaypointsForAllPlayers()` IL=22 MB=False
 - `DroneManager::UpdateWaypointsForPlayer(Int32)` IL=96 MB=False
 - `DynamicMeshManager::UpdateDistantTerrainBounds(TileArea`1,Config)` IL=116 MB=True
@@ -103,7 +103,7 @@
 - `OcclusionManager::UpdateVisibility(UInt32[])` IL=156 MB=True
 - `PartyManager::Update()` IL=4 MB=False
 - `PlatformManager::Update()` IL=42 MB=False
-- `PlatformUserManager::Update()` IL=12 MB=False
+- `PlatformUserManager::Update()` IL=16 MB=False
 - `PlatformUserManager::UpdatePermissions()` IL=17 MB=False
 - `PlatformUserManager::UpdatePersistentIds()` IL=100 MB=False
 - `PlatformUserManager::UpdateUserDetails()` IL=50 MB=False
@@ -132,7 +132,7 @@
 - `RegionFileManager::Update()` IL=5 MB=False
 - `RegionFileManager::UpdateChunkProtectionLevels(EnumResetUnprotectedChunksGroupingMode)` IL=194 MB=False
 - `SandboxOptionManager::UpdateWorldOptionsWithSandboxOptions()` IL=19 MB=False
-- `SandboxOptionManager::UpdateInGameValuesWithSandboxOptions(Boolean)` IL=744 MB=False
+- `SandboxOptionManager::UpdateInGameValuesWithSandboxOptions(Boolean)` IL=745 MB=False
 - `SaveDataManager::UpdateSizes()` IL=4 MB=False
 - `SaveDataManager_Placeholder::UpdateSizes()` IL=1 MB=False
 - `SaveDataManagerBase::UpdateSizes()` IL=1 MB=False
@@ -154,7 +154,7 @@
 - `SpeedTreeWindHistoryBufferManager::Update()` IL=35 MB=False
 - `TaskManager::Update()` IL=6 MB=False
 - `TextureLoadingManager::Update()` IL=65 MB=True
-- `ThreadManager::UpdateMainThreadTasks()` IL=64 MB=False
+- `ThreadManager::UpdateMainThreadTasks()` IL=72 MB=False
 - `TokenManager::Update()` IL=121 MB=False
 - `TriggerEffectManager::Update()` IL=216 MB=False
 - `TriggerEffectManager::UpdateControllerVibrationStrength()` IL=18 MB=False
@@ -165,7 +165,7 @@
 - `TwitchManager::UpdatePartyInfo(Single)` IL=139 MB=False
 - `TwitchManager::UpdateActionCooldowns(Single)` IL=25 MB=False
 - `TwitchVotingManager::Update(Single)` IL=444 MB=False
-- `VehicleManager::Update()` IL=297 MB=False
+- `VehicleManager::Update()` IL=287 MB=False
 - `VehicleManager::UpdateVehicleWaypoints()` IL=22 MB=False
 - `VehicleManager::UpdateVehicleWaypointsForPlayer(Int32)` IL=69 MB=False
 - `vp_DemoManager::Update()` IL=56 MB=False

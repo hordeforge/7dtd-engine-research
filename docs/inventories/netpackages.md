@@ -1,10 +1,10 @@
-# NetPackage type inventory (V3.4.0 dedicated)
+# NetPackage type inventory (V3.5.0 dedicated)
 
 **Kind:** inventory table (not primary narrative).  
-**Pin:** V **3.4.0 (b10)**; static top-level `NetPackage*` census **194** (+ `NetPackageManager` → 195 name-prefixed; see [coverage.md](../meta/coverage.md)).  
+**Pin:** V **3.5.0 (b16)**; static top-level `NetPackage*` census **194** (+ `NetPackageManager` → 195 name-prefixed; see [coverage.md](../meta/coverage.md)).  
 **Prefer:** [`protocol.md`](../network/protocol.md), [`protocol-packages.md`](../network/protocol-packages.md), [`protocol-frames.md`](../network/protocol-frames.md) (visual), [`network.md`](../network/network.md).  
 **Wire bodies:** ordered `write()` field sequence per package in [`netpackage-bodies.md`](netpackage-bodies.md) (auto-extracted).  
-**Raw:** [`../../il/netpackages-v3.4.0/`](../../il/netpackages-v3.4.0/), [`../../il/dedi-complete-v3.4.0/`](../../il/dedi-complete-v3.4.0/).  
+**Raw:** [`../../il/netpackages-v3.5.0/`](../../il/netpackages-v3.5.0/), [`../../il/dedi-complete-v3.5.0/`](../../il/dedi-complete-v3.5.0/).  
 **Hub:** [`INDEX.md`](../INDEX.md).
 
 Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-oriented types + manager/helpers as named in the table).
@@ -25,7 +25,7 @@ Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-o
 | Type | Base | Methods | Max method IL |
 |---|---|---:|---:|
 | `NetPackage` | Object | 18 | 49 |
-| `NetPackageAddRemoveBuff` | NetPackage | 5 | 72 |
+| `NetPackageAddRemoveBuff` | NetPackage | 5 | 82 |
 | `NetPackageAllyRequest` | NetPackage | 6 | 18 |
 | `NetPackageAllyResponse` | NetPackage | 6 | 26 |
 | `NetPackageAnimateBlock` | NetPackage | 10 | 52 |
@@ -59,8 +59,8 @@ Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-o
 | `NetPackageDirection` | Enum | 0 | 0 |
 | `NetPackageDiscordIdMappings` | NetPackage | 6 | 78 |
 | `NetPackageDiscordLobbySecret` | NetPackage | 6 | 12 |
-| `NetPackageDroneRecoveryRequest` | NetPackage | 3 | 12 |
-| `NetPackageDroneRecoveryResponse` | NetPackage | 3 | 12 |
+| `NetPackageDroneRecoveryRequest` | NetPackage | 6 | 42 |
+| `NetPackageDroneRecoveryResponse` | NetPackage | 6 | 29 |
 | `NetPackageDropItemsContainer` | NetPackage | 6 | 42 |
 | `NetPackageDynamicClientArrive` | NetPackage | 9 | 42 |
 | `NetPackageDynamicMesh` | DynamicMeshServerData | 13 | 192 |
@@ -176,7 +176,7 @@ Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-o
 | `NetPackageRequestToSpawnEntity` | NetPackage | 6 | 9 |
 | `NetPackageRequestToSpawnPlayer` | NetPackage | 6 | 17 |
 | `NetPackageSetAttackTarget` | NetPackageEntityTargeted | 5 | 24 |
-| `NetPackageSetBlock` | NetPackage | 5 | 59 |
+| `NetPackageSetBlock` | NetPackage | 5 | 37 |
 | `NetPackageSetBlockResponse` | NetPackage | 5 | 28 |
 | `NetPackageSetBlockTexture` | NetPackage | 8 | 46 |
 | `NetPackageSetProp` | NetPackage | 5 | 37 |
@@ -201,7 +201,7 @@ Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-o
 | `NetPackageTwitchAccess` | NetPackage | 6 | 55 |
 | `NetPackageTwitchVoteScheduling` | NetPackage | 5 | 16 |
 | `NetPackageVehicleCount` | NetPackage | 5 | 16 |
-| `NetPackageVehicleDataSync` | NetPackage | 6 | 113 |
+| `NetPackageVehicleDataSync` | NetPackage | 6 | 108 |
 | `NetPackageVehiclePositions` | NetPackage | 5 | 35 |
 | `NetPackageVehicleSpawn` | NetPackage | 5 | 86 |
 | `NetPackageWallVolume` | NetPackage | 6 | 16 |
@@ -218,7 +218,7 @@ Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-o
 | `NetPackageWorldInitInfo` | NetPackage | 6 | 58 |
 | `NetPackageWorldInitInfoRequest` | NetPackage | 6 | 38 |
 | `NetPackageWorldSpawnPoints` | NetPackage | 6 | 8 |
-| `NetPackageWorldTime` | NetPackage | 6 | 9 |
+| `NetPackageWorldTime` | NetPackage | 6 | 12 |
 
 ## Clone annotation status
 
@@ -229,6 +229,8 @@ Count: **195** types with `NetPackage` name prefix in live dedi dump (194 wire-o
 | Residual / skip for M1 clone | EAC, Encryption*, Twitch*, Editor*, Discord* |
 
 ## Changelog
+
+- **2026-12-21:** Retargeted to V3.5.0 (b16): census 194 unchanged (+ manager = 195); `NetPackageAddRemoveBuff`, `NetPackageSetBlock`, `NetPackageVehicleDataSync`, `NetPackageWorldTime`, `NetPackageDroneRecoveryRequest` and `NetPackageDroneRecoveryResponse` moved their method counts or max method IL.
 
 - **2026-07-20:** Generated from dedi-complete auto dump for zig-clone RE.
 

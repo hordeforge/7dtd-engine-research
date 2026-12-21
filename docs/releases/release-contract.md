@@ -1,6 +1,6 @@
 # Releasing 7dtd-engine-research (tag series, what each version means)
 
-**Hub:** [`INDEX.md`](../INDEX.md). **Corpus pin:** V **3.4.0 (b10)**
+**Hub:** [`INDEX.md`](../INDEX.md). **Corpus pin:** V **3.5.0 (b16)**
 ([`tools/data/stock_facts.json`](../../tools/data/stock_facts.json)).
 **Not:** a game release. Nothing here describes a 7 Days to Die build; those
 live in [`changelog-3.2.0.md`](changelog-3.2.0.md) and its two predecessors.
@@ -15,7 +15,7 @@ belongs to. Read the series before choosing the next number.
 
 | Series | Form | What the number tracks | When it moves |
 |---|---|---|---|
-| Corpus | `v3.Y.0` | The studied game build. `v3.1.0` is the corpus for game V3.1.0 b14, `v3.2.0` for V3.2.0 b10, `v3.3.0` for V3.3.0 b18, `v3.4.0` for V3.4.0 b10. | A TFP update that the corpus is re-pinned to (`make post-update`, then a new `changelog-<game-version>.md`) |
+| Corpus | `v3.Y.0` | The studied game build. `v3.1.0` is the corpus for game V3.1.0 b14, `v3.2.0` for V3.2.0 b10, `v3.3.0` for V3.3.0 b18, `v3.4.0` for V3.4.0 b10, `v3.5.0` for V3.5.0 b16. | A TFP update that the corpus is re-pinned to (`make post-update`, then a new `changelog-<game-version>.md`) |
 | Tooling | `v0.Y.Z` | This repo's own tooling and docs, independent of any game build. | A tooling or corpus change that does not re-pin the corpus |
 
 A corpus release may carry tooling changes (the `v3.2.0` cut shipped
@@ -156,7 +156,7 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**91 commits after `v3.4.0` (2026-11-05) as of 2026-12-12.** The build retarget this
+**94 commits after `v3.4.0` (2026-11-05) as of 2026-12-21.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
 
@@ -312,8 +312,7 @@ section described is published under the tag and in
   `UIOptions.optionsVideoWindow`, `UIOptions.Init` IL=8 chooses `Simplified` only when
   `Platform.DeviceFlags.IsCurrent(56)`, and the `uioptions` console command is the other door.
 
-The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
-build first, which would be `v3.5.0`.
+The next cut is `v3.5.0` (corpus, V3.5.0 b16).
 
 ## Cutting a release
 

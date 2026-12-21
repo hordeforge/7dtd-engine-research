@@ -1,4 +1,4 @@
-# Console and telnet command system (dedicated V3.4.0)
+# Console and telnet command system (dedicated V3.5.0)
 
 **Owns:** the server admin command surface: `SdtdConsole` (command registry +
 dispatch), `ConsoleCmdAbstract` (the 190-command contract), the connection sources
@@ -61,12 +61,13 @@ plus the standard mod set (`apm`/`apmbridge` from 7dtd-server-apm-bridge,
 No documented command is absent from the live registry; no undocumented command
 appears on a clean server. The registry matches the IL-derived catalog exactly.
 
-The V3.4.0 catalog is **190** primary rows (`CmdMap.exe` over b10), the same count
-as V3.3.0 b18, which added `give` (`ConsoleCmdGive`) and `listitems`/`li`
-(`ConsoleCmdListItems`) and removed or renamed nothing. The client-executable /
-dedicated-gated split is unchanged (83 `get_IsExecuteOnClient`, 84 either, the
-same 10 dedicated-gated classes); neither of those two commands is client-exec or
-dedicated-gated. The live `help` dump was not repeated for b18.
+The V3.5.0 catalog is **190** primary rows (`CmdMap.exe` over b16), the same count
+as V3.4.0 b10 and V3.3.0 b18: `lcg` (`ConsoleCmdLogChunkGenerationDebugInfo`)
+replaces `ftw` (`ConsoleCmdLogFellThroughWorldDebugInfo`), while V3.3.0 b18 added
+`give` (`ConsoleCmdGive`) and `listitems`/`li` (`ConsoleCmdListItems`) and
+removed or renamed nothing. The client-executable / dedicated-gated split is
+unchanged (83 `get_IsExecuteOnClient`, 84 either, the same 10 dedicated-gated
+classes). The live `help` dump was not repeated for b16.
 
 `ExecuteAsync`/`ExecuteSync` funnel into `executeCommand(line, senderInfo)`, which
 tokenizes the line (quote-aware, `tokenizeCommand`), looks up the command by its
@@ -258,7 +259,7 @@ Every command subclasses `ConsoleCmdAbstract` and provides:
 | `GetDescription()` / `GetHelp()` | `help` output |
 | `IsExecuteOnClient` / `AllowedInMainMenu` / `AllowedDeviceTypes` | run-context gates |
 
-There are **190** concrete commands in the V3.4.0 catalog (e.g. `admin`, `whitelist`,
+There are **190** concrete commands in the V3.5.0 catalog (e.g. `admin`, `whitelist`,
 `help`, `cvar`, `logenv`, `prefab`, `loot`, `visitmap`, `profiler`). This count includes
 the web-dashboard commands (`webtokens`, `webpermission`, `invalidatecaches`,
 `createwebuser`, `openiddebug`), which ship in the **base `Assembly-CSharp`**, not as a
@@ -357,7 +358,7 @@ is in the framework sections above; per-command effects are the catalog's role.
 | `ConsoleCmdListPlayerIds` | `listplayerids` | Lists all players with their IDs for ingame commands |
 | `ConsoleCmdListPlayers` | `listplayers` | lists all players. Live 2026-08-12: `0. id=298, EntityPlayer, pos=(269.3, 72.0, 258.3), rot=(0.0, -42.2, 0.0), remote=True, health=100, deaths=0, zombies=0, players=0, score=0, level=1, pltfmid=Local_REFake1, crossid=Local_REFake1, ip=127.0.0.19, ping=0` (index, id, type, pos, rot, remote flag, stats, platform ids, source ip, ping) |
 | `ConsoleCmdListThreads` | `listthreads` | lists all threads |
-| `ConsoleCmdLogFellThroughWorldDebugInfo` | `ftw` | Log the fell through world debug information for testing purposes. |
+| `ConsoleCmdLogChunkGenerationDebugInfo` | `lcg` | Log the chunk generation debug information for testing purposes. |
 | `ConsoleCmdLogLevel` | `loglevel` | Telnet/Web only: Select which types of log messages are shown |
 | `ConsoleCmdLogOwnedEntities` | `playerOwnedEntities` | Lists player owned entities. |
 | `ConsoleCmdLoot` | `loot` | Loot commands |
@@ -503,6 +504,7 @@ own help text.
 
 ## Changelog
 
+- **2026-12-21:** Retargeted to V3.5.0 (b16): `CmdMap.exe` still maps **190** commands; `lcg` (`ConsoleCmdLogChunkGenerationDebugInfo`) replaces `ftw` (`ConsoleCmdLogFellThroughWorldDebugInfo`).
 - **2026-11-05:** Retargeted to V3.4.0 (b10): `CmdMap.exe` still maps **190** commands, the same set as b18, so the catalog and the client-exec / dedicated-gated split are unchanged.
 - **2026-10-24:** Retargeted to V3.3.0 (b18). Two commands added, none removed or renamed: `ConsoleCmdGive` (`give`, Execute IL=144) and `ConsoleCmdListItems` (`listitems` + `li`, Execute IL=65). Catalog 188 -> 190 primaries; the client-executable / dedicated-gated split is unchanged (83 on-client, 84 either, same 10 gated classes). Both new commands inherit `DefaultPermissionLevel` 0.
 - **2026-08-11:** `ConsoleCmdPIRS` (`pirs`) decoded from `Execute` IL=274: the Player Input Recording System (reset/play/record/stop/save/load + bare `pirs <saveName>` perftest-copy flow; stock getDescription is literally `tbd`).

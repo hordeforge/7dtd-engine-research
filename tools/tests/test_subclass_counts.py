@@ -16,7 +16,7 @@ Conventions encoded (verified against the current DLL):
 - item-actions: closure of ItemAction = 38 (37 concrete + ItemActionAttack, the
   only abstract member).
 - quest-objectives / minevent-actions / block-behaviors: closures of
-  BaseObjective / MinEventActionBase / Block = 38 / 71 / 65.
+  BaseObjective / MinEventActionBase / Block = 38 / 72 / 65.
 - sequence-actions: namespace GameEvent.SequenceActions has 132 classes (all
   concrete); BaseAction's closure is 136 (137 with the root), of which exactly
   5 live in sibling namespaces (SequenceDecisions/SequenceLoops); leaves = 132
@@ -70,7 +70,7 @@ CHECKS = [
     ),
     ("item-actions.md", "closed", "ItemAction", 38, ("abstract", 1), None),
     ("quest-objectives.md", "closed", "BaseObjective", 38, None, None),
-    ("minevent-actions.md", "closed", "MinEventActionBase", 71, None, None),
+    ("minevent-actions.md", "closed", "MinEventActionBase", 72, None, None),
     ("block-behaviors.md", "closed", "Block", 65, None, None),
     ("te-features.md", "closed", "TEFeatureAbs", 11, None, None),
     ("challenge-objectives.md", "closed", "Challenges.BaseChallengeObjective", 29, None, 28),

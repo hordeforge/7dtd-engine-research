@@ -1,7 +1,7 @@
 # Residuals: what cannot be closed from dedicated managed IL
 
 **Owns:** non-IL residual list (only place for permanent open items).  
-**Pin:** V3.4.0 (b10) dedicated.  
+**Pin:** V3.5.0 (b16) dedicated.  
 **Coverage of managed families:** [`coverage.md`](../meta/coverage.md).  
 **Hub:** [`INDEX.md`](../INDEX.md).
 
@@ -75,28 +75,25 @@ limit, or process).
 
 ---
 
-## 3. Managed RE corpus status (V3.4.0 report)
+## 3. Managed RE corpus status (V3.5.0 report)
 
 For **dedicated managed** surfaces under the coverage bar (families 1-11 in
 [coverage.md](../meta/coverage.md)). Definition of done: [completion-bar.md](../meta/completion-bar.md)
 **tiers A+B**.
 
-**Coverage.exe (V3.4.0 b10, numbers read from
+**Coverage.exe (V3.5.0 b16, numbers read from
 [../inventories/coverage-report.md](../inventories/coverage-report.md)):**
 
 | Tier | Count |
 |---|---:|
-| Reached game types | 3725 |
-| Narrated | 3698 (99.3%) |
-| Catalogued only | 1 |
-| Classified OOS | 5 |
-| **Unaccounted** | **28** |
+| Reached game types | 3748 |
+| Narrated | 3703 (98.8%) |
+| Catalogued only | 2 |
+| Classified OOS | 8 |
+| **Unaccounted** | **35** |
 
-Source: the committed V3.4.0 report, generated from the V3.4.0 assembly. The 28
-unaccounted types are the report's gap list. Five of them are narrated by the
-V3.4.0 doc pass (`GearFitMatrixSO`, `GenderFitTables`, `PartFitTable`,
-`GearFitNaming`, `CosmeticSetRegistrar`), so the report must be regenerated
-before the count is final.
+Source: the committed V3.5.0 report, generated from the V3.5.0 assembly. The 35
+unaccounted types are the report's gap list.
 
 The dynamic-mesh server-call-site closure ([dynamic-mesh.md](../world/dynamic-mesh.md))
 and the drone-recovery path ([vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md),
@@ -163,12 +160,17 @@ These are **not** stock RE open items. They live in sibling TODO lists. Pointed 
 | `7dtd-server-apm` | Absolute forensic budgets under spawn (expected fail); disk ops | `7dtd-server-apm/TODO.md` |
 
 Managed RE stop condition: every reached game type narrated, catalogued or
-classified. The committed V3.4.0 report shows 21 unaccounted, so the condition
+classified. The committed V3.5.0 report shows 35 unaccounted, so the condition
 is not met on that report; regenerate after the doc passes land (section 3). The
 non-IL table in section 1 is unchanged by that count.
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 report numbers replace the 2026-11-05 V3.4.0 row:
+  3748 reached game types, 3703 narrated (98.8%), 2 catalogued only, 8
+  classified, 35 unaccounted. NetPackage row stays 194 census names plus
+  `NetPackageManager`; the latest live join remains the V3.4.0 b10 capture
+  (190 registered wire packages) because the client was not re-extracted.
 - **2026-11-05:** V3.4.0 report numbers replace the 2026-08-08 V3.2.0 row:
   3725 reached game types, 3691 narrated (99.1%), 1 catalogued only, 5
   classified, 21 unaccounted. NetPackage row moves to 194 census names plus

@@ -29,7 +29,7 @@ CLAIMS = {
     "sequence-actions.md": (r"(\d+)\s+SequenceAction leaves", 123),
     "block-behaviors.md": (r"(\d+)\s+Block leaves", 65),
     "item-actions.md": (r"(\d+)\s+ItemAction leaves", 38),
-    "minevent-actions.md": (r"(\d+)\s+triggered-effect leaves", 71),
+    "minevent-actions.md": (r"(\d+)\s+triggered-effect leaves", 72),
     "te-features.md": (r"(\d+)\s+TEFeatureAbs leaves", 11),
     "challenge-objectives.md": (r"(\d+)\s+objective leaves", 28),
     "quest-objectives.md": (r"(\d+)\s+objectives", 38),
@@ -43,7 +43,7 @@ CLAIMS = {
 
 def check_package_framing_counts(bad: list[str]) -> None:
     """protocol-packages.md §6.23 self-claims 'V3.3.0: 35 rows (16 conditional
-    + 19 always-present)' for the V3.3.0 pin; the number is unchanged at V3.4.0. The 16 live in a table; the 19 are a prose name list.
+    + 19 always-present)' for the V3.3.0 pin; the number is unchanged at V3.5.0. The 16 live in a table; the 19 are a prose name list.
     (The V3.2.0 set was 37 = 18 + 19: three conditional rows were deleted
     packages and NetPackagePlayerInventory was added as a conditional row.)
     If either half drifts the stated total must too."""

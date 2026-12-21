@@ -20,7 +20,7 @@ from pathlib import Path
 import _common
 
 TOOLS = _common.TOOLS
-EXPECTED_IL_TOTAL = 1754946  # docs/meta/full-surface.md: "1,754,946 IL instructions" (V3.4.0 b10)
+EXPECTED_IL_TOTAL = 1760398  # docs/meta/full-surface.md: "1,760,398 IL instructions" (V3.5.0 b16)
 
 PIPE_AWARE = re.compile(r"(?<!\\)\|")  # split on | not preceded by backslash
 

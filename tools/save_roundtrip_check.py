@@ -324,7 +324,7 @@ def check_weather_blob(blob: bytes, checks: list[str]) -> None:
 
 def check_worldstate_tail(buf: bytes, off: int, checks: list[str]) -> None:
     """Walk the full WorldState tail after the ttw header fields (version 23
-    gates; WorldState.SaveLoad IL=926)."""
+    gates; WorldState.SaveLoad IL=922)."""
     try:
         sp_ver = buf[off]
         off += 1
@@ -437,6 +437,7 @@ def check_main_ttw(path: str, checks: list[str]) -> None:
         (1, 3, 20, 10): "V3.2.0 (b10)",
         (1, 3, 30, 18): "V3.3.0 (b18)",
         (1, 3, 40, 10): "V3.4.0 (b10)",
+        (1, 3, 50, 16): "V3.5.0 (b16)",
         (1, 4, 0, 8): "V4.0 (b8) shipped world data",
     }
     vi_note = known.get(vi, "unknown build")

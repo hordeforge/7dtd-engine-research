@@ -1,4 +1,4 @@
-# Save, WorldState, and region files (dedicated V3.4.0)
+# Save, WorldState, and region files (dedicated V3.5.0)
 
 **Owns:** WorldState, Chunk write/read, `RegionFile`* managed layout, snapshot/Deflate path, the per-record save version registry, WorldBlockTicker schedule wire (generic engine).  
 **Product expand/inject notes:** `7dtd-realearth/docs/realearth-surfaces.md`.  
@@ -62,7 +62,7 @@ flowchart TD
   WS --> PID[provider.GetProviderId]
   PID --> SF[WorldState.SetFrom IL=203]
   SF --> SAVE[WorldState.Save path IL=21]
-  SAVE --> SL[SaveLoad Stream IL=926 (V3.1.0; was 884 on V3.0.1)]
+  SAVE --> SL[SaveLoad Stream IL=922 (V3.5.0; 926 on V3.1.0 through V3.4.0, 884 on V3.0.1)]
   SL --> MON[Monitor.Enter]
   MON --> RW[~59× ReadWrite fields]
   RW --> BLOB[AIDirector / spawner / sleeper streams]
@@ -114,7 +114,7 @@ stateDiagram-v2
 `SetFrom(World, EnumChunkProviderId)` (IL=203) snapshots water level (`WorldConstants.WaterLevel` = `Block.cWaterLevel` = **62.88**, Block cctor `ldc.r4 62.88`), seed, time, entity id, writes sleeper/trigger/wall volumes, dynamic spawner, **`new AIDirector()` path via Save**, chunk sizes (includes literal **256** for area-related sizes on stock). Blobs are held as `MemoryStream` fields until `SaveLoad` writes them length-prefixed.
 `World.get_Guid()` (IL=9) is the world-identity accessor: `worldState?.get_Guid()` (null world state -> null).
 
-### 1.1b `main.ttw` header codec (`SaveLoad(Stream)`, IL=926; unchanged on V3.3.0 b18)
+### 1.1b `main.ttw` header codec (`SaveLoad(Stream)`, IL=922; was 926 on V3.3.0 b18 and V3.4.0 b10)
 
 Symmetric reader/writer via `IBinaryReaderOrWriter` under a lock on `this`.
 

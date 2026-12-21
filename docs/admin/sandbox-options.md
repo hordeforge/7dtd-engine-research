@@ -412,7 +412,9 @@ its four helpers are `SetupBloodMoonWarningTimes` IL=15,
 `SetupAirDropTimeRanges` IL=124, `SetupLostItemsOnDeathValues` IL=70 and
 `UpdateWorldOptionsWithSandboxOptions` IL=19. The pass body carries 133 `stsfld`
 sites over 130 distinct static targets, plus the `GamePrefs` / `GameStats`
-writes and the call sites named below.
+writes and the call sites named below. The Steam client remains V3.4.0 b10 and
+was not re-extracted for the V3.5.0 pin; these are the last known client bytes
+and offsets.
 
 **How to read a row.** `Writes` is the target as the `stsfld` operand (or the
 named setter/call) spells it. `Site` is the offset of that write in the pass, or

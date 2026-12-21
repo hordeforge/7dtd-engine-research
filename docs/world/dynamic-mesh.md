@@ -1,4 +1,4 @@
-# Dynamic mesh subsystem (dedicated V3.4.0)
+# Dynamic mesh subsystem (dedicated V3.5.0)
 
 **Owns:** the regeneration, persistence, and streaming of deformed and destroyed
 block geometry, the geometry that diverges from the base chunk voxel mesh once

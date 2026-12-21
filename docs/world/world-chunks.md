@@ -1,4 +1,4 @@
-# World and chunk pipeline (dedicated V3.4.0; chunk serialization re-pinned on V3.3.0 b18)
+# World and chunk pipeline (dedicated V3.5.0; chunk serialization re-pinned on V3.3.0 b18)
 
 **Owns:** world tick, generateTerrain trampoline, load/send (observer streaming), SetBlock path (generic engine).  
 **Index math:** §2 below + [`terrain-height.md`](../world/terrain-height.md).  

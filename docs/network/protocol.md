@@ -1,6 +1,6 @@
-# Dedicated wire protocol (V3.4.0 pin; V3.1.0/V3.0.1-era goldens still cited)
+# Dedicated wire protocol (V3.5.0 pin; V3.1.0/V3.0.1-era goldens still cited)
 
-**Current game pin:** V **3.4.0 (b10)**. Framing/join and most package bodies are stable from the V3.0.1 corpus. The TE outer wire and the PackageIds VersionInformation are in [protocol-packages.md](../network/protocol-packages.md); the current live PackageIds head is the V3.4.0 one (minor=40 build=10, map count 190, §3 below), the b18 head (minor=30 build=18, 188) is kept as history, and the last hex capture is the b9 one (minor=20 build=9). The package-set delta is [protocol-packages.md](../network/protocol-packages.md) §1.5.0. Loadgen dual fixtures cover both heads.
+**Current game pin:** V **3.5.0 (b16)**. Framing/join and most package bodies are stable from the V3.0.1 corpus. The TE outer wire and the PackageIds VersionInformation are in [protocol-packages.md](../network/protocol-packages.md); the latest live PackageIds head is the V3.4.0 one (minor=40 build=10, map count 190, §3 below; the Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0), the b18 head (minor=30 build=18, 188) is kept as history, and the last hex capture is the b9 one (minor=20 build=9). The package-set delta is [protocol-packages.md](../network/protocol-packages.md) §1.5.0. Loadgen dual fixtures cover both heads.
 
 
 **Owns:** LiteNet framing, pre-auth challenge, PackageIds, join sequence, post-login enter-game package batch, `NetPackageRequestToSpawnPlayer` / RequestToSpawnPlayer/PlayerId/PlayerSpawnedInWorld, golden package body layouts.  
@@ -121,10 +121,10 @@ version (V3.0.1): release=1 major=3 minor=1 build=4
 map count: 0xBC = 188   first name: len 0x14 "NetPackagePackageIds"
 ```
 
-Display version packing: `VersionLongString` → **`V 3.4.0`** for Minor=40 Build=10,
-which splits as Minor/10 and Minor%10 (the V3.3.0 pin was Minor=30 Build=18 →
-"V 3.3.0"; the V3.2.0 pin was Minor=20 Build=9 → "V 3.2.0"; see loadgen;
-`Constants.cVersion*`).
+Display version packing: `VersionLongString` → **`V 3.5.0`** for Minor=50 Build=16,
+which splits as Minor/10 and Minor%10 (the V3.4.0 pin was Minor=40 Build=10 →
+"V 3.4.0"; the V3.3.0 pin was Minor=30 Build=18 → "V 3.3.0"; the V3.2.0 pin was
+Minor=20 Build=9 → "V 3.2.0"; see loadgen; `Constants.cVersion*`).
 
 ---
 
@@ -146,7 +146,7 @@ Client must use **server-advertised** ids for all later packages. Do not hard-co
 
 Current DLL census (`tools/bin/Census.exe`, `netpackage_top_level_count` in
 `tools/data/stock_facts.json`): **194** `NetPackage*` top-level types (the census
-excludes `NetPackageManager`). The live V3.4.0 b10 join advertised **190** ids,
+excludes `NetPackageManager`). The latest live V3.4.0 b10 join advertised **190** ids,
 0..189; the b18 join advertised **188**, 0..187 (both measured, §3 and
 [protocol-packages.md](../network/protocol-packages.md) §1.6). The
 count reconciles as 194 top-level minus the **8** prefix types that never
@@ -658,7 +658,7 @@ stock pair did not; the stage string alone does not imply encrypted traffic.
 Loadgen uses **channel 0** for game packages. Challenge is **outside** the envelope (raw 0xCA).
 
 Most packages inherit **channel 0**, but exactly **5 override to channel 1**
-(V3.4.0, unchanged since V3.2.0; was 6 before `NetPackagePOIAround` was
+(V3.5.0, unchanged since V3.2.0; was 6 before `NetPackagePOIAround` was
 removed): `NetPackageChunk`,
 `NetPackageChunkRemove`, `NetPackageMapChunks`, `NetPackageDynamicMesh`,
 `NetPackageWorldFolder`. These carry the heaviest bodies and several are

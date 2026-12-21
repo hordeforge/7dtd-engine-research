@@ -1,9 +1,9 @@
-# GameManager.gmUpdate ordered calls (full, V3.4.0)
+# GameManager.gmUpdate ordered calls (full, V3.5.0)
 
 **Kind:** inventory table (not primary narrative).  
-**Pin:** V **3.4.0 (b10)**; gmUpdate IL size **638** (638 on V3.3.0, 631 on V3.2.0 and earlier).  
+**Pin:** V **3.5.0 (b16)**; gmUpdate IL size **638** (638 on V3.4.0 and V3.3.0, 631 on V3.2.0 and earlier).  
 **Prefer:** [`loop-gmupdate.md`](../loop/loop-gmupdate.md) (gmUpdate call chain).  
-**Raw:** [`../../il/loop-complete-v3.4.0/`](../../il/loop-complete-v3.4.0/) or [`../../il/frame-entries-v3.4.0/`](../../il/frame-entries-v3.4.0/).  
+**Raw:** [`../../il/loop-complete-v3.5.0/`](../../il/loop-complete-v3.5.0/) or [`../../il/frame-entries-v3.5.0/`](../../il/frame-entries-v3.5.0/).  
 **Hub:** [`INDEX.md`](../INDEX.md) · Inventories section.
 
 1. IL_0000 `Time::get_frameCount`

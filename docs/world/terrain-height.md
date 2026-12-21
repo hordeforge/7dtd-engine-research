@@ -234,7 +234,7 @@ Non-IL residuals only: [`residuals.md`](../meta/residuals.md). Product soak/ops 
 | Height API inventory (byte vs float) | **CLOSED**, this doc + TERRAIN dumps |
 | Light/sun/mesh sites loading **255** | **CLOSED** inventory, [`light-mesh-water.md`](../world/light-mesh-water.md), `realearth-surfaces.md` §7.1 |
 | RegionFileRaw type map + header constants | **CLOSED**, [`save-region.md`](../world/save-region.md) |
-| WorldState.SaveLoad managed structure | **CLOSED**, save-region (IL=926) |
+| WorldState.SaveLoad managed structure | **CLOSED**, save-region (IL=922) |
 
 ### Product / ops (not managed-RE open gaps)
 

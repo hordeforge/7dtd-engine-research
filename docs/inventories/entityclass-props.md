@@ -1,4 +1,4 @@
-# EntityClass prop-name constants (V3.4.0 b10)
+# EntityClass prop-name constants (V3.5.0 b16)
 
 **Kind:** raw reference table (not primary narrative).
 **Source:** `EntityClass::.cctor` (IL=396) - each row is a

@@ -25,6 +25,28 @@ Status terms:
 
 ## Log
 
+### 2026-12-21
+
+- Retargeted the pinned build to V3.5.0 b16 (Steam build `27247313`, depot
+  manifest `6598697385532241772`, DLL sha256 `1c29d672...`, 11809792 bytes).
+  `steam_builds.py --record` moved b10 into the pin's `history`.
+  `parity_v3.5.0.json` is committed beside `parity_v3.4.0.json`,
+  `parity_b10.json` and `parity_b18.json` and is now the wire baseline
+  `drift-check.sh` uses on a fresh checkout; the committed per-axis baselines
+  under `workspace/outputs/baseline/` were re-accepted from the b16 assembly.
+  The Steam client remains V3.4.0 b10 and was not re-extracted.
+
+- The b10 to b16 lens results: 4487 top-level types (+19), 44946 methods with
+  body (+199), 194 NetPackage* types (unchanged; one wire package changed,
+  `NetPackageAddRemoveBuff`), 446 type-metadata changes (99 added, 273 changed,
+  74 removed), 314 method-signature changes, 33 enum-member changes, 1724 body
+  changes. Whole-assembly IL total 1754946 -> 1760398 (`FullSurface`, per-type
+  and per-namespace sums agree). `gmUpdate` 638 IL is unchanged;
+  `WorldState.SaveLoad` 926 -> 922 IL.
+
+- XML pins: `entityclasses.xml` and `traders.xml` are byte-identical to b10;
+  `buffs.xml` moves to `4fc3af57...` (1037406 bytes).
+
 ### 2026-11-05
 
 - Retargeted the pinned build to V3.4.0 b10 (Steam build `26310339`, depot

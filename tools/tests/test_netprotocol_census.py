@@ -64,10 +64,10 @@ ALLOWED_BEFORE_AUTH = [
 # the abstract/enum top-level NetPackage* types this probe can classify. The
 # registry also skips the plain helper classes NetPackageEntry, NetPackageInfo,
 # NetPackageMeasure and NetPackageMetrics, and it registers four nested
-# subclasses this top-level census misses, so the V3.4.0 accounting is
-# 194 top-level - 8 non-registered + 4 nested = 190 registered. The b18 live join
-# measured 188 for its 192 top-level rows (network.md §3, protocol-packages.md
-# §1.6); the two packages added since are both registered.
+# subclasses this top-level census misses, so the V3.5.0 accounting is
+# 194 top-level - 8 non-registered + 4 nested = 190 registered. The latest live
+# join (V3.4.0 b10) measured 190 for its 194 top-level rows, and the count is
+# unchanged at V3.5.0 (network.md §3, protocol-packages.md §1.6).
 NON_MAP = [
     "NetPackage",  # abstract base
     "NetPackageDirection",  # enum

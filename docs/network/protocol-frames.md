@@ -2,7 +2,7 @@
 
 **Owns:** left-to-right byte/field strips for envelope + golden packages (classic protocol style).  
 **Hub:** [`INDEX.md`](../INDEX.md).  
-**Pin:** V **3.2.0 (b9)** (golden live capture is V3.1.0-era: major=3, minor=10, build=14; the 3.2.0 triple is major=3, minor=20, build=9). The current build is V3.4.0 (b10): the version triple is major=3, minor=40, build=10, and the id map was measured at 190 entries on a live V3.4.0 join (188 on V3.3.0 b18, 189 in the captured V3.1.0 budget). The frames below are captured bytes, not regenerated from any of those maps.  
+**Pin:** V **3.2.0 (b9)** (golden live capture is V3.1.0-era: major=3, minor=10, build=14; the 3.2.0 triple is major=3, minor=20, build=9). The current build is V3.5.0 (b16): the version triple is major=3, minor=50, build=16, and the latest live id map was measured at 190 entries on a V3.4.0 join (the Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0; 188 on V3.3.0 b18, 189 in the captured V3.1.0 budget). The frames below are captured bytes, not regenerated from any of those maps.  
 **Companion:** narrative join/policy in [protocol.md](../network/protocol.md).  
 **Evidence:** loadgen `PackageCodec` · dedi-complete census.  
 **Clone:** [`../../zdtd-server/`](../../../zdtd-server).
@@ -174,7 +174,7 @@ block-beta
      1         4              4              4
 ```
 
-Golden live (V3.1.0): `major=3, minor=10, build=14` → display **`V 3.1.0 (b14)`**. Prior V3.0.1 golden used minor=1 build=4. Current V3.4.0 b10: `major=3, minor=40, build=10` → display **`V 3.4.0 (b10)`** (b18 was minor=30 build=18).
+Golden live (V3.1.0): `major=3, minor=10, build=14` → display **`V 3.1.0 (b14)`**. Prior V3.0.1 golden used minor=1 build=4. Current V3.5.0 b16: `major=3, minor=50, build=16` → display **`V 3.5.0 (b16)`** (the V3.4.0 pair was minor=40 build=10; b18 was minor=30 build=18).
 
 ```mermaid
 block-beta
@@ -233,7 +233,7 @@ Live head (hex, channel 0, one package, pkgId 0):
 ch   ps=4796    c    e    n=1    contentLen  ID=0   version 1/3/1/4                    count=189
 ```
 
-The current V3.4.0 b10 head has the same shape with count **190** (`0xBE`); the
+The latest measured head, V3.4.0 b10, has the same shape with count **190** (`0xBE`); the
 V3.3.0 b18 head has **188** (`0xBC`). The live heads and their evidence are in
 [protocol-packages.md](../network/protocol-packages.md) §1.6.
 

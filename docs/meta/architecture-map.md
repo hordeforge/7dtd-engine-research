@@ -1,4 +1,4 @@
-# Architecture map: the dedicated server at a glance (V3.4.0)
+# Architecture map: the dedicated server at a glance (V3.5.0)
 
 **Owns:** the visual, whole-system view of what a headless 7 Days to Die server is
 and how its parts connect: process lifecycle, the frame, the simulation core, the
@@ -49,7 +49,7 @@ flowchart TB
   end
 
   subgraph PERSIST[Persistence]
-    REG[Region files + WorldState<br/>SaveLoad 926 IL]
+    REG[Region files + WorldState<br/>SaveLoad 922 IL]
     AUX[decoration.7dt, power.dat, factions.dat,<br/>players, prefabs.xml, dynamic mesh .group]
   end
 
@@ -202,7 +202,7 @@ attack surface ([`protocol-packages.md`](../network/protocol-packages.md)).
 
 ```mermaid
 flowchart LR
-  SIM[Simulation state] --> WS["WorldState main.ttw<br/>SaveLoad 926 IL"]
+  SIM[Simulation state] --> WS["WorldState main.ttw<br/>SaveLoad 922 IL"]
   SIM --> RF["Region files<br/>chunk blocks + entities"]
   SIM --> DEC["decoration.7dt<br/>DecoObject records"]
   SIM --> PWR["power.dat<br/>PowerManager root forest"]

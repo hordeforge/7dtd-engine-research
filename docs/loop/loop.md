@@ -1,4 +1,4 @@
-# Dedicated server game / sim loop (V3.4.0)
+# Dedicated server game / sim loop (V3.5.0)
 
 **Owns:** dedicated frame/sim loop narrative (peers, phases, subsystem scale).  
 **Coverage map:** [`coverage.md`](../meta/coverage.md).  
@@ -11,7 +11,7 @@
 
 **Scope:** headless dedicated tick under `-dedicated -batchmode -nographics`.  
 **Not in scope:** client-only UI/camera/rendering (unless proven on dedi); RealEarth product status.  
-**Pin:** Steam dedicated `Assembly-CSharp.dll` V3.4.0 (b10).
+**Pin:** Steam dedicated `Assembly-CSharp.dll` V3.5.0 (b16).
 
 **Optim product (not this folder):**  
 [`../../../7dtd-server-optimizer/docs/OPTIMIZATION_CANDIDATES.md`](../../../7dtd-server-optimizer/docs/OPTIMIZATION_CANDIDATES.md) · [`../../../7dtd-server-optimizer/docs/ARCHITECTURE.md`](../../../7dtd-server-optimizer/docs/ARCHITECTURE.md)
@@ -462,7 +462,7 @@ Full manager Update inventory: [`../inventories/manager-updates.md`](../inventor
 | GC.Collect | gmUpdate dedicated dt-gated path; also Cleanup/console |
 | SaveWorldState / NameIdMapping / EventPrefabs | Gated in gmUpdate / UpdateTick |
 | PlayerDataFile.Save / GameManager.SavePlayerData | Session/player |
-| WorldState.SaveLoad | **926 IL** large serializer |
+| WorldState.SaveLoad | **922 IL** large serializer |
 | RegionFile* / ChunkProvider.Save* | Disk; host NVMe matters |
 | MemoryPools.Cleanup | Idle cache clear path |
 

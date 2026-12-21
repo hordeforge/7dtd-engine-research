@@ -2,7 +2,7 @@
 
 **Owns:** hub for **generic** dedicated engine RE narratives + dump index.  
 **Not:** RealEarth product status/lessons (`7dtd-realearth`, private companion project, not published).  
-**Game:** V3.4.0 (b10) dedicated `Assembly-CSharp.dll`.  
+**Game:** V3.5.0 (b16) dedicated `Assembly-CSharp.dll`.  
 **Policy:** research only. Do not redistribute game IL or managed DLLs.  
 **Coverage bar:** dedicated-relevant **managed** surfaces. Open leftovers: [`residuals.md`](meta/residuals.md).
 
@@ -135,6 +135,7 @@ Per-release exact deltas, each mapping a shipped change to the doc that owns it.
 | [changelog-3.2.0.md](releases/changelog-3.2.0.md) | V3.1.0 -> V3.2.0 exact IL-verified delta (+ per-fact homes, §9) |
 | [changelog-3.3.0.md](releases/changelog-3.3.0.md) | V3.2.0 -> V3.3.0 exact delta: wire, signs, inventory/equipment, save path, new subsystems (§1) |
 | [changelog-3.4.0.md](releases/changelog-3.4.0.md) | V3.3.0 -> V3.4.0 exact delta: drone recovery wire, dynamic-mesh server call sites, carry capacity, gear variants, DLC armor rows |
+| [changelog-3.5.0.md](releases/changelog-3.5.0.md) | V3.4.0 -> V3.5.0 exact delta: `NetPackageAddRemoveBuff` wire field, chunk regeneration diagnostics, Kraken platform backend, vehicle horn rework, data changes |
 
 ### Frame and simulation loop (`docs/loop/`)
 
@@ -274,7 +275,7 @@ Chat, parties and factions, and third-party integration.
 | [inventories/dedicated-leaves.md](inventories/dedicated-leaves.md) | small dedicated leaf types attributed to their owning subsystem (84) |
 | [inventories/block-behaviors.md](inventories/block-behaviors.md) | blocks.md (65 Block leaves) |
 | [inventories/item-actions.md](inventories/item-actions.md) | items.md (38 ItemAction leaves) |
-| [inventories/minevent-actions.md](inventories/minevent-actions.md) | minevents.md (71 triggered-effect leaves) |
+| [inventories/minevent-actions.md](inventories/minevent-actions.md) | minevents.md (72 triggered-effect leaves) |
 | [inventories/console-command-list.md](inventories/console-command-list.md) | console-commands.md (190 commands, with descriptions) |
 | [inventories/xmlsToLoad.md](inventories/xmlsToLoad.md) | mod-loading.md (50 WorldStaticData XmlLoadInfo rows) |
 | [inventories/entityclass-props.md](inventories/entityclass-props.md) | entity-ai.md D8.6-D8.7 (188 EntityClass prop-name constants from the cctor) |
@@ -291,11 +292,11 @@ Generic engine dumps plus surfaces dump consumed by RealEarth product docs.
 | Directory | Focus | Used by |
 |---|---|---|
 | gmUpdate / frame-entries / deep / deeper / gaps / loop-complete / opt-scan / dedi-complete | Generic loop RE | research narratives |
-| full-v3.4.0 | **Canonical whole-assembly IL dump** (7549 types; DumpAll, pipe-safe) | the IL-citation sweep, every `docs/*.md` claim |
-| surface-v3.4.0 | FullSurface metadata (surface-types + surface-namespaces; whole-assembly IL totals) | full-surface.md, test_surface_wellformed |
-| netpackages-v3.4.0 | NetPackage body dumps + protocol META | protocol-packages.md, RE_GAP_CLOSURE |
-| terrain-v3.4.0 | Stock vs expanded height | research + product |
-| realearth-surfaces-v3.4.0 | Chunk, Origin, PPL, region | product realearth-surfaces.md |
+| full-v3.5.0 | **Canonical whole-assembly IL dump** (7585 types; DumpAll, pipe-safe) | the IL-citation sweep, every `docs/*.md` claim |
+| surface-v3.5.0 | FullSurface metadata (surface-types + surface-namespaces; whole-assembly IL totals) | full-surface.md, test_surface_wellformed |
+| netpackages-v3.5.0 | NetPackage body dumps + protocol META | protocol-packages.md, RE_GAP_CLOSURE |
+| terrain-v3.5.0 | Stock vs expanded height | research + product |
+| realearth-surfaces-v3.5.0 | Chunk, Origin, PPL, region | product realearth-surfaces.md |
 
 Policy: [`../il/README.md`](../il/README.md).
 
@@ -322,8 +323,8 @@ catalog: [`../tools/README.md`](../tools/README.md). How to RE:
 cd tools && ./build.sh
 ASM="$HOME/.local/share/Steam/steamapps/common/7 Days to Die Dedicated Server/7DaysToDieServer_Data/Managed/Assembly-CSharp.dll"
 mono bin/Census.exe "$ASM"
-mono bin/DumpNetPackages.exe "$ASM" ../il/netpackages-v3.4.0
-mono bin/legacy/DumpDediComplete.exe "$ASM" ../il/dedi-complete-v3.4.0
+mono bin/DumpNetPackages.exe "$ASM" ../il/netpackages-v3.5.0
+mono bin/legacy/DumpDediComplete.exe "$ASM" ../il/dedi-complete-v3.5.0
 ```
 
 Gates: `make test` (full suite, needs the live DLL), `make test-docs` (DLL-free corpus invariants; runs in CI on every push), `make stock-check` (pins vs live DLL + siblings), `make regen-check` (dump-regeneration check), `make facts` (machine-checked stock pins), `make latest ARGS="--check --verify-install Managed"` (newest published build vs the pin, and the local managed payload against Steam's manifest), `make install-check` (every installed file against that manifest), `make drift` (patch drift vs the studied baseline), `make bench-bodydiff` (perf gate for the body-diff lens).  
@@ -340,10 +341,11 @@ Evidence that the docs cite, regenerable with the tools above:
 
 | Artifact | What |
 |---|---|
-| [`../workspace/outputs/parity/parity_b10.json`](../workspace/outputs/parity/parity_b10.json), [`parity_b18.json`](../workspace/outputs/parity/parity_b18.json), [`parity_v3.4.0.json`](../workspace/outputs/parity/parity_v3.4.0.json) | `ParitySurface` snapshots of the three builds on disk. `parity_diff.py` finds 3 packages added, 6 removed and 4 with changed wire from b10 to b18 (192 package entries down to 189, and 187 inferred ids against 188 measured live), and 2 packages added, none removed or changed from b18 to V3.4.0 (189 entries to 191). `drift-check.sh` uses the V3.4.0 snapshot as the wire baseline when a fresh checkout has none. The b9 snapshot is kept beside them for the b9 to b10 claim |
+| [`../workspace/outputs/parity/parity_b10.json`](../workspace/outputs/parity/parity_b10.json), [`parity_b18.json`](../workspace/outputs/parity/parity_b18.json), [`parity_v3.4.0.json`](../workspace/outputs/parity/parity_v3.4.0.json), [`parity_v3.5.0.json`](../workspace/outputs/parity/parity_v3.5.0.json) | `ParitySurface` snapshots of the builds on disk. `parity_diff.py` finds 3 packages added, 6 removed and 4 with changed wire from b10 to b18 (192 package entries down to 189, and 187 inferred ids against 188 measured live), 2 packages added, none removed or changed from b18 to V3.4.0 (189 entries to 191), and none added or removed with one package wire-changed from V3.4.0 to V3.5.0 (`NetPackageAddRemoveBuff`; 191 entries to 191). `drift-check.sh` uses the V3.5.0 snapshot as the wire baseline when a fresh checkout has none. The b9 snapshot is kept beside them for the b9 to b10 claim |
 | [`../workspace/outputs/diffs/b9-to-b10-20260920.md`](../workspace/outputs/diffs/b9-to-b10-20260920.md) | Eight-lens build report (facts, census, method signatures, enum members, body hashes, wire parity, depot manifest content delta) with both DLLs' sha256, Steam build ids, depot provenance and the 16 changed depot files. Regenerate: `SOURCE_DATE_EPOCH=<epoch of the stamp to keep> tools/research_diff.py --pair b9:b10`, which rewrites the same file byte for byte |
 | [`../workspace/outputs/diffs/b10-to-v3.3.0-20261024.md`](../workspace/outputs/diffs/b10-to-v3.3.0-20261024.md) | Same eight lenses for b10 to V3.3.0 b18: 4447 types, 192 NetPackage* types, 1925 method-signature changes, 81 enum-member changes, 5296 body changes, the wire package add/remove/change set, and 15 added plus 59 changed depot files. Regenerate with the two DLL paths and both depot manifests named in the report's own Reproduce block |
 | [`../workspace/outputs/diffs/b18-to-v3.4.0-20261105.md`](../workspace/outputs/diffs/b18-to-v3.4.0-20261105.md) | Same eight lenses for V3.3.0 b18 to V3.4.0 b10: 4468 types, 194 NetPackage* types, 309 method-signature changes, 26 enum-member changes, 927 body changes, two wire packages added, and 76 added plus 1547 changed plus 2 removed depot files. Regenerate with the two DLL paths and both depot manifests named in the report's own Reproduce block |
+| [`../workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md`](../workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md) | Same eight lenses for V3.4.0 b10 to V3.5.0 b16: 4487 top-level types, 446 type-metadata changes (99 added, 273 changed, 74 removed), 314 method-signature changes (246 added, 14 changed, 54 removed), 33 enum-member changes (25 added, 1 changed, 7 removed), 1724 body changes, one wire package changed (`NetPackageAddRemoveBuff`), depot content not measured. Regenerate with the two DLL paths and parity snapshots named in the report's own Reproduce block |
 | [`../workspace/outputs/baseline/`](../workspace/outputs/baseline) | Committed drift baselines for the studied build (`census.txt`, `surface/surface-types.md`, `methods.txt`, `enums.txt`), compared axis by axis by `make drift` on a fresh checkout; the machine-local `BASELINE_DIR` wins while it holds a snapshot of the DLL in hand |
 | [`../tools/data/steam_builds.json`](../tools/data/steam_builds.json) | Studied Steam build (branch, build id, depot manifest gid, studied DLL sha256) plus the superseded builds; `steam_builds.py --record` maintains it |
 
@@ -366,20 +368,21 @@ are deleted in the same change, so a citation can never quietly refer to an old
 build. Regenerate before deleting: an assembly that is no longer installed
 cannot be dumped again.
 
-**Current pin:** V **3.4.0 b10**. Every set in [`../il/`](../il/) has a V3.4.0
-regeneration; the V3.3.0 and V3.2.0 sets were retained for the b18→b10 and
-3.2.0→3.3.0 diffs, the V3.1.0 sets were removed on 2026-10-24 and the V3.0.1 sets
-on 2026-08-06.
+**Current pin:** V **3.5.0 b16**. Every set in [`../il/`](../il/) has a V3.5.0
+regeneration; the V3.4.0, V3.3.0 and V3.2.0 sets were retained for the b10→b16,
+b18→b10 and 3.2.0→3.3.0 diffs, the V3.1.0 sets were removed on 2026-10-24 and the
+V3.0.1 sets on 2026-08-06. The Steam client remains V3.4.0 b10 and was not
+re-extracted for V3.5.0.
 
 | Citation form | Means |
 |---|---|
-| `il/<set>-v3.4.0/...` | the tracked V3.4.0 dump sets |
-| `asm.il:NNNN` | a V3.4.0 single-file dump kept outside the repo, identified by MD5 in [`../il/README.md`](../il/README.md) |
+| `il/<set>-v3.5.0/...` | the tracked V3.5.0 dump sets |
+| `asm.il:NNNN` | a single-file dump kept outside the repo, identified by MD5 in [`../il/README.md`](../il/README.md) |
 
-Mentions of V3.0.1, V3.1.0, V3.2.0 and V3.3.0 in these documents are deliberate
-history (what changed between releases, what a prior corpus measured), not stale
-pins. Line numbers written before 2026-11-05 are V3.3.0 numbers and can drift
-from the V3.4.0 dump; cite the type dump file, not a line.
+Mentions of V3.0.1, V3.1.0, V3.2.0, V3.3.0 and V3.4.0 in these documents are
+deliberate history (what changed between releases, what a prior corpus measured),
+not stale pins. Line numbers written before 2026-12-21 are V3.4.0 numbers and can
+drift from the V3.5.0 dump; cite the type dump file, not a line.
 
 Per-release delta maps (which doc owns each shipped change) live with the release they describe: [`changelog-3.3.0.md`](releases/changelog-3.3.0.md) §1, [`changelog-3.2.0.md`](releases/changelog-3.2.0.md) §9, [`changelog-3.1.0.md`](releases/changelog-3.1.0.md), [`changelog-3.0.0.md`](releases/changelog-3.0.0.md).
 

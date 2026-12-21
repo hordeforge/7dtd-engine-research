@@ -50,10 +50,10 @@ The tiers are reported separately and deliberately **not summed into a headline*
 | Reached, non-generated | 6281 |
 | ...third-party / BCL (System, Unity, Newtonsoft, ...) | 2375 (excluded from %) |
 | ...**game types** (the RE surface) | **3748** |
-| ...**narrated** (backticked in a narrative doc) | **3702 (98.8%)** |
-| ...**catalogued only** (generated inventory, not narrated) | 1 |
+| ...**narrated** (backticked in a narrative doc) | **3703 (98.8%)** |
+| ...**catalogued only** (generated inventory, not narrated) | 2 |
 | ...**classified** out-of-scope | 8 |
-| ...**unaccounted** (appears nowhere) | 37 |
+| ...**unaccounted** (appears nowhere) | 35 |
 | of the base: XUi/XUiC_ client-UI types (over-approximation) | 504 |
 | of the base: `ConsoleCmd*` (recovered by interface devirt) | 181 |
 
@@ -71,9 +71,9 @@ as an upper bound; this table is its actual depth.
 
 | Narrative mentions | Types | Share of base |
 |---|---:|---:|
-| 0 (catalogued, classified, or unaccounted) | 46 | 1.2% |
-| exactly 1 | 2247 | 60.0% |
-| 2-4 | 799 | 21.3% |
+| 0 (catalogued, classified, or unaccounted) | 45 | 1.2% |
+| exactly 1 | 2242 | 59.8% |
+| 2-4 | 805 | 21.5% |
 | 5-19 | 545 | 14.5% |
 | 20+ | 111 | 3.0% |
 
@@ -2480,7 +2480,7 @@ Full unreached game-type list (2294):
 
 | Namespace | reached | narrated+catalogued+classified | remaining | % |
 |---|---:|---:|---:|---:|
-| `<global>` | 2910 | 2903 | 7 | 99.8% |
+| `<global>` | 2910 | 2905 | 5 | 99.8% |
 | `GameEvent` | 180 | 180 | 0 | 100.0% |
 | `Platform` | 157 | 150 | 7 | 95.5% |
 | `Twitch` | 110 | 110 | 0 | 100.0% |
@@ -2541,13 +2541,11 @@ code, client-shared helpers. Cross-check against `residuals.md` before acting.)
 | `PlayerStateEventData` | Services.Analytics.Events | 6 |
 | `PlayerInventoryData` | Services.Analytics.Events | 6 |
 | `ToolBeltUsageEventData` | Services.Analytics.Events | 6 |
-| `ConsoleCmdLogChunkGenerationDebugInfo` | <global> | 6 |
 | `SessionGrouping` | Platform.EOS | 4 |
 | `LoggerEventData` | Services.Analytics.GameLog | 4 |
 | `EngagedEnemyData` | Services.Analytics.Events | 4 |
 | `SessionsGroup` | Platform.EOS | 4 |
 | `SessionsResult` | Platform.EOS | 3 |
-| `MinEventActionDamage` | <global> | 3 |
 | `QuestRewardEventData` | Services.Analytics.Events | 3 |
 | `EnumBoxCache`1` | <global> | 3 |
 | `ItemValueExtensions` | <global> | 2 |
@@ -2574,6 +2572,7 @@ narrative doc moves it to **narrated**.
 | Type | Namespace | methods |
 |---|---|---:|
 | `ConsoleCmdSignEditorDebug` | <global> | 7 |
+| `MinEventActionDamage` | <global> | 3 |
 
 ## Classified reached types (narrate these to reach 100% narration)
 

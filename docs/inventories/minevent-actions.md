@@ -1,4 +1,4 @@
-# MinEvent action catalog (V3.4.0)
+# MinEvent action catalog (V3.5.0)
 
 **Kind:** per-leaf behavioral catalog (name -> function, derived from class name/base/code signals; no bodies).  
 **Framework:** [`../content/minevents.md`](../content/minevents.md) owns the contract; this describes each `MinEventActionBase` leaf.  
@@ -7,7 +7,7 @@
 
 Every `MinEventActionBase` subclass (triggered effect: add buff, modify stat/cvar, spawn, sound, ...). Dispatch: [minevents.md](../content/minevents.md).
 
-**71 leaves.**
+**72 leaves.**
 
 | Leaf | Function | base | key methods |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Every `MinEventActionBase` subclass (triggered effect: add buff, modify stat/cva
 | `MinEventActionBuffModifierBase` | Buff Modifier Base (Warning: Invalid "Buffs.xml" configuration. User has specified weights outside of range 0-1 and fireOneBuff="false" or missing. When fireOneBuff="false", the weights represent probabilities between 0-1 for the buffs to be added.) | MinEventActionTargetedBase | ParseXmlAttribute,ParseXMLPostProcess,Remove |
 | `MinEventActionCVarLogValue` | CVar Log Value | MinEventActionTargetedBase | Execute,ParseXmlAttribute |
 | `MinEventActionCallGameEvent` | Call Game Event | MinEventActionTargetedBase | Execute,ParseXmlAttribute |
+| `MinEventActionDamage` | Damage | MinEventActionTargetedBase | Execute,ParseXmlAttribute |
 | `MinEventActionExplode` | Explode | MinEventActionTargetedBase | Execute,ParseXmlAttribute |
 | `MinEventActionFadeOutSound` | Fade Out Sound | MinEventActionSoundBase | Execute |
 | `MinEventActionGetBuffDuration` | Get Buff Duration | MinEventActionTargetedBase | CanExecute,Execute,ParseXmlAttribute |

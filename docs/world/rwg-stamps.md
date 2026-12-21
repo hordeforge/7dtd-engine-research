@@ -6,11 +6,11 @@ other half: the stamp file format, the pixel loop, and what the destination valu
 a reimplementation has to reproduce bit for bit, so the arithmetic is written out rather than
 described.
 
-**Provenance, read this first.** Every IL claim below was read from the only 7DTD assembly on the
-authoring host, the **V3.3.0 b18 client** `Assembly-CSharp.dll` in
-`7DaysToDie_Data/Managed/`. The studied pin is **V3.4.0 b10**, which was not available, so treat
-each claim as a cross-build read: the shape and arithmetic are what a later `V3.4.0 b10` pass
-confirms, and the corpus's own `GenerateTerrainTiles` pin (IL=385, §3.2 of `world-generation.md`)
+**Provenance, read this first.** Every IL claim below was read from the **V3.3.0 b18 client**
+`Assembly-CSharp.dll` in `7DaysToDie_Data/Managed/`. The studied pin is **V3.5.0 b16**; the
+Steam client remains V3.4.0 b10 and was not re-extracted, so treat each claim as a cross-build
+read: the shape and arithmetic are what a later `V3.5.0 b16` pass confirms, and the corpus's own
+`GenerateTerrainTiles` pin (IL=385, §3.2 of `world-generation.md`)
 matches this client body instruction for instruction, which is why the read is worth publishing
 rather than discarding. `GenerateTerrainFromTiles` (IL=283) and `GetTerrainProperties` (IL=144)
 pinned in `world-generation.md` 3.2 agree with the bodies here line for line.

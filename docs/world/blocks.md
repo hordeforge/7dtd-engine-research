@@ -1,4 +1,4 @@
-# Block framework (dedicated V3.4.0)
+# Block framework (dedicated V3.5.0)
 
 **Owns:** the `Block` base contract (the virtual-call surface every block type
 overrides), the `BlockValue` packed voxel word, the block-change / damage /

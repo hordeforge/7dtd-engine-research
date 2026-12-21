@@ -1,4 +1,4 @@
-# SDCS: skinned character system, archetypes and armor authoring (V3.4.0)
+# SDCS: skinned character system, archetypes and armor authoring (V3.5.0)
 
 **Owns:** the **S**kinned **D**ynamic **C**haracter **S**ystem: the archetype data
 model, the three XML/asset contracts a modder authors against (`items.xml` `SDCS`

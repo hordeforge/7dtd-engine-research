@@ -23,14 +23,16 @@ netpackages / surface / full sets. Full table: docs INDEX.
 
 ### Version policy: latest release only
 
-These dumps track the **latest stock release**, currently **V3.4.0 b10**. When
+These dumps track the **latest stock release**, currently **V3.5.0 b16**. When
 the game updates, regenerate every set against the new dedicated
 `Assembly-CSharp.dll` and delete the previous version's sets in the same change,
 so there is only ever one corpus and a citation cannot silently refer to an old
 one.
 
-The V3.3.0 and V3.2.0 sets are retained through the b18→b10 and 3.2.0→3.3.0
-diffs (evidence in [`changelog-3.3.0.md`](../docs/releases/changelog-3.3.0.md) and
+The V3.4.0, V3.3.0 and V3.2.0 sets are retained through the b10→b16, b18→b10 and
+3.2.0→3.3.0 diffs (evidence in
+[`changelog-3.4.0.md`](../docs/releases/changelog-3.4.0.md),
+[`changelog-3.3.0.md`](../docs/releases/changelog-3.3.0.md) and
 [`changelog-3.2.0.md`](../docs/releases/changelog-3.2.0.md)) and are expected to be
 deleted once those deltas are absorbed. The V3.1.0 sets were removed on
 2026-10-24 and the V3.0.1 sets on 2026-08-06. Assemblies no longer installed
@@ -41,14 +43,14 @@ Regenerate with the dedicated assembly path in `$ASM`:
 
 ```sh
 ASM=".../7 Days to Die Dedicated Server/7DaysToDieServer_Data/Managed/Assembly-CSharp.dll"
-mono tools/bin/DumpNetPackages.exe "$ASM" il/netpackages-v3.4.0
-mono tools/bin/DumpType.exe "$ASM" il/netpackages-v3.4.0 \
+mono tools/bin/DumpNetPackages.exe "$ASM" il/netpackages-v3.5.0
+mono tools/bin/DumpType.exe "$ASM" il/netpackages-v3.5.0 \
      EntityCreationData ItemValue ItemStack BlockChangeInfo
-mono tools/bin/FullSurface.exe "$ASM" il/surface-v3.4.0
-mono tools/bin/DumpAll.exe     "$ASM" il/full-v3.4.0
+mono tools/bin/FullSurface.exe "$ASM" il/surface-v3.5.0
+mono tools/bin/DumpAll.exe     "$ASM" il/full-v3.5.0
 for t in DumpDediComplete DumpDeep DumpDeeper DumpGaps DumpFrameEntries \
          DumpLoopComplete DumpOptScan DumpTerrain DumpRealEarthSurfaces; do
-  mono "tools/bin/legacy/$t.exe" "$ASM" "il/<set>-v3.4.0"
+  mono "tools/bin/legacy/$t.exe" "$ASM" "il/<set>-v3.5.0"
 done
 ```
 
@@ -102,6 +104,8 @@ Bundle paths below are relative to the client install's
 | `weather-particles/effect-textures/` | `effects_assets_all.bundle`, `p_dust_storm` Texture2D PNG (class 28). See [weather particles](../docs/gameplay/weather-environment.md#7-a-groups-particleeffect-read-from-the-shipped-prefab). | V3.4.0 b10 client, verified by byte match |
 | `weather-particles/effect-textures-json/` | `effects_assets_all.bundle`, `Snowstorm_sunlit` Material JSON (class 21), whose `_MainTex` references the same texture. | V3.4.0 b10 client, verified by byte match |
 
+The Steam client remains V3.4.0 b10 and was not re-extracted for the V3.5.0 pin,
+so the client-sourced rows above keep the last known V3.4.0 b10 build.
 The archived extracts match both the CAB and the sidecar in an earlier stock
 extraction cache whose manifest records the source bundle path. The available
 cache manifest does not record the game build. For terrain and weather,

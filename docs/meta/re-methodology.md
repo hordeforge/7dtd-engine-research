@@ -48,22 +48,22 @@ visible:
 mono bin/Census.exe "$ASM"
 ```
 
-**Live pin (V3.2.0 b10)** from `tools/data/stock_facts.json` / `Census.exe`
+**Live pin (V3.5.0 b16)** from `tools/data/stock_facts.json` / `Census.exe`
 (regenerate after any game update with `make stock-sync`):
 
-| Metric | V3.2.0 live | V3.1.0 (historical) | V3.0.1 baseline (historical) |
+| Metric | V3.5.0 live | V3.1.0 (historical) | V3.0.1 baseline (historical) |
 |---|---:|---:|---:|
-| Top-level types | **4426** | 4414 | 4401 |
-| Methods with body (top-level) | **44277** | 44107 | 43901 |
-| All types (incl nested) | **7451** | 7432 | 7413 |
-| `NetPackage*` types (excl `NetPackageManager`) | **195** | 193 | 193 |
-| `GameManager.gmUpdate` IL | **631** | 631 | 631 |
-| `WorldState.SaveLoad(Stream)` IL | **926** | 926 | 884 |
+| Top-level types | **4487** | 4414 | 4401 |
+| Methods with body (top-level) | **44946** | 44107 | 43901 |
+| All types (incl nested) | **7585** | 7432 | 7413 |
+| `NetPackage*` types (excl `NetPackageManager`) | **194** | 193 | 193 |
+| `GameManager.gmUpdate` IL | **638** | 631 | 631 |
+| `WorldState.SaveLoad(Stream)` IL | **922** | 926 | 884 |
 | Sim rate (`GameTimer`) | **20 Hz** | 20 Hz | 20 Hz |
 | `CurrentSaveVersion` | **23** | 23 | (see save-region) |
 
 A changed count is the first signal that a doc, not the game, is now wrong.
-Do not quote the historical V3.1.0/V3.0.1 columns as "live dedi" after the 3.2 retarget.
+Do not quote the historical V3.1.0/V3.0.1 columns as "live dedi" after the 3.5.0 retarget.
 
 ### Mention depth: how thin is one "narrated" credit
 
@@ -207,7 +207,7 @@ tools/parity/parity_diff.py parity_v3.0.1.json parity_exp.json   # added/removed
 call sequence, so a changed wire layout shows up as a changed call string even
 when the field names are stable. On a fresh checkout `drift-check.sh` compares every
 axis against committed baselines (`workspace/outputs/baseline/` for census,
-types, methods and enums; `workspace/outputs/parity/parity_v3.4.0.json` for wire),
+types, methods and enums; `workspace/outputs/parity/parity_v3.5.0.json` for wire),
 so the first `make drift` reports a real verdict; the machine-local
 `BASELINE_DIR` wins while it holds a snapshot of the DLL in hand. It records
 that DLL's sha256 in `source.sha256` beside the snapshot, and a baseline stamped
@@ -318,12 +318,14 @@ install activity, not depot content). Build ids come from the client's
 the log rotates. SteamDB is not a route for this: it has no API and 403s
 scripted clients.
 Committed baselines make the first two lenses free on the next patch:
-`workspace/outputs/parity/parity_b18.json` / `parity_v3.4.0.json` are the
-`ParitySurface` snapshots for the two builds on disk (`parity_diff.py` finds 2
-packages added, none removed or changed wire, which is the b18 to V3.4.0 wire
-claim), and `workspace/outputs/diffs/b18-to-v3.4.0-20261105.md` is the full
-eight-lens report for the same pair. `parity_b10.json`, `parity_b9.json` and the
-b10 to V3.3.0 and b9 to b10 reports are kept beside them as history.
+`workspace/outputs/parity/parity_v3.4.0.json` / `parity_v3.5.0.json` are the
+`ParitySurface` snapshots for the two builds on disk (`parity_diff.py` finds 0
+packages added or removed and 1 wire-changed package, `NetPackageAddRemoveBuff`,
+which is the V3.4.0 to V3.5.0 wire claim), and
+`workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md` is the full eight-lens
+report for the same pair. `parity_b18.json`, `parity_b10.json`, `parity_b9.json`
+and the b18 to V3.4.0, b10 to V3.3.0 and b9 to b10 reports are kept beside them
+as history.
 
 
 ## 5c. Stock facts pin (hardcodes across docs + products)
