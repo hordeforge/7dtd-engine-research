@@ -259,7 +259,7 @@ round-trip tool decodes every one):**
 - `dynamicSpawnerState`: version u8 1 + bool currentSpawnerActive
   (`SpawnManagerDynamic.Write` IL=21; the universal 2-byte `01 00`).
 - `sleeperVolumes`: i32 count + per volume (key id i32 + `SleeperVolume.Write`
-  IL=332: version u8 21, groupName string, groupId i16, spawnCountMin/Max i16,
+  IL=328: version u8 21, groupName string, groupId i16, spawnCountMin/Max i16,
   BoxMin/Max 6xi32, respawnTime u64, numSpawned i32, literal i32 0, gameStage
   i32, empty string, literal i32 0, ticksUntilDespawn i32, flags u16
   (isQuestExclude 1 | isPriority 2 | isSpawning 4 | wasCleared 8), flags i32
@@ -1253,7 +1253,7 @@ the sections above. The platform cloud-save backend is native (residual).
   parses every decompressed `Chunk.save` body byte-exactly: layers, maps, all 6
   channels, volumes, insideDevices). New pins in §2: `PooledBinaryWriter.Write(Byte[])`
   (IL=14) writes maps **raw with no length prefix**; exact map sizes 256/256/32/256/1536
-  (topsoil 32 for version > 41, biome intensities 1536) from `Chunk.read` IL=779;
+  (topsoil 32 for version > 41, biome intensities 1536) from `Chunk.read` IL=767;
   `ChunkBlockLayer.Write` IL=36 and `ChunkBlockChannel.Write` IL=120 serialization
   shapes (1 flag byte per band, bpv table light/density/stability 1, damage/water 2,
   textures 6); `SavedInWorldTicks` set *after* write (first save carries 0). ~1390

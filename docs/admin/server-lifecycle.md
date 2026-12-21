@@ -16,7 +16,7 @@ shutdown.
 
 ## 1. Boot sequence (state machine)
 
-**`GameEntrypoint.FirstFrameInit()` (IL=65)** runs before `StartGame`:
+**`GameEntrypoint.FirstFrameInit()` (IL=80)** runs before `StartGame`:
 cursor off, main-thread ref, `PlatformOptimizations.Init`;
 `HasPrefCollisions()` (IL=53: any `EnumGamePrefs` name that also exists as a
 `LaunchPref` → "Name collision between LaunchPref ... and GamePref ..." error
@@ -632,7 +632,7 @@ managers.
    `myPlayerId = -1`, per non-primary UI: XUi shutdown, entities removed, UIs
    destroyed; `ModManager.GameEnded()`; main menu re-open.
 7. **World teardown:** `PrefabLODManager.Cleanup`; light/sky/weather/water/sleeper/
-   POI-tool managers cleaned; `World.UnloadWorld(true)` (IL=62:
+   POI-tool managers cleaned; `World.UnloadWorld(true)` (IL=63:
    `WorldEnvironment.Cleanup` + destroy, `ChunkCluster.Cleanup` + null,
    `UnloadEntities(all, force)`, `EntityFactory.Cleanup`, selection categories
    cleared, `DecoManager.OnWorldUnloaded` + `Block.OnWorldUnloaded`) +
@@ -874,14 +874,14 @@ Every DTO derives from `BaseEventData`, so each payload also carries
 
 | Event (schema version) | DTO | Send site | On dedicated | Notable payload |
 |---|---|---|---|---|
-| `server_start` (3) | `ServerStartEventData` | `GameManager::LogServerStartEventAnalytics` IL=265, called from boot | yes | server id/save, timestamp, `ServerType` (Dedicated/Listen/Offline), sandbox seed, sandbox-settings delta, world name, ~25-pref `GeneralSettings` dict, truncated mod list |
+| `server_start` (3) | `ServerStartEventData` | `GameManager::LogServerStartEventAnalytics` IL=271, called from boot | yes | server id/save, timestamp, `ServerType` (Dedicated/Listen/Offline), sandbox seed, sandbox-settings delta, world name, ~25-pref `GeneralSettings` dict, truncated mod list |
 | `player_join_server` (3, was 2) | `PlayerJoinServerEventData` | `<LogPlayerJoinServerEventAnalyticsCoroutine>d__168`, started from `GameManager::PlayerId` IL=162 (no dedicated gate, so this is the dedicated send site). `LogServerStartEventAnalytics` also starts it, but only inside `if (!IsDedicatedServer)` (IL_037B) | yes, once per player | server/save id, join timestamp, online players, join source, local mods, `HasModifiedXML`, elapsed player time, in-game days, character level, deaths, personal game stage (modified and unmodified), `GameStagesJson`, total mods. The b18 DTO drops `ElapsedWorldSaveTime` |
-| `player_death` (2) | `PlayerDeathEventData` | `EntityPlayer::Kill` IL=378, `LogEvent` at IL_04E9, guarded only by `IsEditingOrPlaytesting` | yes, per player death | position, biome id/name, POI id/name, cause of death + provider id, damage taken, engaged foes, active (debuff) conditions, health/food/water/stamina/temperature, and **the player's inventory**: toolbelt, bag and equipment as item name, quantity, slot, durability, encumbered flag |
-| `quest_added` (3) | `QuestAddedEventData` | `Quest::StartQuest` IL=601, `LogEvent` at IL_071D | yes | quest id/name/group/category/tier/tags, instance id, add source, giver entity id, owner provider id, assignable POI, objective and completed counts |
+| `player_death` (2) | `PlayerDeathEventData` | `EntityPlayer::Kill` IL=414, `LogEvent` at IL_04E9, guarded only by `IsEditingOrPlaytesting` | yes, per player death | position, biome id/name, POI id/name, cause of death + provider id, damage taken, engaged foes, active (debuff) conditions, health/food/water/stamina/temperature, and **the player's inventory**: toolbelt, bag and equipment as item name, quantity, slot, durability, encumbered flag |
+| `quest_added` (3) | `QuestAddedEventData` | `Quest::StartQuest` IL=606, `LogEvent` at IL_071D | yes | quest id/name/group/category/tier/tags, instance id, add source, giver entity id, owner provider id, assignable POI, objective and completed counts |
 | `quest_progression` (4) | `QuestProgressionEventData` | `Quest::refreshQuestCompletion` IL=228, `LogEvent` at IL_0160 | yes | quest identity, progress type, objective type and parameters |
 | `quest_removed` (2) | `QuestRemovedEventData` | `Quest::CloseQuest` IL=522, two sites (IL_0080 and IL_0644) | yes | quest identity, owner provider id, remove reason |
-| `equipment_usage` (0) | `EquipmentUsageEventData` | `Equipment::LogEquipmentUsageEvent` IL=311, `LogEvent` at IL_0342 | **no** | returns immediately unless `m_entity is EntityPlayerLocal`, and a dedicated server has no local player |
-| `heartbeat` (5) | `HeartbeatEventData` | `ConnectionManager::Update` IL=213 | **no** | `IsDedicatedServer` early-out, see 7.4 |
+| `equipment_usage` (0) | `EquipmentUsageEventData` | `Equipment::LogEquipmentUsageEvent` IL=317, `LogEvent` at IL_0342 | **no** | returns immediately unless `m_entity is EntityPlayerLocal`, and a dedicated server has no local player |
+| `heartbeat` (5) | `HeartbeatEventData` | `ConnectionManager::Update` IL=263 | **no** | `IsDedicatedServer` early-out, see 7.4 |
 
 `login`, `hardware_info`, `challenge_claimed`, `challenge_completed`,
 `cosmetic_usage` and `dlc_ownership` exist in the same table; their b18 send sites
@@ -967,7 +967,7 @@ The new server-side sends are the ones in 7.2.
   `ConnectionManager.Update` 231 -> 213 IL).
 - **2026-08-11:** PPD wire IL re-verified: Write(BinaryWriter) IL=205, Write(XmlElement) IL=313, Read IL=167, ReadXML IL=587, AddQuestPosition IL=52, RemovePositionsForQuest IL=49, UpdatePositionFromEntity IL=21, ShowBedrollOnMap IL=35, IsAlly IL=8/13, GetLandProtectionBlock IL=21 / Blocks IL=9, RemoveLandProtectionBlock IL=6, Update IL=13, get_MostRecentBackpackPosition IL=18, PPL Write IL=73 / Read IL=72 / ReadXML IL=153 / Write(path) IL=44, LogServerStartEventAnalytics IL=261, loadStaticData IL=6 (exact).
 - **2026-08-11:** Land-claim IL re-verified: VisiblityCheck IL=48, GetLandClaimOwner IL=119/88, IsEmptyPosition IL=117, IsMyLandClaimInChunk IL=116, IsMyLandProtectedBlock IL=8/119, GetPrimaryPlayerId IL=11, IsRandomWorld IL=19, get_OfflineHours/get_OfflineMinutes IL=14, get_HasBedrollPos IL=8, ClearBedroll IL=37, AddLandProtectionBlock IL=11, ProcessBackpacks IL=21, TryUpdateBackpackPosition IL=19 (exact).
-- **2026-08-11:** Shutdown IL re-verified: PlayerDisconnected IL=76, NetPackagePlayerDisconnect.ProcessPackage IL=9, HandlePersistentPlayerDisconnected IL=19, Disconnect IL=129, SaveAndCleanupWorld IL=499, GameStateManager.EndGame IL=13, ShutdownMultiplayerServicesNow IL=33, AuthorizationManager.ServerStop IL=22, World.UnloadWorld IL=62, World.Cleanup IL=162, NetPackageLandClaimRepair.ProcessPackage IL=33 (exact).
+- **2026-08-11:** Shutdown IL re-verified: PlayerDisconnected IL=76, NetPackagePlayerDisconnect.ProcessPackage IL=9, HandlePersistentPlayerDisconnected IL=19, Disconnect IL=129, SaveAndCleanupWorld IL=499, GameStateManager.EndGame IL=13, ShutdownMultiplayerServicesNow IL=33, AuthorizationManager.ServerStop IL=22, World.UnloadWorld IL=63, World.Cleanup IL=162, NetPackageLandClaimRepair.ProcessPackage IL=33 (exact).
 - **2026-08-11:** Name/land-claim IL re-verified: AutoFixNameCollisions IL=58, FixNameCollisions IL=197, GetLandProtectionBlockOwner IL=8, PlaceLandProtectionBlock IL=47, RemoveExtraLandClaims IL=50, RemoveLandProtectionBlock IL=45, CleanupPlayers IL=113, NetworkCloneRelevantForPlayer IL=80, SavePersistentPlayerData IL=12, AuthorizationManager.Authorize IL=47 (exact).
 - **2026-08-11:** GameManager save IL re-verified: PlayerSpawnedInWorld IL=127, SaveWorld IL=7, SaveLocalPlayerData IL=46, DoSpawn IL=24, GetPersistentPlayerList IL=3, TriggerSendOfLocalPlayerDataFile IL=5, doSendLocalPlayerData IL=25, doSendLocalInventory IL=40, IsSafeToDisconnect IL=27, CalculatePersistentPlayerCount IL=64, EntityPlayer.Respawn IL=10, InitBreadcrumbs IL=6, GetBreadcrumbPos IL=27, SetPrefabsAroundNear IL=26, NetPackagePlayerId.Process IL=11, NetPackagePlayerSpawnedInWorld.Process IL=47, GameUtils.GetViewDistance IL=10 (exact).
 - **2026-08-11:** Boot IL re-verified: FirstFrameInit IL=65, HasPrefCollisions IL=53, InitCommandLine IL=85, <startGameCo>d__138.MoveNext IL=378, GameStateManager.OnUpdateTick IL=198, nextRound IL=29, SetBloodMoonDay IL=13, InitGame IL=50, ModeGamePref ctor IL=22, GameMode.StartRound IL=4 (Survival/Creative/EditWorld), Deathmatch IL=62, ZombieHorde IL=53, GameModeAbstract.Init IL=205, Survival Init IL=41 / MP IL=38 / SP IL=50 / PvP IL=34 (exact).

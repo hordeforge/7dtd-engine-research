@@ -54,15 +54,15 @@ UTC: 2026-07-16 10:27:14Z
 - `PersistentPlayerList::Write(BinaryWriter)` IL=73
 - `PersistentPlayerList::Write(String)` IL=44
 - `WorldState::SaveLoad(String,Boolean,Boolean,Boolean)` IL=76
-- `WorldState::SaveLoad(Stream,Boolean,Boolean,Boolean)` IL=926
+- `WorldState::SaveLoad(Stream,Boolean,Boolean,Boolean)` IL=922
 - `WorldState::Save(String)` IL=21
 - `WorldState::Save(Stream)` IL=7
 - `WorldState::SaveLoad(String,Boolean,Boolean,Boolean)` IL=76
-- `WorldState::SaveLoad(Stream,Boolean,Boolean,Boolean)` IL=926
+- `WorldState::SaveLoad(Stream,Boolean,Boolean,Boolean)` IL=922
 - `WorldState::Load(String,Boolean,Boolean,Boolean)` IL=102
 - `WorldState::<Load>g__DoExtraBackup|33_0(String,<>c__DisplayClass33_0&)` IL=23
 - `WorldState::SaveLoad(String,Boolean,Boolean,Boolean)` IL=76
-- `WorldState::SaveLoad(Stream,Boolean,Boolean,Boolean)` IL=926
+- `WorldState::SaveLoad(Stream,Boolean,Boolean,Boolean)` IL=922
 - no method `IChunkProvider::*Update*`
 - no method `IChunkProvider::*SaveRandomChunks*`
 - `ChunkProviderGenerateWorld::updateDecosAllowedForChunk(Chunk,Chunk,Chunk)` IL=306
@@ -88,7 +88,7 @@ UTC: 2026-07-16 10:27:14Z
 - `NetEntityDistribution::Remove(Entity,EnumRemoveEntityReason)` IL=48
 - `ProtocolManager::Update()` IL=35
 - `ProtocolManager::LateUpdate()` IL=35
-- `SdtdConsole::Update()` IL=60
+- `SdtdConsole::Update()` IL=64
 - `LoadManager::Update()` IL=56
 - `LoadManager::UpdateRequest(LoadTask)` IL=15
 - `PlatformManager::Update()` IL=42
@@ -133,7 +133,7 @@ UTC: 2026-07-16 10:27:14Z
 - `GameObjectPool::FrameUpdate()` IL=193
 - `MeshDataManager::LateUpdate()` IL=5
 - `MeshDataManager::LateUpdate()` IL=5
-- `ThreadManager::UpdateMainThreadTasks()` IL=64
+- `ThreadManager::UpdateMainThreadTasks()` IL=72
 - `ThreadManager::add_LateUpdateEv(Action)` IL=18
 - `ThreadManager::remove_LateUpdateEv(Action)` IL=18
 - `ThreadManager::LateUpdate()` IL=7
@@ -162,16 +162,16 @@ UTC: 2026-07-16 10:27:14Z
 - `GameEventManager::HandleBlockUpdates(Single)` IL=53
 - `GameEventManager::SendBlockDamageUpdate(Vector3i)` IL=32
 - `GameEventManager::HandleEventFlagUpdates(Single)` IL=58
-- `GameEventManager::HandleFlagBuffUpdates(GameEventFlagTypes,Single)` IL=69
+- `GameEventManager::HandleFlagBuffUpdates(GameEventFlagTypes,Single)` IL=70
 - `GameEventManager::UpdateBossGroupType(Int32,BossGroupTypes)` IL=54
 - `GameEventManager::HandleBossGroupUpdates(Single)` IL=66
 - `GameEventManager::UpdateCurrentBossGroup(EntityPlayerLocal)` IL=95
 - `GameEventManager::HandleSpawnUpdates(Single)` IL=148
 - `GameEventManager::HandleActionUpdates()` IL=79
-- `VehicleManager::Update()` IL=297
+- `VehicleManager::Update()` IL=287
 - `VehicleManager::UpdateVehicleWaypoints()` IL=22
 - `VehicleManager::UpdateVehicleWaypointsForPlayer(Int32)` IL=69
-- `DroneManager::Update()` IL=305
+- `DroneManager::Update()` IL=295
 - `DroneManager::UpdateWaypointsForAllPlayers()` IL=22
 - `DroneManager::UpdateWaypointsForPlayer(Int32)` IL=96
 - `TurretTracker::Update()` IL=45
@@ -238,7 +238,7 @@ UTC: 2026-07-16 10:27:14Z
 - `EnvironmentAudioManager::UpdateValueTrigger` IL=117
 - `AudioSourceLifetimeSwitch::Update` IL=81
 - `XUiC_OptionsAudio::<initEosVoiceDeviceOptions>g__UpdateVoiceDeviceLists|9_12` IL=34
-- `MumblePositionalAudio::Update` IL=102
+- `MumblePositionalAudio::Update` IL=104
 - `Audio.Manager::FrameUpdate` IL=1
 
 ## AIDirector ComponentsTick callees
@@ -272,7 +272,7 @@ UTC: 2026-07-16 10:27:14Z
 - `World::Save` IL=49
 - `World::SaveWorldState` IL=16
 - `WorldState::SaveLoad` IL=76
-- `WorldState::SaveLoad` IL=926
+- `WorldState::SaveLoad` IL=922
 - `WorldState::Save` IL=21
 - `` IL=502
 - `` IL=46
@@ -357,7 +357,7 @@ UTC: 2026-07-16 10:27:14Z
 ### ConnectionManager::LateUpdate IL=4
 - 1x `ProtocolManager::LateUpdate`
 
-### SdtdConsole::Update IL=60
+### SdtdConsole::Update IL=64
 - 3x `List`1::get_Item`
 - 1x `List`1::get_Count`
 - 1x `Monitor::Enter`

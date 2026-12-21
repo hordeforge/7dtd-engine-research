@@ -160,7 +160,7 @@ Documentation only. No game IL redistribution as product.
 - dumped `AStarPathFinderThread::GetPath(Int32)` IL=35
 - dumped `EntityAlive::FindPath(Vector3,Single,Boolean,EAIBase)` IL=49
 - dumped `EntityAlive::CheckDespawn()` IL=198
-- dumped `EntityAlive::updateCurrentBlockPosAndValue()` IL=341
+- dumped `EntityAlive::updateCurrentBlockPosAndValue()` IL=342
 - dumped `EntityAlive::CanSee(Vector3)` IL=62
 - dumped `EntityAlive::CanSeeStealth(Single,Single)` IL=21
 - dumped `EntityAlive::CanSee(EntityAlive)` IL=5
@@ -176,7 +176,7 @@ Documentation only. No game IL redistribution as product.
 - dumped `World::GetEntitiesInBounds(Type,Bounds,List`1)` IL=69
 - dumped `World::ClipBoundsMove(Entity,Bounds,Vector3,Vector3,Single)` IL=573
 - dumped `World::AddFallingBlocks(IList`1)` IL=18
-- dumped `World::AddFallingBlock(Vector3i,Boolean)` IL=38
+- dumped `World::AddFallingBlock(Vector3i,Boolean)` IL=36
 - dumped `World::GroupFallingBlocks()` IL=292
 - dumped `NetEntityDistributionEntry::updatePlayerList(List`1)` IL=509
 - dumped `NetEntityDistributionEntry::updatePlayerEntity(EntityPlayer)` IL=222
@@ -191,7 +191,7 @@ Documentation only. No game IL redistribution as product.
 - dumped `AIDirector::ComponentsTick(Double)` IL=21
 - dumped `AIHordeSpawner::Tick(Double)` IL=228
 - dumped `SleeperVolume::Tick(World)` IL=137
-- dumped `SleeperVolume::UpdateSpawn(World)` IL=516
+- dumped `SleeperVolume::UpdateSpawn(World)` IL=507
 - dumped `SleeperVolume::DespawnAndReset(World)` IL=6
 - dumped `SleeperVolume::Despawn(World)` IL=48
 - dumped `SleeperVolume::CheckTouching(World,EntityPlayer)` IL=165
@@ -229,10 +229,10 @@ Documentation only. No game IL redistribution as product.
 - dumped `ConnectionManager::FlushClientSendQueues()` IL=28
 - dumped `PowerManager::SetTileEntityUpdate(TileEntityPoweredBlock,Boolean)` IL=14
 - dumped `PowerManager::Update()` IL=106
-- dumped `VehicleManager::Update()` IL=297
+- dumped `VehicleManager::Update()` IL=287
 - dumped `VehicleManager::UpdateVehicleWaypoints()` IL=22
 - dumped `VehicleManager::UpdateVehicleWaypointsForPlayer(Int32)` IL=69
-- dumped `DroneManager::Update()` IL=305
+- dumped `DroneManager::Update()` IL=295
 - dumped `DroneManager::UpdateWaypointsForAllPlayers()` IL=22
 - dumped `DroneManager::UpdateWaypointsForPlayer(Int32)` IL=96
 - dumped `<FindPaths>d__8::MoveNext` IL=87

@@ -91,6 +91,9 @@ def main() -> int:
             if not fn.endswith(".md"):
                 continue
             p = os.path.join(root, fn)
+            rel = os.path.relpath(p, DOCS)
+            if rel.startswith("releases" + os.sep) and fn.startswith("changelog-"):
+                continue  # historical release changelogs record earlier builds
             text = Path(p).read_text(encoding="utf-8", errors="replace")
             lines = text.splitlines()
             for no, ls in enumerate(lines):

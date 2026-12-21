@@ -156,7 +156,7 @@ the boundary to `id` 8.
 
 Grade for the *sampling*: **verified** from IL. The layer a face reads is
 `uvTexRect.index + BlockShapeNew::ComputeTaIndexOffsFor(...)`, added at every
-call site in `BlockShapeNew::renderFace` (IL=2291, the additions at
+call site in `BlockShapeNew::renderFace` (IL=2276, the additions at
 IL_0846..IL_0A3F). That helper (IL=67) is the whole rule:
 
 ```text

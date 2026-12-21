@@ -967,7 +967,7 @@ heights `cRoadHighwayMaxStepH` = **11** / `cRoadCountryMaxStepH` = **12**.
   geometry over a `NativeArray`), the closed node bookkeeping for the
   pathfinding pass.
 - `TownPlanner.SpawnPrefabs` -> `Township.SpawnPrefabs` -> per street tile
-  `StreetTile.SpawnMarkerPartsAndPrefabs` (IL=1410): picks district-appropriate
+  `StreetTile.SpawnMarkerPartsAndPrefabs` (IL=1397): picks district-appropriate
   prefabs (`PrefabManager.GetPrefabWithDistrict`, scoring + density budget) and
   recursively resolves **POI markers** (§6): `PrefabData.POIMarkers` rotated
   with the instance (`RotatePOIMarkers`), `POISpawn` markers spawn attached

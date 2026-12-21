@@ -134,7 +134,7 @@ Closed in recent sessions (still optional, not required for A+B):
 | EntityStats waitTicks phase machine | entity-stats §1.1 |
 | EntityBuffs.Tick IL=179 | buffs §2 |
 | BloodMoonComponent.Tick parties | spawning blood-moon section |
-| ItemActionEat.consume IL=154 | items §4.2 |
+| ItemActionEat.consume IL=163 | items §4.2 |
 | TickEntities slice formula exact | loop-gmupdate §5.1 |
 | ServerConsoleCommand 6-step path | console-commands §2 |
 | AddLevelExp IL=161 order | progression §2 |
@@ -310,7 +310,7 @@ Closed in recent sessions (still optional, not required for A+B):
 | updatePauseState save-on-pause + pause apply | loop-gmupdate.md Phase A2 |
 | PlayerDisconnected path + MemoryPools.Cleanup + reason 2 | [server-lifecycle.md](../admin/server-lifecycle.md) §3.2 |
 | Spawn-near-friend InForest biome gate = Forest/PineForest only | protocol.md post-spawn |
-| EAIManager.CopyPropertiesFromEntityClass IL=213 + ParseTasks IL=111 | entity-ai.md D8.7 |
+| EAIManager.CopyPropertiesFromEntityClass IL=199 + ParseTasks IL=111 | entity-ai.md D8.7 |
 | GetRandomSpawnPositionMinMaxToPosition IL=240 ring/disc sampler | [spawning.md](../gameplay/spawning.md) §6.1 |
 | GetSpawnWalkType IL=9 + GameUtils.GetViewDistance IL=10 | entity-ai.md D8.6 / server-lifecycle |
 | SetupEntityCreationData ECD builder + CreateEntity wrapper | [spawning.md](../gameplay/spawning.md) §7 |
@@ -318,7 +318,7 @@ Closed in recent sessions (still optional, not required for A+B):
 |  IL=244 custom commands + EntityPlayerLocal | entity-ai.md D8.6a |
 | PlayerSpawnedInWorld IL=127 full body (Died SetAlive, JoinedGame msg, waypoints) | [server-lifecycle.md](../admin/server-lifecycle.md) §3 |
 | EntityClass cctor prop-name table + GetActivationCommands IL=51 | inventories/entityclass-props.md / entity-ai D8.6a |
-| DynamicProperties.ParseData IL=82 + ParseKeyData IL=29 (k=v; pairs) | entity-ai.md D8.7 |
+| DynamicProperties.ParseData IL=75 + ParseKeyData IL=29 (k=v; pairs) | entity-ai.md D8.7 |
 | SendChunksToClients IL=216 body (cap 3/tick, reverse reloads, map pkgs) | [world-chunks.md](../world/world-chunks.md) §4.0a |
 | GameStats/GamePrefs index tables (82 + 317 rows) | inventories/gamestats-gameprefs.md |
 | Activation command defaults/reorder (grab, storage-after-heal/horn) | entity-ai.md D8.6a |

@@ -756,7 +756,7 @@ touches in passing:
   `QuestJournal.AddSharedQuestEntry`, and the server's `Party.ServerHandle*`
   leave/kick/disconnect paths purge them via `RemoveSharedQuestEntryByOwner`.
 
-**`NetPackageSharedQuest` wire (`SharedQuestData.write` IL=67, per-flag framing):**
+**`NetPackageSharedQuest` wire (`SharedQuestData.write` IL=79, per-flag framing):**
 the package body is `sharedByEntityID:i32` + `questEvent:u8`, then a
 `SharedQuestEvents` switch (`0 ShareQuest`, `1 RemoveQuest`,
 `2 AddSharedMember`, `3 RemoveSharedMember`):
@@ -1134,7 +1134,7 @@ pins the whole quest's POI.
 - `get_NeedsNPCSetPosition` is true only for RandomPOIGoto; `SetupTags` (IL=41)
   sets `NeedsNPCSetPosition` if any objective needs it.
 
-### `ObjectiveRandomPOIGoto::GetPosition` (IL=339)
+### `ObjectiveRandomPOIGoto::GetPosition` (IL=349)
 
 1. If `Quest.GetPositionData(out, POIPosition /*2*/)` is set (restart / journal
    reload path): recompute the center, `GetHeightAt`, set `position`, re-raise
@@ -1354,7 +1354,7 @@ usedPOILocations, player.entityId)` runs; on failure
   `GetClosestPOIToWorldPos`); the base `ObjectiveGoto::GetPosition` is IL=363.
   Numbers were real, class prefixes were not (caught by `test_il_citations`).
 - **2026-08-21:** New "Quest POI selection" section: Quest.SetupPosition IL=26, ObjectiveRandomPOIGoto.SetupPosition IL=9 / GetPosition IL=339, ObjectiveGoto.FinalizePoint IL=74, GetRandomPOINearWorldPos IL=193 / GetRandomPOINearTrader IL=65, ValidPrefabForQuest IL=156, GetClosestPOIToWorldPos IL=230, QuestEventManager GetPrefabsByDifficultyTier IL=63 / GetPrefabsForTrader IL=35 / SetupTraderPrefabList IL=80, PrefabListData ShuffleDifficulty IL=10, PrefabVolumeListAbs`2.get_AnyUsedEntry IL=24 (Use per parsed volume), Prefab.GetQuestTag IL=5 (Test_AllSet), objective SetupQuestTag tag map, EntityTrader offer-loop SetupPosition flow (exact).
-- **2026-08-11:** Shared/rally IL re-verified: ObjectiveRallyPoint.Current_BlockActivate IL=182, SharedQuestData.write IL=67, NetPackageSharedQuest.ProcessPackage IL=380, FailAllSharedQuests IL=46, FailAllActivatedQuests IL=45, QuestIsActive IL=36, FindQuest/FindCompletedQuest IL=37, FindActiveQuest IL=33/40, AddTraderPOI IL=33, HasTraderPOI IL=5, GetTraderList IL=12, TriggerQuest*Event IL=9, TriggerSharedQuestAddedEvent IL=13, QuestShareServer IL=37, NetPackagePartyQuestChange.ProcessPackage IL=83, NetPackageQuestGotoPoint.ProcessPackage IL=312, NetPackageQuestObjectiveUpdate.write IL=21, QuestClass.CreateQuest IL=147, CanActivate IL=26, GetCurrentHint IL=52, CheckCriteriaQuestGiver/CheckCriteriaOffer IL=29, ResetObjectives IL=18 (exact).
+- **2026-08-11:** Shared/rally IL re-verified: ObjectiveRallyPoint.Current_BlockActivate IL=182, SharedQuestData.write IL=79, NetPackageSharedQuest.ProcessPackage IL=380, FailAllSharedQuests IL=46, FailAllActivatedQuests IL=45, QuestIsActive IL=36, FindQuest/FindCompletedQuest IL=37, FindActiveQuest IL=33/40, AddTraderPOI IL=33, HasTraderPOI IL=5, GetTraderList IL=12, TriggerQuest*Event IL=9, TriggerSharedQuestAddedEvent IL=13, QuestShareServer IL=37, NetPackagePartyQuestChange.ProcessPackage IL=83, NetPackageQuestGotoPoint.ProcessPackage IL=312, NetPackageQuestObjectiveUpdate.write IL=21, QuestClass.CreateQuest IL=147, CanActivate IL=26, GetCurrentHint IL=52, CheckCriteriaQuestGiver/CheckCriteriaOffer IL=29, ResetObjectives IL=18 (exact).
 - **2026-08-11:** QuestJournal lifecycle IL re-verified: StartQuests IL=87, RefreshTracked IL=26, SetActivePositionData IL=32, HandlePartyRemoveQuest IL=77, RemoveAllSharedQuests IL=125, RemoveSharedQuestForOwner IL=53, AddQuestFactionPoint IL=34, GetQuestFactionMax IL=20, HasCraftingQuest IL=29, HasActiveQuestByQuestCode IL=30, GetObjectiveForQuest IL=43, GetCurrentFactionTier IL=46, GetTraderData IL=27, CheckRallyMarkerActivation IL=56, HandleRallyMarkerActivation IL=36 (exact).
 - **2026-08-11:** Objective/challenge IL re-verified: BaseObjective HandleCompleted/SetupObjective/SetupDisplay/SetupQuestTag IL=1, SetupActivationList IL=2, HandleVariables IL=15, AddModifier IL=14, DisableModifiers IL=21, CopyValues IL=55, ChallengeJournal StartChallenges IL=160 / ModifyValue IL=88 / HandleChallengeRedeemed IL=12 / GetNextChallenge IL=52 / EndChallenges IL=19 / ResetChallenges IL=30 / RemoveChallengesForGroup IL=38 / Write IL=103 / Read IL=176 / Clone IL=56, Challenge StartChallenge IL=55 / get_ReadyToComplete IL=17 / Write IL=43 / Read IL=60 (exact).
 - **2026-08-11:** Quest shared/event IL re-verified: GetSharedWithCount IL=9, GetSharedWithCountNotInRange IL=64, GetPositionData IL=18, GetLocationRect IL=44, ParseBindingVariables IL=106, GetVariableText IL=250, CheckIsQuestGiver IL=27, GiveRewardsLater IL=9, SetupSharedQuest IL=116, HandleQuestEvent IL=30, AddSharedKill IL=46, AddSharedLocation IL=30, HandleActivateListReceived IL=24, SetObjectivePosition IL=48, ResetToRallyPointObjective IL=75, AddQuestTag IL=7, AddReward IL=8, ParseVariable IL=39 (exact).

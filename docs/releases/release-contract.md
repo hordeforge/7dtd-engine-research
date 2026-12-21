@@ -156,9 +156,14 @@ new number.
   `scale = Range(0.6, 0.85)` with `rotation = Rand.Angle()`, both drawn **before** the biome and
   stamp lookups; the wet branch draws **outside** the world (`WorldSize + 40`, `-40`) rather than
   inward, and every range is half-open.
-**94 commits after `v3.4.0` (2026-11-05) as of 2026-12-21.** The build retarget this
+**96 commits after `v3.4.0` (2026-11-05) as of 2026-12-21.** The build retarget this
 section described is published under the tag and in
 [`release-v3.4.0.md`](release-v3.4.0.md); what follows is post-cut bookkeeping.
+
+- The stale IL size citations are brought to the V3.5.0 b16 assembly across the
+  narratives and inventories. `tools/tests/test_il_citations.py` verifies 2603
+  live claims there and skips the historical `docs/releases/changelog-*.md`
+  records.
 
 - The sandbox apply pass is mapped option by option:
   `docs/admin/sandbox-options.md` 5.1 carries a 165-row table for

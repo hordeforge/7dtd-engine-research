@@ -211,7 +211,7 @@ always; `BlockPoweredDoor` (IL=66) blocks when `!IsDoorOpen(meta)`; and
 modules of the tile entity override the base result when
 `OverridesPhysicalChecks` is set.
 
-**Sight twin: `Block.IsSeeThrough` (IL=61) and `IsCollideSight`.**
+**Sight twin: `Block.IsSeeThrough` (IL=62) and `IsCollideSight`.**
 `IsSeeThrough(world, pos, bv)` is the line-of-sight gate consumed by
 `Voxel.raycastNew` (two sites) and `Voxel.GetNextBlockHit` - it decides which
 blocks stop sight rays for AI / stealth. It mirrors the movement dispatch:
@@ -711,7 +711,7 @@ example `BlockActivateSwitch` sets meta bit 0 to "on" only when the trigger has
 no `TriggeredBy` wiring, then `World.SetBlock`s the result).
 
 **`.tts` layout (pinned from IL).** `Prefab.readTriggerData(PooledBinaryReader)`
-(IL=102, `Prefab.il.txt`) reads the section after the block payload:
+(IL=104, `Prefab.il.txt`) reads the section after the block payload:
 
 ```
 i16 count
@@ -745,7 +745,7 @@ Channel indices and counts are one byte each, so a cell fires or listens on at
 most 255 layers. The world chunk save writes the same record, which is why the
 chunk format carries a `TriggerVolumeWorldStateSaveVersion` of its own.
 
-**Reaching the section.** `Prefab.loadBlockData` (IL=111) is the whole payload:
+**Reaching the section.** `Prefab.loadBlockData` (IL=115) is the whole payload:
 four magic chars, `u32 version`, `readBlockData` (IL=665), `readTileEntities`
 (IL=108), `readTriggerData` (IL=102), then the separate `.ins` file. There are no
 length prefixes between the three, so a consumer that wants the triggers has to
@@ -965,7 +965,7 @@ friends), `XUiC_TriggerProperties` (the in-game prefab editor UI that edits
 - **2026-08-11:** Trigger IL re-verified: Chunk.AddBlockTrigger IL=10, GetBlockTriggers IL=3, GetBlockTrigger IL=9, HasAnyTriggers IL=6, TriggerBlocks IL=17/27, HandleTrigger IL=41, PrefabTriggerData.Trigger IL=63/85/90, set_NeedsTriggerUpdate IL=26, HandleNeedTriggers IL=33, RefreshTriggers/RefreshTriggersForQuest/ResetTriggers IL=22, AddToUpdateList IL=10, RemoveFromUpdateList IL=11/26 (exact).
 - **2026-08-10:** Movement-block IL sizes re-verified: Block.get_IsCollideMovement
   IL=7, BlockShape.IsMovementBlocked IL=7, Block.IsMovementBlocked(BlockFaceFlag)
-  IL=90, Block.IsMovementBlocked(Vector3) IL=94 (all exact).
+  IL=91, Block.IsMovementBlocked(Vector3) IL=95 (all exact).
 - **2026-08-08:** Named IncrementalHashExtensions.AppendDataNoAlloc in the collision-hash path.
 - **2026-08-08:** Sight contract: Block.IsSeeThrough (IL=61) multiblock parent
   resolution + !IsCollideSight && !IsWater; BlockPoweredDoor (IL=63)

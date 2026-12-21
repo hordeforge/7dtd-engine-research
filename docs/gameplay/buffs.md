@@ -154,7 +154,7 @@ if requested. Start effects still land on next `Tick` via `Started` flag.
 **`BuffValue.get_DurationInSeconds` (IL=7):** `durationTicks / 20` (20 TPS).
 
 **`EntityBuffs.AddBuff(name, pos, instigatorId, netSync, fromElectrical,
-duration)` (IL=238)** returns the `BuffStatus` code (`Added`=0 through
+duration)` (IL=248)** returns the `BuffStatus` code (`Added`=0 through
 `FailedGameStat`=5, enum-confirmed) and runs, in order:
 
 1. **Electrical:** `fromElectrical` swaps the instigator to the electrical
@@ -277,7 +277,7 @@ receive side:** each builds a `NetPackageAddRemoveBuff` (`Setup(...)`) and calls
 `ConnectionManager.SendPackage`/`SendToServer` (the literal `192` is the `_range`
 argument, not a channel: the package has no `get_Channel` override so it rides
 channel 0) without touching the
-buff list itself (`EntityBuffs.AddBuffNetwork` IL=34). The **receive** path is
+buff list itself (`EntityBuffs.AddBuffNetwork` IL=35). The **receive** path is
 `NetPackageAddRemoveBuff.ProcessPackage`, which on the server **re-broadcasts** the
 package to observers and then applies it via `AddBuff`/`RemoveBuff` with
 `netSync=false` (so applying does not re-emit). So the server is authoritative: it

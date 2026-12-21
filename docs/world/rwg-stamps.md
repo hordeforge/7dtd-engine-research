@@ -45,7 +45,7 @@ of 1,572,864 bytes (512x512) plus `ground_01.raw` at 6,291,456 bytes
 ### 1.2 The `.raw` stamp format
 
 `Utils::LoadRawStampFileArray(String)` (IL=127) is the loader for `.raw`
-(`StampManager::LoadStamp` IL=334 calls it at IL_0036). The file has **no
+(`StampManager::LoadStamp` IL=331 calls it at IL_0036). The file has **no
 header**: it is read whole into a byte array and cut into **6-byte pixels**,
 little-endian, in this order
 
@@ -66,7 +66,7 @@ sites** in V3.3.0 b18.
 
 ### 1.3 `LoadStamp`: file to `RawStamp.Data`
 
-`StampManager::LoadStamp(AbstractedLocation)` (IL=334). Key is
+`StampManager::LoadStamp(AbstractedLocation)` (IL=331). Key is
 `FileNameNoExtension`; an existing key returns immediately. Branches on
 `Extension`:
 
@@ -150,9 +150,9 @@ Stamp { WorldBuilder worldBuilder; TranslationData transform; float alpha;
 `StampGroup` is `{ string Name; List<Stamp> Stamps; }`.
 
 `TranslationData` is `{ int x; int y; float scale; int rotation; }` with two
-ctors: `(x, y, randomScaleMin, randomScaleMax)` which draws
-`scale = Rand.Range(min,max)` and `rotation = Rand.Angle()` (IL=19), and
-`(x, y, scale, rotation)` which stores both (IL=13).
+ctors: `(x, y, randomScaleMin, randomScaleMax)` (IL=19), which draws
+`scale = Rand.Range(min,max)` and `rotation = Rand.Angle()`, and
+`(x, y, scale, rotation)` (IL=13), which stores both.
 
 The destination is `WorldBuilder/Data::HeightMap` and `Data::waterDest`, both
 `NativeArray<float>` of `WorldSize * WorldSize`, created by `Data::Init` (IL=44)

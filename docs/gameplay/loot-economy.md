@@ -846,7 +846,7 @@ group's quality range; every entry gets `parentGroup = this`;
 tier modifiers that feed the loot-stage math below.
 
 **Buff application:** `LootContainer.ExecuteBuffActions(instigatorId,
-target)` (IL=28) walks `BuffActions` (null list -> no-op) and, per name,
+target)` (IL=29) walks `BuffActions` (null list -> no-op) and, per name,
 `target.Buffs.AddBuff(name, -1, true, false, -1)` - the loot-entry buffs
 land on the container opener with net-sync on.
 

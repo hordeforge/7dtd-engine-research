@@ -95,11 +95,11 @@ Assembly: `~/.local/share/Steam/steamapps/common/7 Days to Die Dedicated Server/
 ## Dumped method inventory
 
 - `World::AddFallingBlocks` IL=18 → World_AddFallingBlocks_IList_1_calls.md
-- `World::AddFallingBlock` IL=38 → World_AddFallingBlock_Vector3i_Boolean_calls.md
+- `World::AddFallingBlock` IL=36 → World_AddFallingBlock_Vector3i_Boolean_calls.md
 - `World::AddFallingBlocks` IL=18 → World_AddFallingBlocks_IList_1_calls.md
 - `World::GroupFallingBlocks` IL=292 → World_GroupFallingBlocks_calls.md
-- `World::CreateFallingBlockGroup` IL=107 → World_CreateFallingBlockGroup_List_1_calls.md
-- `World::LetBlocksFall` IL=220 → World_LetBlocksFall_calls.md
+- `World::CreateFallingBlockGroup` IL=102 → World_CreateFallingBlockGroup_List_1_calls.md
+- `World::LetBlocksFall` IL=215 → World_LetBlocksFall_calls.md
 - `World::GetClosestPlayer` IL=63 → World_GetClosestPlayer_Single_Single_Single_Int32_Double_calls.md
 - `World::GetClosestPlayer` IL=7 → World_GetClosestPlayer_Entity_Single_Boolean_calls.md
 - `World::GetClosestPlayer` IL=57 → World_GetClosestPlayer_Vector3_Single_Boolean_calls.md
@@ -197,10 +197,10 @@ Assembly: `~/.local/share/Steam/steamapps/common/7 Days to Die Dedicated Server/
 - `MultiBlockManager::<UpdateOversizedStability>g__IsOversizedBlockStable|61_1` IL=93 → MultiBlockManager__UpdateOversizedStability_g__IsOversizedBlockStable|61_1_Vector3i_TrackedBlockData_calls.md
 - `PowerManager::SetTileEntityUpdate` IL=14 → PowerManager_SetTileEntityUpdate_TileEntityPoweredBlock_Boolean_calls.md
 - `PowerManager::Update` IL=106 → PowerManager_Update_calls.md
-- `VehicleManager::Update` IL=297 → VehicleManager_Update_calls.md
+- `VehicleManager::Update` IL=287 → VehicleManager_Update_calls.md
 - `VehicleManager::UpdateVehicleWaypoints` IL=22 → VehicleManager_UpdateVehicleWaypoints_calls.md
 - `VehicleManager::UpdateVehicleWaypointsForPlayer` IL=69 → VehicleManager_UpdateVehicleWaypointsForPlayer_Int32_calls.md
-- `DroneManager::Update` IL=305 → DroneManager_Update_calls.md
+- `DroneManager::Update` IL=295 → DroneManager_Update_calls.md
 - `DroneManager::UpdateWaypointsForAllPlayers` IL=22 → DroneManager_UpdateWaypointsForAllPlayers_calls.md
 - `DroneManager::UpdateWaypointsForPlayer` IL=96 → DroneManager_UpdateWaypointsForPlayer_Int32_calls.md
 - `FactionManager::Update` IL=43 → FactionManager_Update_calls.md
@@ -223,11 +223,11 @@ Assembly: `~/.local/share/Steam/steamapps/common/7 Days to Die Dedicated Server/
 - `GameEventManager::HandleBlockUpdates` IL=53 → GameEventManager_HandleBlockUpdates_Single_calls.md
 - `GameEventManager::SendBlockDamageUpdate` IL=32 → GameEventManager_SendBlockDamageUpdate_Vector3i_calls.md
 - `GameEventManager::HandleEventFlagUpdates` IL=58 → GameEventManager_HandleEventFlagUpdates_Single_calls.md
-- `GameEventManager::HandleFlagBuffUpdates` IL=69 → GameEventManager_HandleFlagBuffUpdates_GameEventFlagTypes_Single_calls.md
+- `GameEventManager::HandleFlagBuffUpdates` IL=70 → GameEventManager_HandleFlagBuffUpdates_GameEventFlagTypes_Single_calls.md
 - `GameEventManager::UpdateBossGroupType` IL=54 → GameEventManager_UpdateBossGroupType_Int32_BossGroupTypes_calls.md
 - `GameEventManager::HandleBossGroupUpdates` IL=66 → GameEventManager_HandleBossGroupUpdates_Single_calls.md
 - `GameEventManager::UpdateCurrentBossGroup` IL=95 → GameEventManager_UpdateCurrentBossGroup_EntityPlayerLocal_calls.md
-- `ThreadManager::UpdateMainThreadTasks` IL=64 → ThreadManager_UpdateMainThreadTasks_calls.md
+- `ThreadManager::UpdateMainThreadTasks` IL=72 → ThreadManager_UpdateMainThreadTasks_calls.md
 - `ThreadManager::add_LateUpdateEv` IL=18 → ThreadManager_add_LateUpdateEv_Action_calls.md
 - `ThreadManager::remove_LateUpdateEv` IL=18 → ThreadManager_remove_LateUpdateEv_Action_calls.md
 - `ThreadManager::LateUpdate` IL=7 → ThreadManager_LateUpdate_calls.md
@@ -387,7 +387,7 @@ Assembly: `~/.local/share/Steam/steamapps/common/7 Days to Die Dedicated Server/
 - `World::TickEntities` IL=117 newobj=0 box=0 calls=13
 - `World::TickEntity` IL=148 newobj=0 box=0 calls=23
 - `World::EntityActivityUpdate` IL=229 newobj=1 box=0 calls=32
-- `World::LetBlocksFall` IL=220 newobj=0 box=0 calls=42
+- `World::LetBlocksFall` IL=215 newobj=0 box=0 calls=42
 - `World::OnUpdateTick` IL=189 newobj=0 box=0 calls=44
 - `EAITaskList::OnUpdateTasks` IL=137 newobj=0 box=0 calls=17
 - `NetEntityDistribution::OnUpdateEntities` IL=322 newobj=0 box=0 calls=47

@@ -2314,7 +2314,7 @@ spin **2..15**); remove finished groups.
 21); optional BlockTags filter; walk blocks in radius; terrain Y adjust; damage
 via block damage path into `ChangedBlockPositions`.
 
-**`Explosion.AttackEntites` (IL=680):** EffectManager-scaled entity damage
+**`Explosion.AttackEntites` (IL=681):** EffectManager-scaled entity damage
 (passive **20**) and radius (passive **21**); Physics overlap layer mask
 `-538480653`; per hit transform tag → body-part multiplier
 (`Legs`/`Head`/`ChestExplosionDamageMultiplier`, else 1); passive **22** scales

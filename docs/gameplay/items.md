@@ -1128,7 +1128,7 @@ full `Properties` bag on the action.
 trigger-effect strings (Dualsense / Xbox shoot + trigger-pull, empty
 default), `SpreadVerticalOffset`, `RapidTrigger`, and the AI burst ranges
 `aiBurstShot` (IntRange, default 1..1) / `aiBurstDelay` (FloatRange, default
-1..2). `ItemActionEat.ReadFrom` (IL=152) parses `Consume` (default true),
+1..2). `ItemActionEat.ReadFrom` (IL=148) parses `Consume` (default true),
 the `Create_item` refund (name + `Create_item_count` default 1 +
 `Use_jar_refund`; all three cleared when the key is absent), `BlocksAllowed`
 (comma list resolved via `Block.GetBlockByName`, unknown names logged as
@@ -1433,14 +1433,14 @@ The hit then dispatches by `hitInfo.tag`: a block/terrain hit goes through
 the per-target damage math itself lives in
 [`combat-damage.md`](../gameplay/combat-damage.md).
 
-**`ItemActionEat.consume` (IL=154):** `QuestEventManager.UsedItem` + entity
+**`ItemActionEat.consume` (IL=163):** `QuestEventManager.UsedItem` + entity
 `FireEvent`; increase `UseTimes` via `EffectManager` (durability of food stack);
 `Inventory.DecHoldingItem(1)`; `PlayerStealth.SetSmellEat(smellUse)`; if
 `CreateItem` set, roll sandbox chance and `AddItem` or `ItemDropServer` for the
 empty container refund.
 
 **`ItemActionEat.ExecuteInstantAction(ent, stack, isHeldItem, stackCtrl)`
-(IL=183)** is the inventory right-click eat (the §4.1 one-shot variant): it
+(IL=192)** is the inventory right-click eat (the §4.1 one-shot variant): it
 stamps `MinEventContext.ItemValue` and fires MinEvent **24** on the item and
 the entity (use start) with `soundStart`. With the `Consume` flag and a
 partially-used stack (`UseTimes + passive 7 degradation < MaxUseTimes`) it
@@ -1586,7 +1586,7 @@ calls `ItemClass.ExecuteAction(actionIdx, Held, released, actions)`.
 **Quick-swap and depletion.** `Hand.GetBestQuickSwapSlot()` (IL=57) prefers the
 remembered `quickSwapSlotIdx` when that slot still holds the same class, else
 scans for the first slot with that class (returning -1 when absent or never
-armed). `Inventory.DecHoldingItem(count)` (IL=50, returns `bool`) returns
+armed). `Inventory.DecHoldingItem(count)` (IL=79, returns `bool`) returns
 immediately for a bare hand, consumes `min(count, stack.count)`, clears the cell
 at zero, calls `ItemClass.OnHoldingReset(Held)` when the cell still holds the
 item, then `Hand.Reconcile()`. There is no explicit quick-swap call in
@@ -1912,7 +1912,7 @@ No item in `items.xml` states a `RepairType` property, so every action is
 `Repair`, `Upgrade`) is a different enum, on the repair action's inventory
 data, and is not this gate.
 
-**The grid's own rule (verified, `XUiC_CombineGrid.Merge_SlotChangedEvent` IL=161,
+**The grid's own rule (verified, `XUiC_CombineGrid.Merge_SlotChangedEvent` IL=146,
 `il/full-v3.1.0/_global/XUiC_CombineGrid.il.txt`).** With both merge slots
 filled:
 
@@ -2492,7 +2492,7 @@ The non-action leaves:
   SpawnEntity (IL=34) key sets.
 - **2026-08-08:** ItemActionRanged.ReadFrom (IL=126) bullet_material /
   penetration / AutoReload / aiBurst ranges; ItemActionEat.ReadFrom
-  (IL=152) Consume, Create_item refund trio, BlocksAllowed ->
+  (IL=148) Consume, Create_item refund trio, BlocksAllowed ->
   ConditionBlockTypes, UsePrompt = PromptDescription != null.
 - **2026-08-08:** ItemActionAttack.ReadFrom (IL=482) config parse:
   ToolCategory/DamageEntity/DamageBlock/Range/Sphere, Magazine_items ->

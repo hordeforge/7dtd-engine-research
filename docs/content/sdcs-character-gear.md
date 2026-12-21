@@ -285,7 +285,7 @@ With `S = Sex` (`Male`/`Female`), `R = Race`, `V = Variant.ToString("00")`:
 | `SDCSUtils::get_baseHeadMatLoc()` | 58 | `.../player{S}{R}{V}_Head.mat` |
 | `SDCSUtils::get_baseHandsMatLoc()` | 58 | `.../player{S}{R}{V}_Hand.mat` |
 
-`SDCSUtils::BasePartsExist(Archetype)` (IL=48) is the preflight: body mesh, head
+`SDCSUtils::BasePartsExist(Archetype)` (IL=37) is the preflight: body mesh, head
 mesh, body material, head material. Each miss logs
 `"base body not found at <path>"` (etc.) and returns false. `EModelSDCS::SetRace`
 (IL=15), `SetSex` (IL=15) and `SetVariant` (IL=16) all gate the rebuild on it, so
@@ -338,7 +338,7 @@ a headgear morph asks for the short-hair mask.
 
 ### 4.5 Headgear morph paths
 
-`Morphable::MorphHeadgear(Archetype,Boolean)` (IL=111) loads
+`Morphable::MorphHeadgear(Archetype,Boolean)` (IL=103) loads
 `{MorphSetPath}/{Race}{Variant:00}/{MorphName}.asset` as a `MeshMorph`, the
 per-skull fitted version of a helmet mesh. `MorphSetPath` and `MorphName` are
 serialised on the `Morphable` component inside the gear prefab, so they are set in
@@ -593,7 +593,7 @@ authored colours.
 ## 6. `Stitch`: the bone rebind
 
 `SDCSUtils::Stitch(GameObject,GameObject,TransformCatalog,EModelSDCS,Boolean,Boolean,Material,Boolean)`
-(IL=256). This is the core of the system.
+(IL=223). This is the core of the system.
 
 ```text
 inst = Instantiate(sourceObj, parentObj.transform); inst.name = sourceObj.name
@@ -831,7 +831,7 @@ build. The chain is `EntityPlayer.Init` -> `EntityAlive.Init` ->
 `createModel` -> `GenerateMeshes` -> `CreateVizTP` -> `setupEquipment` ->
 `setupEquipmentSlot` (IL=196) -> `getPartNameWithVariant`.
 `EModelSDCS.Init` has no `IsDedicatedServer` branch; `EntityAlive.InitPostCommon`
-(IL=97) then takes its dedicated branch and calls `ServerHelper.SetupForServer`
+(IL=98) then takes its dedicated branch and calls `ServerHelper.SetupForServer`
 (IL=24), which disables every child `Renderer`. So the server pays for the
 lookup and discards the mesh name; the result is not stored, replicated or read
 by `PlayerDataFile`, `Equipment`, `EntityCreationData`, `Bag`, `ItemStackGrid`

@@ -804,7 +804,7 @@ The timer is a delay rather than a budget: it is positive while waiting and
 driven negative while converting, which is why the inner loop converts every
 item it can before returning.
 
-### 4.2b `TileEntityForge.UpdateTick` (IL=340): metal into the mold
+### 4.2b `TileEntityForge.UpdateTick` (IL=344): metal into the mold
 
 The forge is its own tile entity, not a `TileEntityWorkstation`, so the block
 players actually smelt in has a separate loop. Verified against

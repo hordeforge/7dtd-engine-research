@@ -3616,7 +3616,7 @@ words and returns true on the first nonzero intersection. `Entity.HasAnyTags`
   spawned while a blood moon is active is flagged for the horde bonus path).
 - **`InitInventory()` (IL=9):** `inventory ??= new Inventory(gameManager, this)`.
 
-### D8.7 AI task config: `EAIManager.CopyPropertiesFromEntityClass` (IL=213)
+### D8.7 AI task config: `EAIManager.CopyPropertiesFromEntityClass` (IL=199)
 
 Called from `EntityAlive.CopyPropertiesFromEntityClass` (D8.6, step 6) when the
 aiManager exists. Builds the AI tuning fields and both task lists from the
@@ -3653,7 +3653,7 @@ dictionary (errors logged, not fatal). `list.AddTask(priority, instance)` with
 priority counting up from 1 per entry. This is the parse half of the stock
 `AITarget-2/-3` wiring noted in the focus leaves section.
 
-**`DynamicProperties.ParseData(data)` (IL=82):** `k=v` list parse: split on
+**`DynamicProperties.ParseData(data)` (IL=75):** `k=v` list parse: split on
 `semicolonSeparator` (`;`), each part split on `equalSeparator` (`=`), first two
 segments stored as key/value; a string without `;` is parsed as a single
 `k=v`. Errors log `ParseData error parsing {0}, {1}` and return the partial
@@ -4208,7 +4208,7 @@ zombie carries no per-limb body damage) and only for zombie avatars (the
 - **2026-08-11:** Sleeper config IL re-verified: GetAliveCount IL=34, MinScript.Tick IL=261, cctor IL=48, DespawnAndReset IL=6, Write/Read IL=332/350, SpawnPoint.Write/Read IL=25/70, EntityAlive.SetSleeper IL=11, SetSleeperSight IL=23, SetSleeperHearing IL=22 (exact).
 - **2026-08-11:** Config-init IL re-verified: EntityAlive.CopyPropertiesFromEntityClass IL=1125 / Init IL=13 / InitStats IL=9 / switchModelView IL=11 / InitPostCommon IL=97 / PostInit IL=34 (EntityEnemy IL=13), Entity.CopyPropertiesFromEntityClass IL=244 (EntityPlayer IL=3, EntityPlayerLocal IL=21), EntityClass.FromString IL=3 / Init IL=1465 / ParseEntityFlags IL=49, ItemClass.GetItem IL=13, Inventory.SetBareHandItem IL=23, EntityPlayerLocal.SetupStartingItems IL=39, StartStopLivingSound IL=55, ItemStack.FromString IL=38 (exact).
 - **2026-08-11:** Activation-command IL re-verified: Entity.GetActivationCommands IL=51, InitLocalActivationCommands IL=14 (EntityAlive) / IL=1 (Entity), ReorderActivationCommands IL=9 (EntityDrone) / IL=1 (Entity), MoveActivationCommandBefore IL=64, MoveActivationCommandAfter IL=64 (exact).
-- **2026-08-11:** FastTags/task-config IL re-verified: FastTags.Parse IL=90, GetBit IL=56, GetTag IL=4, GetTagNames IL=78, Test_Bit IL=46, Test_AnySet IL=68, Entity.HasAnyTags IL=5, EAIManager.CopyPropertiesFromEntityClass IL=213 / ParseTasks IL=111, DynamicProperties.ParseData IL=82 / ParseKeyData IL=29 (exact).
+- **2026-08-11:** FastTags/task-config IL re-verified: FastTags.Parse IL=90, GetBit IL=56, GetTag IL=4, GetTagNames IL=78, Test_Bit IL=46, Test_AnySet IL=68, Entity.HasAnyTags IL=5, EAIManager.CopyPropertiesFromEntityClass IL=199 / ParseTasks IL=111, DynamicProperties.ParseData IL=75 / ParseKeyData IL=29 (exact).
 - **2026-08-11:** Vulture/turn IL re-verified: EntityVulture.updateTasks IL=1344, ClearTarget IL=11, StartAttackReposition IL=104, AttackAndAdjust IL=53, ItemActionRanged.GetRange IL=23, Entity.SeekYaw IL=136 / animateYaw IL=54 / IsSeekYaw IL=5 / SeekYawToPos IL=36 (exact).
 - **2026-08-11:** Movement/collision IL re-verified: GetPassiveEffectSpeedModifier IL=81, ccEntityCollision IL=12, entityCollision IL=91, Entity.Move IL=138, ConditionalScalePhysicsMulConstant/AddConstant IL=2, get_IsCrouching IL=8 / get_Crouching IL=3 / set_Crouching IL=50, set_Climbing IL=39, UpdateFall IL=43, ApplyFixedUpdate IL=77, aabbEntityCollision IL=392, GetCollidingBounds IL=391, Block.GetCollidingAABB IL=33, BoundsUtils.ClipBoundsMove IL=67 + per-axis IL=72/72/87 (single) and IL=99/99/114 (list), World.ClipBoundsMove IL=573, PlayHitGroundSound IL=42, EAIManager.FallHitGround IL=96, SetMoveForward IL=41, SetMoveForwardWithModifiers IL=64 (exact).
 - **2026-08-11:** Entity-query IL re-verified: GetEntitiesInBounds World IL=68/69/75/75, Chunk IL=85/85/86, GetEntityAliveCount IL=31, World.GetEntity(Int32) IL=17, Entity.SetupBounds IL=90, SetPosition IL=111, MarchingCubes.GetDecorationOffsetY IL=12 (exact).
@@ -4268,7 +4268,7 @@ zombie carries no per-limb body damage) and only for zombie avatars (the
 - **2026-08-10:** EntityAlive task IL re-verified: ForceBigHead IL=22, ForceResetHead IL=28, snake aim IL=13, isRadiationSensitive IL=2, onNewBiomeEntered IL=4 (exact).
 - **2026-08-10:** EntityPlayer IL re-verified: OnUpdateLive IL=13, SetAlive IL=31/38, TurnOffLightFlares IL=4 (exact).
 - **2026-08-10:** ASP->AstarPath handoff re-verified: ASPPathFinder calls AstarPath.StartPath(Pathfinding.Path, bool) (IL_03FD), matching the closed-gaps/residual claim.
-- **2026-08-10:** Entity-unload IL sizes re-verified: World.RemoveEntity IL=16, unloadEntity IL=216, Entity.MarkToUnload IL=4, EntityAlive.OnUpdateEntity IL=454 (exact).
+- **2026-08-10:** Entity-unload IL sizes re-verified: World.RemoveEntity IL=16, unloadEntity IL=216, Entity.MarkToUnload IL=4, EntityAlive.OnUpdateEntity IL=455 (exact).
 - **2026-08-08:** Catalogued-leaf index added (narrates the family's remaining
   catalogued leaves for the coverage census).
 

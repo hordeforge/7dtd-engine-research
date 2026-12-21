@@ -253,7 +253,7 @@ centre.
 Evidence: `BlockShapeModelEntity::Init` IL=157 (`IL_00EA`..`IL_0115` the default and the
 `ModelOffset` parse), `BlockShapeModelEntity::GetRotatedOffset` IL=50,
 `BlockShapeModelEntity::GetOffsetForMultiblock` IL=36, and
-`Chunk::OnDisplayBlockEntities` IL=616 (`IL_018B`..`IL_01AA` the half-cell adds,
+`Chunk::OnDisplayBlockEntities` IL=614 (`IL_018B`..`IL_01AA` the half-cell adds,
 `IL_01B8`..`IL_0239` the transform write). The tyre node is read from
 `Data/Addressables/Standalone/automatic_assets_entities/outdoordecor.bundle` with
 `unityz`. A separate retained extraction from that bundle contains the

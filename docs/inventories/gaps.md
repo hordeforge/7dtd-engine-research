@@ -1491,7 +1491,7 @@ IL_0012: ret
   - 1x `new <startGameCo>d__138::.ctor`
 - dump `GameManager::createWorld` IL=18
   - 1x `new <createWorld>d__215::.ctor`
-- dump `GameManager::Awake` IL=364
+- dump `GameManager::Awake` IL=366
   - 14x `GameManager::get_IsDedicatedServer`
   - 8x `Log::Out`
   - 4x `RoamingPrefs::get_Store`

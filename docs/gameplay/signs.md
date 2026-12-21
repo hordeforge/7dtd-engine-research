@@ -526,7 +526,7 @@ debounced per library to one per `cPlayerSignWriteCooldownSeconds` (60) in
 `SignDataManager.Update` IL=87 (called from `GameManager.gmUpdate` IL=638) and
 run on a `ThreadManager` task (`PlayerSignWriteTask` IL=5 ->
 `WritePlayerSignImage` IL=23). `SignDataManager.Cleanup` IL=51 runs from
-`GameManager.SaveAndCleanupWorld` IL=502 (reached from
+`GameManager.SaveAndCleanupWorld` IL=501 (reached from
 `ConnectionManager.StopServers` IL=29 and
 `ConnectionManager.DisconnectFromServer` IL=21), waits out any in-flight write
 (`FlushPendingPlayerSignWrites` IL=44), flushes the deleted store, and clears
