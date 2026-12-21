@@ -1,0 +1,152 @@
+{
+  "id": "stealth-smell-smell-attraction",
+  "title": "Smell and attraction",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "fsm",
+  "summary": "PlayerStealth.SmellTickServer grows a smell radius from carried items, bleeding, eating, and wetness, eases it toward a target, attracts nearby zombies, and fades the scent away when dropped or sheltered.",
+  "stateVar": "smellRadius and smellRadiusTarget",
+  "sources": [
+    {
+      "function": "PlayerStealth::SmellTickServer",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::SmellCountItems",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::SmellUpdateItemsAndBlood",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::SetSmellRadiusTarget",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::AttractTickServer",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::SmellApplyMode",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::SmellClear",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "scent-source",
+      "label": "Items, bleeding, eating, or wetness",
+      "doc": "SmellCountItems, bleeding, eating, or wetness sets a smell radius target through SetSmellRadiusTarget."
+    },
+    {
+      "id": "radius-grows",
+      "label": "Radius grows toward target",
+      "doc": "The smell radius eases toward the target using SmellCountToRadius."
+    },
+    {
+      "id": "zombies-drawn",
+      "label": "AttractTickServer draws zombies",
+      "doc": "AttractTickServer draws nearby zombies inside the radius in through SmellApplyMode."
+    },
+    {
+      "id": "scent-removed",
+      "label": "Drop items, stop eating, or sheltered",
+      "doc": "Dropping smelly items, stopping eating, or becoming sheltered calls SmellClear."
+    },
+    {
+      "id": "source-removed",
+      "label": "Scent source removed",
+      "doc": "The scent source is removed while zombies are being attracted."
+    }
+  ],
+  "initial": "odorless",
+  "states": [
+    {
+      "id": "odorless",
+      "label": "Odorless",
+      "doc": "No smell radius is active around the player."
+    },
+    {
+      "id": "building",
+      "label": "Building",
+      "doc": "Smell sources set a target radius and the scent begins to grow."
+    },
+    {
+      "id": "smelly",
+      "label": "Smelly",
+      "doc": "The smell radius has grown and the player emits a noticeable scent."
+    },
+    {
+      "id": "attracting",
+      "label": "Attracting",
+      "doc": "AttractTickServer pulls zombies inside the smell radius toward the player."
+    },
+    {
+      "id": "fading",
+      "label": "Fading",
+      "doc": "SmellClear or a removed source causes the smell radius to fade."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "odorless",
+      "to": "building",
+      "event": "scent-source",
+      "doc": "Carried items, bleeding, eating, or wetness triggers SetSmellRadiusTarget and smell begins building.",
+      "src": "docs/entities/stealth-smell.md:146"
+    },
+    {
+      "from": "building",
+      "to": "smelly",
+      "event": "radius-grows",
+      "doc": "The radius grows toward its target through the SmellCountToRadius curve.",
+      "src": "docs/entities/stealth-smell.md:147"
+    },
+    {
+      "from": "smelly",
+      "to": "attracting",
+      "event": "zombies-drawn",
+      "doc": "AttractTickServer draws zombies inside the radius toward the player using SmellApplyMode.",
+      "src": "docs/entities/stealth-smell.md:148"
+    },
+    {
+      "from": "smelly",
+      "to": "fading",
+      "event": "scent-removed",
+      "doc": "Dropping smelly items, stopping eating, or being sheltered calls SmellClear and starts fading.",
+      "src": "docs/entities/stealth-smell.md:149"
+    },
+    {
+      "from": "fading",
+      "to": "odorless",
+      "doc": "The smell radius finishes fading and the player is Odorless again.",
+      "src": "docs/entities/stealth-smell.md:150"
+    },
+    {
+      "from": "attracting",
+      "to": "fading",
+      "event": "source-removed",
+      "doc": "The scent source is removed while zombies are being attracted, so the scent fades.",
+      "src": "docs/entities/stealth-smell.md:151"
+    }
+  ],
+  "notes": [
+    "SetSmellRadiusTarget sets the goal radius while the actual radius eases toward it, so stashing raw meat or getting indoors shrinks scent over time."
+  ],
+  "findings": [
+    "SmellCountToRadius treats the first 5 smell as free and then maps linearly from 10 m to 100 m, and shelter scales the radius target to 20 percent."
+  ]
+}

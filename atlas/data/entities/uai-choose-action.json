@@ -1,0 +1,195 @@
+{
+  "id": "uai-choose-action",
+  "title": "Cross-package selection in chooseAction",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "fsm",
+  "summary": "UAIBase.Update gates action choice behind the 0.2 second updateTimer, gathers entity and waypoint candidates, scores every package and action, then keeps or switches the running action before driving the current task.",
+  "stateVar": "Context.updateTimer and ActionData",
+  "sources": [
+    {
+      "function": "UAI.UAIBase::Update",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAIBase::chooseAction",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAIPackage::DecideAction",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAIAction::GetScore",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAIBase::addEntityTargetsToConsider",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAIBase::addWaypointTargetsToConsider",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "ai-pulse",
+      "label": "aiActiveDelay gate fires",
+      "doc": "An AI pulse reaches UAIBase.Update after the updateTasks aiActiveDelay gate fires."
+    },
+    {
+      "id": "timer-running",
+      "label": "updateTimer > 0",
+      "doc": "The decision timer is still positive, so chooseAction is skipped."
+    },
+    {
+      "id": "timer-expired",
+      "label": "updateTimer <= 0",
+      "doc": "The decision timer expired, so it resets to 0.2 and chooseAction runs."
+    },
+    {
+      "id": "candidates-gathered",
+      "label": "Gather candidate targets",
+      "doc": "chooseAction clears both candidate lists, adds the revenge target and entities in bounds, then sorts them."
+    },
+    {
+      "id": "no-positive-or-same",
+      "label": "No positive package or same action",
+      "doc": "No package scores above zero, or the selected action is the same instance already running."
+    },
+    {
+      "id": "positive-different",
+      "label": "Positive score with a different action",
+      "doc": "A weighted package score is above zero and its chosen action differs from the stored action."
+    },
+    {
+      "id": "action-swapped",
+      "label": "Swap running action",
+      "doc": "The old task is stopped and reset, then Action, Target, and TaskIndex 0 are set."
+    },
+    {
+      "id": "pulse-finished",
+      "label": "Drive current task and tick timer",
+      "doc": "updateAction drives the current task, updateTimer decreases by deltaTime, and the driver waits for the next pulse."
+    }
+  ],
+  "initial": "wait-pulse",
+  "states": [
+    {
+      "id": "wait-pulse",
+      "label": "Wait for AI pulse",
+      "doc": "UAIBase.Update has not been reached on this tick."
+    },
+    {
+      "id": "pulse",
+      "label": "Pulse",
+      "doc": "UAIBase.Update runs and checks the decision timer."
+    },
+    {
+      "id": "drive",
+      "label": "Drive action",
+      "doc": "updateAction runs the current task on this pulse."
+    },
+    {
+      "id": "gather",
+      "label": "Gather candidates",
+      "doc": "Candidate lists are cleared and entity targets are collected and sorted."
+    },
+    {
+      "id": "score",
+      "label": "Score packages",
+      "doc": "Every package and action is scored against the gathered candidates."
+    },
+    {
+      "id": "keep",
+      "label": "Keep current action",
+      "doc": "The running action stays in place and its task chain continues."
+    },
+    {
+      "id": "switch",
+      "label": "Switch action",
+      "doc": "The old task stops and resets and the new action is installed with TaskIndex 0."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "wait-pulse",
+      "to": "pulse",
+      "event": "ai-pulse",
+      "doc": "The updateTasks aiActiveDelay gate fires and calls UAIBase.Update.",
+      "src": "docs/entities/uai.md:168"
+    },
+    {
+      "from": "pulse",
+      "to": "drive",
+      "event": "timer-running",
+      "doc": "With updateTimer above zero, chooseAction is skipped and the current task is driven.",
+      "src": "docs/entities/uai.md:169"
+    },
+    {
+      "from": "pulse",
+      "to": "gather",
+      "event": "timer-expired",
+      "doc": "With updateTimer at or below zero, the timer resets to 0.2 and chooseAction runs.",
+      "src": "docs/entities/uai.md:170"
+    },
+    {
+      "from": "gather",
+      "to": "score",
+      "event": "candidates-gathered",
+      "doc": "chooseAction clears both candidate lists, adds the revenge target and entities in bounds, and sorts.",
+      "src": "docs/entities/uai.md:171"
+    },
+    {
+      "from": "score",
+      "to": "keep",
+      "event": "no-positive-or-same",
+      "doc": "No package scores above zero, or the same action instance is chosen, so the current action stays.",
+      "src": "docs/entities/uai.md:172"
+    },
+    {
+      "from": "score",
+      "to": "switch",
+      "event": "positive-different",
+      "doc": "A weighted score is above zero and the chosen action differs, so the action switches.",
+      "src": "docs/entities/uai.md:173"
+    },
+    {
+      "from": "switch",
+      "to": "drive",
+      "event": "action-swapped",
+      "doc": "The old task is stopped and reset, then Action, Target, and TaskIndex 0 are set.",
+      "src": "docs/entities/uai.md:174"
+    },
+    {
+      "from": "keep",
+      "to": "drive",
+      "doc": "Keeping the current action continues into updateAction for this pulse.",
+      "src": "docs/entities/uai.md:175"
+    },
+    {
+      "from": "drive",
+      "to": "wait-pulse",
+      "event": "pulse-finished",
+      "doc": "updateAction runs, updateTimer decreases by deltaTime, and the driver waits for the next pulse.",
+      "src": "docs/entities/uai.md:176"
+    }
+  ],
+  "notes": [
+    "Stock V3.0.1 has no entity using UseAIPackages, so the UAI subsystem is dormant content until an entity class declares AIPackages.",
+    "If both candidate lists are empty, no scoring happens and the current action persists."
+  ],
+  "findings": [
+    "The package selection local best is initialized to 0 and never reassigned, so the comparison is weighted score above zero and the last positive package wins each decision pulse.",
+    "UAIAction.GetScore computes compensation with integer division, making the factor 0 for one consideration and 1 for two or more."
+  ]
+}

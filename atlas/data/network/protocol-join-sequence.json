@@ -1,0 +1,231 @@
+{
+  "id": "protocol-join-sequence",
+  "title": "Join sequence server responsibilities",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "protocol",
+  "summary": "A joining client passes the LiteNet accept, raw 0xCA challenge echo, PackageIds delivery, and PlayerLogin decision, then receives PlayerId and spawn data before RequestToSpawnPlayer leads to PlayerSpawnedInWorld and in-world streaming.",
+  "stateVar": "join stage on the server connection",
+  "sources": [
+    {
+      "function": "GameManager::RequestToEnterGame",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    },
+    {
+      "function": "ConnectionManager::SendLogin",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetPackagePackageIds::ProcessPackage",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetPackagePlayerLogin::ProcessPackage",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetPackageRequestToSpawnPlayer::ProcessPackage",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetPackagePlayerSpawnedInWorld::ProcessPackage",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "player-login",
+      "label": "PlayerLogin",
+      "doc": "The client sends NetPackagePlayerLogin with its name, platform identity, versions, and Discord id."
+    },
+    {
+      "id": "login-allowed",
+      "label": "PlayerLoginAnswer allowed",
+      "doc": "The authorizer allows the login and PlayerLoginAnswer is returned."
+    },
+    {
+      "id": "player-denied",
+      "label": "PlayerDenied",
+      "doc": "The server denies the login with NetPackagePlayerDenied and the join ends."
+    },
+    {
+      "id": "spawn-data-assigned",
+      "label": "PlayerId and spawn data",
+      "doc": "The server assigns the PlayerId and sends the spawn data batch."
+    },
+    {
+      "id": "spawn-requested",
+      "label": "RequestToSpawnPlayer",
+      "doc": "The client sends RequestToSpawnPlayer with chunk view dimension and PlayerProfile."
+    },
+    {
+      "id": "player-spawned",
+      "label": "PlayerSpawnedInWorld plus chunks",
+      "doc": "PlayerSpawnedInWorld and chunk data move the client into the world."
+    },
+    {
+      "id": "stream-tick",
+      "label": "Entity and chunk stream",
+      "doc": "After spawn, the server keeps sending the entity and chunk stream."
+    }
+  ],
+  "initial": "accept-lite-net",
+  "states": [
+    {
+      "id": "accept-lite-net",
+      "label": "Accept LiteNet",
+      "doc": "The LiteNet transport accepts the incoming connection."
+    },
+    {
+      "id": "send-challenge",
+      "label": "Send challenge",
+      "doc": "The server sends the raw 17 byte challenge with marker 0xCA and a Guid."
+    },
+    {
+      "id": "wait-echo",
+      "label": "Wait echo",
+      "doc": "The server waits for the client to echo the same 17 bytes."
+    },
+    {
+      "id": "send-package-ids",
+      "label": "Send PackageIds",
+      "doc": "The server sends NetPackagePackageIds with the version and id map."
+    },
+    {
+      "id": "wait-login",
+      "label": "Wait login",
+      "doc": "The server waits for PlayerLogin from the client."
+    },
+    {
+      "id": "auth",
+      "label": "Authenticate login",
+      "doc": "The login is evaluated and either answered or denied."
+    },
+    {
+      "id": "answer",
+      "label": "Login allowed",
+      "doc": "NetPackagePlayerLoginAnswer allows the client to continue."
+    },
+    {
+      "id": "deny",
+      "label": "Player denied",
+      "doc": "NetPackagePlayerDenied ends the join attempt.",
+      "kind": "final"
+    },
+    {
+      "id": "assign-id",
+      "label": "Assign id",
+      "doc": "The server sends PlayerId and spawn data to the client."
+    },
+    {
+      "id": "wait-spawn-req",
+      "label": "Wait spawn request",
+      "doc": "The server waits for the client to request spawning."
+    },
+    {
+      "id": "spawn",
+      "label": "Spawn player",
+      "doc": "RequestToSpawnPlayer is processed and PlayerSpawnedInWorld plus chunks are sent."
+    },
+    {
+      "id": "in-world",
+      "label": "In world",
+      "doc": "The player is spawned and the server streams entities and chunks."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "accept-lite-net",
+      "to": "send-challenge",
+      "doc": "The server accepts the LiteNet connection and sends the 17 byte challenge.",
+      "src": "docs/network/protocol.md:214"
+    },
+    {
+      "from": "send-challenge",
+      "to": "wait-echo",
+      "doc": "The server waits for the client to echo the challenge bytes.",
+      "src": "docs/network/protocol.md:215"
+    },
+    {
+      "from": "wait-echo",
+      "to": "send-package-ids",
+      "doc": "After the echo is verified, the server sends PackageIds as the first package.",
+      "src": "docs/network/protocol.md:216"
+    },
+    {
+      "from": "send-package-ids",
+      "to": "wait-login",
+      "doc": "PackageIds delivery is followed by waiting for PlayerLogin.",
+      "src": "docs/network/protocol.md:217"
+    },
+    {
+      "from": "wait-login",
+      "to": "auth",
+      "event": "player-login",
+      "doc": "The client sends NetPackagePlayerLogin and authentication begins.",
+      "src": "docs/network/protocol.md:218"
+    },
+    {
+      "from": "auth",
+      "to": "answer",
+      "event": "login-allowed",
+      "doc": "The authorizer allows the login and PlayerLoginAnswer is sent.",
+      "src": "docs/network/protocol.md:219"
+    },
+    {
+      "from": "auth",
+      "to": "deny",
+      "event": "player-denied",
+      "doc": "The server sends PlayerDenied and the join stops.",
+      "src": "docs/network/protocol.md:220"
+    },
+    {
+      "from": "answer",
+      "to": "assign-id",
+      "event": "spawn-data-assigned",
+      "doc": "The server assigns the PlayerId and sends spawn data to the client.",
+      "src": "docs/network/protocol.md:221"
+    },
+    {
+      "from": "assign-id",
+      "to": "wait-spawn-req",
+      "doc": "The server waits for the client RequestToSpawnPlayer.",
+      "src": "docs/network/protocol.md:222"
+    },
+    {
+      "from": "wait-spawn-req",
+      "to": "spawn",
+      "event": "spawn-requested",
+      "doc": "The client sends RequestToSpawnPlayer and the server processes the spawn.",
+      "src": "docs/network/protocol.md:223"
+    },
+    {
+      "from": "spawn",
+      "to": "in-world",
+      "event": "player-spawned",
+      "doc": "PlayerSpawnedInWorld plus chunks enter the client into the world.",
+      "src": "docs/network/protocol.md:224"
+    },
+    {
+      "from": "in-world",
+      "to": "in-world",
+      "event": "stream-tick",
+      "doc": "The server continues the entity and chunk stream while the player is in world.",
+      "src": "docs/network/protocol.md:225"
+    }
+  ],
+  "notes": [
+    "The server sends PackageIds immediately in Net_PlayerConnected; client-side login stages mirror this sequence from UdpOpen through Joined."
+  ],
+  "findings": [
+    "The PackageIds map is the first packet a joining client gets, after the raw challenge echo and before PlayerLogin."
+  ]
+}

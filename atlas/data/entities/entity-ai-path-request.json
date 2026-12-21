@@ -1,0 +1,188 @@
+{
+  "id": "entity-ai-path-request",
+  "title": "Path request lifecycle",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "lifecycle",
+  "summary": "An entity path request moves from NoPath through the ASPPathFinderThread queue to a computed path, or fails, then PathNavigate installs it and pathFollow advances the entity until arrival or noPath.",
+  "stateVar": "PathInfo per entity id",
+  "sources": [
+    {
+      "function": "GamePath.PathFinderThread::GetPath",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "GamePath.ASPPathFinderThread::FindPath",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "GamePath.ASPPathFinderThread::FindPaths",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "GamePath.ASPPathNavigate::SetPath",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "GamePath.ASPPathNavigate::pathFollow",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityMoveHelper::UpdateMoveHelper",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "find-path-requested",
+      "label": "FindPath or GetPathTo",
+      "doc": "EntityAlive.FindPath or a navigator GetPathTo request queues a path for the entity."
+    },
+    {
+      "id": "queue-drained",
+      "label": "Queue drained",
+      "doc": "ASPPathFinderThread drains up to 8 queued requests per slice and starts computing."
+    },
+    {
+      "id": "path-computed",
+      "label": "Path computed",
+      "doc": "AstarPath.StartPath completes and the finished path result becomes ready on the main thread."
+    },
+    {
+      "id": "compute-failed",
+      "label": "Compute failed",
+      "doc": "The search is cancelled or the navigator cannot navigate, leaving no usable path."
+    },
+    {
+      "id": "path-applied",
+      "label": "Path applied",
+      "doc": "PathNavigate.SetPath installs the ready path and the entity begins following it."
+    },
+    {
+      "id": "follow-step",
+      "label": "Follow step",
+      "doc": "Each tick pathFollow plus the move helper advances the entity along the active path."
+    },
+    {
+      "id": "arrived-or-no-path",
+      "label": "Arrived or noPath",
+      "doc": "The entity arrives or the navigator reports noPath, returning the lifecycle to NoPath."
+    },
+    {
+      "id": "cancelled-by-new-find",
+      "label": "Cancelled by new FindPath",
+      "doc": "A new FindPath for the same entity cancels the queued request before the worker drains it."
+    }
+  ],
+  "initial": "no-path",
+  "states": [
+    {
+      "id": "no-path",
+      "label": "No path",
+      "doc": "The entity has no path request or active path."
+    },
+    {
+      "id": "enqueued",
+      "label": "Enqueued",
+      "doc": "The request sits in the ASP path queue waiting for a worker slice."
+    },
+    {
+      "id": "computing",
+      "label": "Computing",
+      "doc": "ASPPathFinder drains the request and runs the A* search through AstarPath."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The computed path result is available for the main thread through GetPath."
+    },
+    {
+      "id": "failed",
+      "label": "Failed",
+      "doc": "The request was cancelled or cannot navigate and produces no usable path."
+    },
+    {
+      "id": "following",
+      "label": "Following",
+      "doc": "PathNavigate has installed the path and pathFollow plus MoveHelper drives the entity."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "no-path",
+      "to": "enqueued",
+      "event": "find-path-requested",
+      "doc": "FindPath or GetPathTo requests a path for the entity and enqueues it for the worker.",
+      "src": "docs/entities/entity-ai.md:47"
+    },
+    {
+      "from": "enqueued",
+      "to": "computing",
+      "event": "queue-drained",
+      "doc": "ASPPathFinderThread drains up to 8 queued requests per slice and begins computing the path.",
+      "src": "docs/entities/entity-ai.md:48"
+    },
+    {
+      "from": "computing",
+      "to": "ready",
+      "event": "path-computed",
+      "doc": "AstarPath.StartPath completes and the path result becomes ready for the main thread.",
+      "src": "docs/entities/entity-ai.md:49"
+    },
+    {
+      "from": "computing",
+      "to": "failed",
+      "event": "compute-failed",
+      "doc": "The path search is cancelled or the navigator cannot navigate.",
+      "src": "docs/entities/entity-ai.md:50"
+    },
+    {
+      "from": "ready",
+      "to": "following",
+      "event": "path-applied",
+      "doc": "PathNavigate.SetPath installs the finished path and the entity begins following it.",
+      "src": "docs/entities/entity-ai.md:51"
+    },
+    {
+      "from": "following",
+      "to": "following",
+      "event": "follow-step",
+      "doc": "pathFollow plus MoveHelper continues advancing the entity along the current path.",
+      "src": "docs/entities/entity-ai.md:52"
+    },
+    {
+      "from": "following",
+      "to": "no-path",
+      "event": "arrived-or-no-path",
+      "doc": "The entity arrives or the navigator reports noPath, clearing the path request.",
+      "src": "docs/entities/entity-ai.md:53"
+    },
+    {
+      "from": "failed",
+      "to": "no-path",
+      "doc": "A failed path request clears back to NoPath.",
+      "src": "docs/entities/entity-ai.md:54"
+    },
+    {
+      "from": "enqueued",
+      "to": "no-path",
+      "event": "cancelled-by-new-find",
+      "doc": "A new FindPath request cancels the queued request before it is computed.",
+      "src": "docs/entities/entity-ai.md:55"
+    }
+  ],
+  "notes": [
+    "Production uses ASPPathFinderThread with the FindPaths coroutine driver; the base PathFinderThread is a stub and the older AStarPathFinderThread is not the live path."
+  ],
+  "findings": [
+    "Path admission is capped at 8 queued requests drained per slice, and enqueue remains unbounded under demand."
+  ]
+}

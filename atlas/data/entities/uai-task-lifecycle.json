@@ -1,0 +1,217 @@
+{
+  "id": "uai-task-lifecycle",
+  "title": "updateAction and the ActionData flags",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "lifecycle",
+  "summary": "UAIBase.updateAction drives an action task list through Init, Start, per-pulse Update, Stop, and Reset, advancing TaskIndex one task per finished step until the last task clears Action or chooseAction preempts it.",
+  "stateVar": "ActionData flags and TaskIndex",
+  "sources": [
+    {
+      "function": "UAI.UAIBase::updateAction",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAIBase::chooseAction",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAITaskBase::Init",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAITaskBase::Start",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAITaskBase::Update",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAITaskBase::Stop",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    },
+    {
+      "function": "UAI.UAITaskBase::Reset",
+      "file": "docs/entities/uai.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "action-chosen",
+      "label": "chooseAction stores action",
+      "doc": "chooseAction stores Action, Target, and TaskIndex 0 in ActionData."
+    },
+    {
+      "id": "pulse-init",
+      "label": "Pulse runs Init",
+      "doc": "The next pulse sees Initialized false and calls task.Init once."
+    },
+    {
+      "id": "start-task",
+      "label": "Start task",
+      "doc": "Start sets Started and Executing so the task begins updating each pulse."
+    },
+    {
+      "id": "update-pulse",
+      "label": "Update each pulse",
+      "doc": "Each pulse executes one behavior step of the running task."
+    },
+    {
+      "id": "task-stops",
+      "label": "Task calls Stop",
+      "doc": "The task calls Stop on goal reached, no path, or invalid target."
+    },
+    {
+      "id": "task-reset",
+      "label": "Reset and advance task index",
+      "doc": "Reset clears the flags and TaskIndex increments within the task list."
+    },
+    {
+      "id": "next-task-exists",
+      "label": "Next task exists",
+      "doc": "A next task exists in the action and begins initialization on the next pulse."
+    },
+    {
+      "id": "last-task-done",
+      "label": "Last task done",
+      "doc": "The last task finished and Action becomes null."
+    },
+    {
+      "id": "action-switched",
+      "label": "chooseAction switches action",
+      "doc": "chooseAction selects a different action and preempts the executing task."
+    },
+    {
+      "id": "new-action-selected",
+      "label": "Stop and Reset old task",
+      "doc": "The old task stops and resets, and the new Action is selected with TaskIndex 0."
+    }
+  ],
+  "initial": "no-action",
+  "states": [
+    {
+      "id": "no-action",
+      "label": "No action",
+      "doc": "Action is null and the entity idles until chooseAction selects one."
+    },
+    {
+      "id": "selected",
+      "label": "Selected",
+      "doc": "chooseAction stored Action, Target, and TaskIndex 0."
+    },
+    {
+      "id": "initialized",
+      "label": "Initialized",
+      "doc": "task.Init ran once and cleared Started and Executing."
+    },
+    {
+      "id": "executing",
+      "label": "Executing",
+      "doc": "Started and Executing are set and task.Update runs each pulse."
+    },
+    {
+      "id": "stopped",
+      "label": "Stopped",
+      "doc": "The task called Stop, clearing Executing until the next pulse resets it."
+    },
+    {
+      "id": "next-task",
+      "label": "Next task",
+      "doc": "TaskIndex advanced within the task list and the next task is pending."
+    },
+    {
+      "id": "preempted",
+      "label": "Preempted",
+      "doc": "chooseAction switched actions and stopped and reset the old task."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "no-action",
+      "to": "selected",
+      "event": "action-chosen",
+      "doc": "chooseAction stores Action, Target, and TaskIndex 0 in ActionData.",
+      "src": "docs/entities/uai.md:235"
+    },
+    {
+      "from": "selected",
+      "to": "initialized",
+      "event": "pulse-init",
+      "doc": "On the next pulse Init runs once to initialize task parameters.",
+      "src": "docs/entities/uai.md:236"
+    },
+    {
+      "from": "initialized",
+      "to": "executing",
+      "event": "start-task",
+      "doc": "Start sets Started and Executing before updates begin.",
+      "src": "docs/entities/uai.md:237"
+    },
+    {
+      "from": "executing",
+      "to": "executing",
+      "event": "update-pulse",
+      "doc": "Executing tasks run task.Update for one behavior step each pulse.",
+      "src": "docs/entities/uai.md:238"
+    },
+    {
+      "from": "executing",
+      "to": "stopped",
+      "event": "task-stops",
+      "doc": "The task calls Stop when the goal is reached, no path exists, or the target is invalid.",
+      "src": "docs/entities/uai.md:239"
+    },
+    {
+      "from": "stopped",
+      "to": "next-task",
+      "event": "task-reset",
+      "doc": "On the next pulse Reset clears flags and TaskIndex increments within the task list.",
+      "src": "docs/entities/uai.md:240"
+    },
+    {
+      "from": "next-task",
+      "to": "initialized",
+      "event": "next-task-exists",
+      "doc": "When a next task exists, it moves to initialization.",
+      "src": "docs/entities/uai.md:241"
+    },
+    {
+      "from": "stopped",
+      "to": "no-action",
+      "event": "last-task-done",
+      "doc": "When the last task finishes, Action becomes null and the entity returns to idle.",
+      "src": "docs/entities/uai.md:242"
+    },
+    {
+      "from": "executing",
+      "to": "preempted",
+      "event": "action-switched",
+      "doc": "chooseAction switches to another action and preempts the executing task.",
+      "src": "docs/entities/uai.md:243"
+    },
+    {
+      "from": "preempted",
+      "to": "selected",
+      "event": "new-action-selected",
+      "doc": "Stop and Reset run on the old task and the new Action starts at TaskIndex 0.",
+      "src": "docs/entities/uai.md:244"
+    }
+  ],
+  "notes": [
+    "The Stopped to NextTask line in the diagram documents the reset and task index advance, while the following pulse performs the actual Init for the next task.",
+    "Failed is written only by UAITaskFleeFromTarget.Start and never read; Finished, TaskStartTimeStamp, and Data are touched only by ClearData."
+  ],
+  "findings": [
+    "A task signals completion through Stop on one pulse and the next pulse resets it and advances the task cursor, so tasks execute sequentially one at a time."
+  ]
+}

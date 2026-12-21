@@ -1,0 +1,148 @@
+{
+  "id": "closed-gaps-net-interest",
+  "title": "Net interest package selection",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "dispatcher",
+  "summary": "NetEntityDistributionEntry.updatePlayerList selects one replication package per tracked entity from encoded position and motion deltas, branching from delta evaluation to teleport, absolute pos/rot, relative movement, or velocity.",
+  "stateVar": "encoded pos/motion delta and sendFullUpdateAfterTicks",
+  "sources": [
+    {
+      "function": "NetEntityDistributionEntry::updatePlayerList",
+      "file": "docs/entities/closed-gaps.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetEntityDistributionEntry::updatePlayerEntities",
+      "file": "docs/entities/closed-gaps.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "delta-outside-256",
+      "label": "Encoded delta outside 256",
+      "doc": "Encoded position delta is outside [-256, 256) on any axis."
+    },
+    {
+      "id": "delta-outside-128",
+      "label": "Encoded delta outside 128 or stale",
+      "doc": "Encoded position delta is outside [-128, 128) or sendFullUpdateAfterTicks exceeds 100."
+    },
+    {
+      "id": "small-move",
+      "label": "Small move",
+      "doc": "The encoded movement stays inside the relative update band and movement is replicated."
+    },
+    {
+      "id": "check-motion",
+      "label": "Check motion",
+      "doc": "updatePlayerList checks the motion delta for a velocity package."
+    },
+    {
+      "id": "motion-above-threshold",
+      "label": "Motion delta squared above 0.04",
+      "doc": "Motion delta squared magnitude exceeds 0.04, or motion is zeroed."
+    },
+    {
+      "id": "quiet",
+      "label": "Quiet",
+      "doc": "Motion delta squared magnitude is at or below 0.04, so no velocity package is needed."
+    }
+  ],
+  "initial": "eval-delta",
+  "states": [
+    {
+      "id": "eval-delta",
+      "label": "Evaluate delta",
+      "doc": "Entry point compares the encoded position delta and full-update age."
+    },
+    {
+      "id": "teleport",
+      "label": "Teleport package",
+      "doc": "NetPackageEntityTeleport is selected for a large encoded delta.",
+      "kind": "final"
+    },
+    {
+      "id": "pos-and-rot",
+      "label": "Absolute pos and rot",
+      "doc": "NetPackageEntityPosAndRot is selected for a medium delta or stale full update.",
+      "kind": "final"
+    },
+    {
+      "id": "rel-or-rot",
+      "label": "Relative pos or rotation",
+      "doc": "NetPackageEntityRelPosAndRot or rotation-only package is selected for a small move.",
+      "kind": "final"
+    },
+    {
+      "id": "maybe-velocity",
+      "label": "Check motion",
+      "doc": "Motion is tested before deciding whether a velocity package is sent."
+    },
+    {
+      "id": "velocity",
+      "label": "Velocity package",
+      "doc": "NetPackageEntityVelocity is selected when motion delta squared exceeds 0.04.",
+      "kind": "final"
+    },
+    {
+      "id": "no-vel",
+      "label": "No velocity",
+      "doc": "No velocity package is sent when the entity is quiet.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "eval-delta",
+      "to": "teleport",
+      "event": "delta-outside-256",
+      "doc": "Encoded position delta is outside [-256, 256) on any axis, so updatePlayerList chooses NetPackageEntityTeleport.",
+      "src": "docs/entities/closed-gaps.md:92"
+    },
+    {
+      "from": "eval-delta",
+      "to": "pos-and-rot",
+      "event": "delta-outside-128",
+      "doc": "Encoded position delta is outside [-128, 128), or sendFullUpdateAfterTicks exceeds 100, so updatePlayerList chooses NetPackageEntityPosAndRot.",
+      "src": "docs/entities/closed-gaps.md:93"
+    },
+    {
+      "from": "eval-delta",
+      "to": "rel-or-rot",
+      "event": "small-move",
+      "doc": "Small encoded move with movement replicated selects NetPackageEntityRelPosAndRot or the rotation-only package.",
+      "src": "docs/entities/closed-gaps.md:94"
+    },
+    {
+      "from": "eval-delta",
+      "to": "maybe-velocity",
+      "event": "check-motion",
+      "doc": "updatePlayerList checks motion when the encoded position delta qualifies for movement consideration.",
+      "src": "docs/entities/closed-gaps.md:95"
+    },
+    {
+      "from": "maybe-velocity",
+      "to": "velocity",
+      "event": "motion-above-threshold",
+      "doc": "Motion delta squared magnitude exceeds 0.04 or motion is zeroed, so NetPackageEntityVelocity is chosen.",
+      "src": "docs/entities/closed-gaps.md:96"
+    },
+    {
+      "from": "maybe-velocity",
+      "to": "no-vel",
+      "event": "quiet",
+      "doc": "Motion delta squared magnitude is at or below 0.04, so no velocity package is sent.",
+      "src": "docs/entities/closed-gaps.md:97"
+    }
+  ],
+  "notes": [
+    "The diagram covers only position, rotation, and velocity package selection from updatePlayerList; the prose table also lists PhysicsMasterSetupBroadcast, alive flags, player stats, and priority counters beside it."
+  ],
+  "findings": [
+    "Encoded position deltas use 1/32 block fixed point, so the 256 threshold is 8 blocks and 128 is 4 blocks."
+  ]
+}

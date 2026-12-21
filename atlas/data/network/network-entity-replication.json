@@ -1,0 +1,176 @@
+{
+  "id": "network-entity-replication",
+  "title": "Entity replication from UpdateTick",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "OnUpdateEntities and updatePlayerList run after TickEntities in UpdateTick, check interest distance, and select teleport, absolute pos and rot, relative movement, velocity, or idle per encoded delta and motion.",
+  "stateVar": "encoded position delta, sendFullUpdateAfterTicks, and motion delta",
+  "sources": [
+    {
+      "function": "NetEntityDistribution::OnUpdateEntities",
+      "file": "docs/network/network.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetEntityDistributionEntry::updatePlayerList",
+      "file": "docs/network/network.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetEntityDistributionEntry::updatePlayerEntities",
+      "file": "docs/network/network.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "far-from-last",
+      "label": "Last pos distSq greater than 16",
+      "doc": "The distance squared from lastTrackedEntityPos is greater than 16, so the interested player list rebuilds."
+    },
+    {
+      "id": "interest-ok",
+      "label": "Interest ok",
+      "doc": "The last tracked position is within the interest distance, so movement evaluation continues."
+    },
+    {
+      "id": "delta-below-threshold",
+      "label": "Encoded delta below move threshold",
+      "doc": "The encoded delta is below the movement threshold, so the entity stays Idle for this player."
+    },
+    {
+      "id": "delta-outside-256",
+      "label": "Any axis outside plus or minus 256",
+      "doc": "An encoded position axis is outside plus or minus 256, so a teleport package is selected."
+    },
+    {
+      "id": "delta-outside-128-or-old",
+      "label": "Outside 128 or full update age over 100",
+      "doc": "An encoded position axis is outside plus or minus 128, or full update age exceeds 100 ticks, so pos and rot is selected."
+    },
+    {
+      "id": "small-move",
+      "label": "Small move",
+      "doc": "The encoded move is small enough for relative position and rotation replication."
+    },
+    {
+      "id": "motion-above-0-04",
+      "label": "Motion delta squared above 0.04",
+      "doc": "Motion delta squared exceeds 0.04, so a velocity package is selected."
+    }
+  ],
+  "initial": "interest-check",
+  "states": [
+    {
+      "id": "interest-check",
+      "label": "Interest check",
+      "doc": "Compare the entity position against the tracked player's last tracked position."
+    },
+    {
+      "id": "rebuild-interest",
+      "label": "Rebuild interest",
+      "doc": "updatePlayerEntities rebuilds the interested player list for this entity."
+    },
+    {
+      "id": "move-eval",
+      "label": "Evaluate movement",
+      "doc": "Encoded delta, full update age, and motion determine the package."
+    },
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "Encoded delta is below the move threshold and no movement package is chosen.",
+      "kind": "final"
+    },
+    {
+      "id": "teleport",
+      "label": "Teleport",
+      "doc": "NetPackageEntityTeleport is chosen when an encoded axis is outside plus or minus 256.",
+      "kind": "final"
+    },
+    {
+      "id": "pos-and-rot",
+      "label": "PosAndRot",
+      "doc": "NetPackageEntityPosAndRot is chosen for a medium delta or a stale full update.",
+      "kind": "final"
+    },
+    {
+      "id": "rel-pos-and-rot",
+      "label": "RelPosAndRot",
+      "doc": "NetPackageEntityRelPosAndRot or rotation is chosen for a small move.",
+      "kind": "final"
+    },
+    {
+      "id": "velocity",
+      "label": "Velocity",
+      "doc": "NetPackageEntityVelocity is chosen when motion delta squared exceeds 0.04.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "interest-check",
+      "to": "rebuild-interest",
+      "event": "far-from-last",
+      "doc": "Last tracked position distance squared is greater than 16, so updatePlayerEntities rebuilds the interested player list.",
+      "src": "docs/network/network.md:191"
+    },
+    {
+      "from": "interest-check",
+      "to": "move-eval",
+      "event": "interest-ok",
+      "doc": "Interest distance is acceptable and movement package evaluation runs.",
+      "src": "docs/network/network.md:192"
+    },
+    {
+      "from": "rebuild-interest",
+      "to": "move-eval",
+      "doc": "After rebuilding the interested player list, movement evaluation continues.",
+      "src": "docs/network/network.md:193"
+    },
+    {
+      "from": "move-eval",
+      "to": "idle",
+      "event": "delta-below-threshold",
+      "doc": "The encoded delta is below the movement threshold and nothing is sent.",
+      "src": "docs/network/network.md:194"
+    },
+    {
+      "from": "move-eval",
+      "to": "teleport",
+      "event": "delta-outside-256",
+      "doc": "Any encoded axis is outside plus or minus 256, so a teleport package is sent.",
+      "src": "docs/network/network.md:195"
+    },
+    {
+      "from": "move-eval",
+      "to": "pos-and-rot",
+      "event": "delta-outside-128-or-old",
+      "doc": "Any encoded axis is outside plus or minus 128, or full update age is over 100 ticks, so absolute pos and rot is sent.",
+      "src": "docs/network/network.md:196"
+    },
+    {
+      "from": "move-eval",
+      "to": "rel-pos-and-rot",
+      "event": "small-move",
+      "doc": "A small move is replicated through relative position and rotation.",
+      "src": "docs/network/network.md:197"
+    },
+    {
+      "from": "move-eval",
+      "to": "velocity",
+      "event": "motion-above-0-04",
+      "doc": "Motion delta squared greater than 0.04 selects the velocity package.",
+      "src": "docs/network/network.md:198"
+    }
+  ],
+  "notes": [
+    "Dirty flags for AliveFlags, PlayerStats, and equipment sit beside the diagram and can accompany the position package."
+  ],
+  "findings": [
+    "Thresholds are in encoded space at 1/32 block per unit, so plus or minus 256 is plus or minus 8 blocks."
+  ]
+}

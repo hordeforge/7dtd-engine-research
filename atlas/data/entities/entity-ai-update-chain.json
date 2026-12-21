@@ -1,0 +1,283 @@
+{
+  "id": "entity-ai-update-chain",
+  "title": "OnUpdateEntity then OnUpdateLive AI gate",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "fsm",
+  "summary": "EntityAlive.OnUpdateLive applies the AI gates before updateTasks; passing gates enters the LOD decision subgraph, where distance picks FullAI, MidAI, or FarAI and path follow runs every update.",
+  "stateVar": "aiActiveScale and aiActiveDelay",
+  "sources": [
+    {
+      "function": "EntityAlive::OnUpdateEntity",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityAlive::OnUpdateLive",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityAlive::updateTasks",
+      "file": "docs/entities/entity-ai.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "gate-attached",
+      "label": "AttachedToEntity set",
+      "doc": "The entity is attached to another entity, so AI is skipped."
+    },
+    {
+      "id": "gate-remote-no-ai",
+      "label": "Remote without AI branch",
+      "doc": "The entity is remote and has no AI branch, so updateTasks is skipped."
+    },
+    {
+      "id": "gate-dead-or-client",
+      "label": "Dead or client controlled",
+      "doc": "The entity is dead or client controlled, so AI is skipped."
+    },
+    {
+      "id": "gate-no-hai",
+      "label": "No hasAI",
+      "doc": "hasAI is false, so updateTasks is skipped."
+    },
+    {
+      "id": "gates-pass",
+      "label": "All gates pass",
+      "doc": "AttachedToEntity is null, the entity is not remote, not dead, not client controlled, and has hasAI."
+    },
+    {
+      "id": "lod-full",
+      "label": "DistSq under 64, scale 1.0",
+      "doc": "The closest-player distance squared is under 64, so aiActiveScale is 1.0 and AI sorts to FullAI."
+    },
+    {
+      "id": "lod-mid",
+      "label": "DistSq under 225, scale 0.3",
+      "doc": "The closest-player distance squared is under 225, so aiActiveScale is 0.3 and AI sorts to MidAI."
+    },
+    {
+      "id": "lod-far",
+      "label": "Else, scale 0.1",
+      "doc": "The entity is farther than the mid band, so aiActiveScale is 0.1 and AI sorts to FarAI."
+    },
+    {
+      "id": "decision-delay",
+      "label": "aiActiveDelay elapsed",
+      "doc": "The countdown reaches zero at full scale, so the full EAI or UAI decision runs."
+    },
+    {
+      "id": "delay-scaled",
+      "label": "Delay scaled",
+      "doc": "The scaled countdown reaches zero for a mid or far entity, so its decision runs."
+    },
+    {
+      "id": "nav-every-update",
+      "label": "Every updateTasks",
+      "doc": "Path apply, navigation, move helper, and look helper run on every updateTasks invocation."
+    },
+    {
+      "id": "run-decision",
+      "label": "Run decision",
+      "doc": "updateTasks calls EAIManager.Update or UAIBase.Update for the decision tick."
+    },
+    {
+      "id": "apply-path-nav",
+      "label": "GetPath, nav, MoveHelper, LookHelper",
+      "doc": "GetPath fetches any finished path, then navigation, move helper, and look helper update."
+    }
+  ],
+  "initial": "on-update-live",
+  "states": [
+    {
+      "id": "on-update-live",
+      "label": "OnUpdateLive",
+      "doc": "EntityAlive.OnUpdateLive runs the AI gates before calling updateTasks."
+    },
+    {
+      "id": "ai-skipped",
+      "label": "AI skipped",
+      "doc": "At least one gate fails and updateTasks does not run this tick.",
+      "kind": "final"
+    },
+    {
+      "id": "update-tasks",
+      "label": "UpdateTasks",
+      "doc": "All gates pass and updateTasks enters the LOD and navigation block."
+    },
+    {
+      "id": "lod-check",
+      "label": "LOD check",
+      "doc": "The entity's closest-player distance selects the aiActiveScale band."
+    },
+    {
+      "id": "full-ai",
+      "label": "Full AI",
+      "doc": "Distance band 1.0; the decision countdown decrements by 1.0 each tick."
+    },
+    {
+      "id": "mid-ai",
+      "label": "Mid AI",
+      "doc": "Distance band 0.3; the decision countdown decrements by 0.3 each tick."
+    },
+    {
+      "id": "far-ai",
+      "label": "Far AI",
+      "doc": "Distance band 0.1; the decision countdown decrements by 0.1 each tick."
+    },
+    {
+      "id": "decision-tick",
+      "label": "Decision tick",
+      "doc": "The aiActiveDelay gate fired and the AI decision call is issued."
+    },
+    {
+      "id": "eai-uai",
+      "label": "EAI or UAI decision",
+      "doc": "EAIManager.Update runs classic tasks or UAIBase.Update runs utility packages.",
+      "kind": "final"
+    },
+    {
+      "id": "always-nav",
+      "label": "Always navigation",
+      "doc": "Path apply and navigation run on every updateTasks invocation regardless of the decision delay."
+    },
+    {
+      "id": "path-and-move",
+      "label": "Path and move",
+      "doc": "GetPath, navigator update, move helper, and look helper complete the updateTasks call.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "on-update-live",
+      "to": "ai-skipped",
+      "event": "gate-attached",
+      "doc": "AttachedToEntity is set, so the AI branch is skipped.",
+      "src": "docs/entities/entity-ai.md:263"
+    },
+    {
+      "from": "on-update-live",
+      "to": "ai-skipped",
+      "event": "gate-remote-no-ai",
+      "doc": "The entity is remote without an AI branch, so AI is skipped.",
+      "src": "docs/entities/entity-ai.md:264"
+    },
+    {
+      "from": "on-update-live",
+      "to": "ai-skipped",
+      "event": "gate-dead-or-client",
+      "doc": "The entity is dead or client controlled, so updateTasks is skipped.",
+      "src": "docs/entities/entity-ai.md:265"
+    },
+    {
+      "from": "on-update-live",
+      "to": "ai-skipped",
+      "event": "gate-no-hai",
+      "doc": "hasAI is false, so updateTasks is skipped.",
+      "src": "docs/entities/entity-ai.md:266"
+    },
+    {
+      "from": "on-update-live",
+      "to": "update-tasks",
+      "event": "gates-pass",
+      "doc": "All gates pass and updateTasks is called.",
+      "src": "docs/entities/entity-ai.md:267"
+    },
+    {
+      "from": "update-tasks",
+      "to": "lod-check",
+      "doc": "updateTasks enters the nested LOD check state.",
+      "src": "docs/entities/entity-ai.md:270"
+    },
+    {
+      "from": "lod-check",
+      "to": "full-ai",
+      "event": "lod-full",
+      "doc": "Distance squared under 64 gives scale 1.0 and FullAI.",
+      "src": "docs/entities/entity-ai.md:271"
+    },
+    {
+      "from": "lod-check",
+      "to": "mid-ai",
+      "event": "lod-mid",
+      "doc": "Distance squared under 225 gives scale 0.3 and MidAI.",
+      "src": "docs/entities/entity-ai.md:272"
+    },
+    {
+      "from": "lod-check",
+      "to": "far-ai",
+      "event": "lod-far",
+      "doc": "Any farther entity gets scale 0.1 and FarAI.",
+      "src": "docs/entities/entity-ai.md:273"
+    },
+    {
+      "from": "full-ai",
+      "to": "decision-tick",
+      "event": "decision-delay",
+      "doc": "At full scale aiActiveDelay elapsed, so the decision call is due.",
+      "src": "docs/entities/entity-ai.md:274"
+    },
+    {
+      "from": "mid-ai",
+      "to": "decision-tick",
+      "event": "delay-scaled",
+      "doc": "At mid scale the decreased aiActiveDelay elapsed.",
+      "src": "docs/entities/entity-ai.md:275"
+    },
+    {
+      "from": "far-ai",
+      "to": "decision-tick",
+      "event": "delay-scaled",
+      "doc": "At far scale the decreased aiActiveDelay elapsed.",
+      "src": "docs/entities/entity-ai.md:276"
+    },
+    {
+      "from": "decision-tick",
+      "to": "eai-uai",
+      "event": "run-decision",
+      "doc": "The decision tick runs EAIManager.Update or UAIBase.Update.",
+      "src": "docs/entities/entity-ai.md:277"
+    },
+    {
+      "from": "full-ai",
+      "to": "always-nav",
+      "event": "nav-every-update",
+      "doc": "FullAI still runs the always-on navigation path on every updateTasks.",
+      "src": "docs/entities/entity-ai.md:278"
+    },
+    {
+      "from": "mid-ai",
+      "to": "always-nav",
+      "event": "nav-every-update",
+      "doc": "MidAI runs the always-on navigation path on every updateTasks.",
+      "src": "docs/entities/entity-ai.md:279"
+    },
+    {
+      "from": "far-ai",
+      "to": "always-nav",
+      "event": "nav-every-update",
+      "doc": "FarAI runs the always-on navigation path on every updateTasks.",
+      "src": "docs/entities/entity-ai.md:280"
+    },
+    {
+      "from": "always-nav",
+      "to": "path-and-move",
+      "event": "apply-path-nav",
+      "doc": "GetPath, navigation update, MoveHelper, and LookHelper run.",
+      "src": "docs/entities/entity-ai.md:281"
+    }
+  ],
+  "notes": [
+    "The diagram nests UpdateTasks as a composite state; the model flattens it through an update-tasks entry state.",
+    "EfficientServer can still skip updateTasks through a Harmony patch for far non-alert entities, which is coarser than stock aiActiveScale."
+  ],
+  "findings": [
+    "Stock LOD slows how often EAI or UAI re-decides, not how often an entity follows an existing path or updates move helpers when updateTasks is entered."
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "id": "entity-stats-survival-loop",
+  "title": "Survival over-time loop",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "lifecycle",
+  "summary": "PlayerEntityStats tick methods drain food and water over time, move through starving and health damage, and recover through eating, drinking, and well-fed health regeneration until death.",
+  "stateVar": "food, water, and health stat values",
+  "sources": [
+    {
+      "function": "PlayerEntityStats::TickWait",
+      "file": "docs/entities/entity-stats.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerEntityStats::UpdatePlayerFoodOT",
+      "file": "docs/entities/entity-stats.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerEntityStats::UpdatePlayerWaterOT",
+      "file": "docs/entities/entity-stats.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerEntityStats::UpdatePlayerStaminaOT",
+      "file": "docs/entities/entity-stats.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerEntityStats::UpdatePlayerHealthOT",
+      "file": "docs/entities/entity-stats.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "drain-over-time",
+      "label": "Food and water drain over time",
+      "doc": "UpdatePlayerFoodOT and UpdatePlayerWaterOT drain food and water over time."
+    },
+    {
+      "id": "eat-or-drink",
+      "label": "Eat or drink",
+      "doc": "Consumables restore food and water."
+    },
+    {
+      "id": "threshold-restored",
+      "label": "Food and water above threshold",
+      "doc": "Food and water are above the threshold and the player returns to Healthy."
+    },
+    {
+      "id": "food-or-water-empty",
+      "label": "Food or water reaches 0",
+      "doc": "Either food or water bottoms out and the player enters Starving."
+    },
+    {
+      "id": "over-time-damage",
+      "label": "Over-time damage",
+      "doc": "UpdatePlayerHealthOT applies over-time damage while starving."
+    },
+    {
+      "id": "eat-or-drink-stop-damage",
+      "label": "Eat or drink to stop damage",
+      "doc": "Eating or drinking stops the over-time damage and returns to Fed."
+    },
+    {
+      "id": "health-zero",
+      "label": "Health reaches 0",
+      "doc": "Health reaches zero and EntityAlive death runs."
+    },
+    {
+      "id": "well-fed-regen",
+      "label": "Regenerate when well-fed",
+      "doc": "UpdatePlayerHealthOT regenerates health when the player is fed and hydrated."
+    }
+  ],
+  "initial": "healthy",
+  "states": [
+    {
+      "id": "healthy",
+      "label": "Healthy",
+      "doc": "The player has food, water, and health in the normal range."
+    },
+    {
+      "id": "depleting",
+      "label": "Depleting",
+      "doc": "Food and water drain over time through the over-time update methods."
+    },
+    {
+      "id": "fed",
+      "label": "Fed",
+      "doc": "Food and water were restored by eating or drinking."
+    },
+    {
+      "id": "starving",
+      "label": "Starving",
+      "doc": "Food or water is empty and starvation damage is pending."
+    },
+    {
+      "id": "health-damage",
+      "label": "Health damage",
+      "doc": "UpdatePlayerHealthOT applies over-time damage from starvation or dehydration."
+    },
+    {
+      "id": "regen",
+      "label": "Regen",
+      "doc": "UpdatePlayerHealthOT regenerates health while the player is well-fed."
+    },
+    {
+      "id": "dead",
+      "label": "Dead",
+      "doc": "Health reached zero and the EntityAlive death path runs.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "healthy",
+      "to": "depleting",
+      "event": "drain-over-time",
+      "doc": "UpdatePlayerFoodOT and UpdatePlayerWaterOT drain food and water over time.",
+      "src": "docs/entities/entity-stats.md:123"
+    },
+    {
+      "from": "depleting",
+      "to": "fed",
+      "event": "eat-or-drink",
+      "doc": "Eating or drinking restores food and water.",
+      "src": "docs/entities/entity-stats.md:124"
+    },
+    {
+      "from": "fed",
+      "to": "healthy",
+      "event": "threshold-restored",
+      "doc": "Food and water are above the threshold and the player returns to Healthy.",
+      "src": "docs/entities/entity-stats.md:125"
+    },
+    {
+      "from": "depleting",
+      "to": "starving",
+      "event": "food-or-water-empty",
+      "doc": "Food or water reaches zero, entering Starving.",
+      "src": "docs/entities/entity-stats.md:126"
+    },
+    {
+      "from": "starving",
+      "to": "health-damage",
+      "event": "over-time-damage",
+      "doc": "UpdatePlayerHealthOT applies over-time damage while starving.",
+      "src": "docs/entities/entity-stats.md:127"
+    },
+    {
+      "from": "health-damage",
+      "to": "fed",
+      "event": "eat-or-drink-stop-damage",
+      "doc": "Eating or drinking stops the over-time damage and returns to Fed.",
+      "src": "docs/entities/entity-stats.md:128"
+    },
+    {
+      "from": "health-damage",
+      "to": "dead",
+      "event": "health-zero",
+      "doc": "Health reaches zero and EntityAlive death runs.",
+      "src": "docs/entities/entity-stats.md:129"
+    },
+    {
+      "from": "fed",
+      "to": "regen",
+      "event": "well-fed-regen",
+      "doc": "UpdatePlayerHealthOT regenerates health when the player is well-fed.",
+      "src": "docs/entities/entity-stats.md:130"
+    },
+    {
+      "from": "regen",
+      "to": "healthy",
+      "doc": "Health regeneration completes and the player returns to Healthy.",
+      "src": "docs/entities/entity-stats.md:131"
+    }
+  ],
+  "notes": [
+    "Stamina drains on exertion and regenerates when idle, but the diagram folds it into prose rather than separate states.",
+    "UpdateNPCStatsOverTime is the lighter non-player path without the full survival set."
+  ]
+}

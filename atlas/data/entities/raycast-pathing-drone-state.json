@@ -1,0 +1,299 @@
+{
+  "id": "raycast-pathing-drone-state",
+  "title": "The drone state machine",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "fsm",
+  "summary": "EntityDrone.SetState drives the junk drone through Idle, Follow, Sentry, Heal, Attack, Teleport, NoClip, and Shutdown on the updateState cadence, with Idle as the hub for orders and interrupts.",
+  "stateVar": "EntityDrone.state",
+  "sources": [
+    {
+      "function": "EntityDrone::SetState",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityDrone::updateState",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityDrone::FollowMode",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityDrone::SentryMode",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityDrone::followState",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityDrone::teleportState",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    },
+    {
+      "function": "EntityDrone::setShutdown",
+      "file": "docs/entities/raycast-pathing.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "follow-mode",
+      "label": "FollowMode",
+      "doc": "The owner moves out of seek range and FollowMode selects Follow."
+    },
+    {
+      "id": "sentry-mode",
+      "label": "SentryMode",
+      "doc": "The player issues a stay order and SentryMode selects Sentry."
+    },
+    {
+      "id": "follow-arrived",
+      "label": "followState arrived",
+      "doc": "followState detects arrival within range and returns the drone to Idle."
+    },
+    {
+      "id": "order-follow",
+      "label": "Order changed to Follow",
+      "doc": "The player order changes from stay to Follow while the drone is in Sentry."
+    },
+    {
+      "id": "target-acquired",
+      "label": "EAIDroneItemTask acquires target",
+      "doc": "The drone attack task acquires a target and selects Attack."
+    },
+    {
+      "id": "target-lost",
+      "label": "Target lost or dead",
+      "doc": "The attack target is lost or dead and Attack returns to Follow."
+    },
+    {
+      "id": "ally-needs-heal",
+      "label": "Ally needs healing",
+      "doc": "AllyHealMode HealAllies runs because an ally needs healing."
+    },
+    {
+      "id": "heal-finished",
+      "label": "Heal finished",
+      "doc": "The ally heal behavior finishes and the drone returns to Idle."
+    },
+    {
+      "id": "travel-failed",
+      "label": "Path blocked or owner unreachable",
+      "doc": "teleportState runs when travel fails because the path is blocked or the owner is unreachable."
+    },
+    {
+      "id": "teleport-done",
+      "label": "Teleport completes",
+      "doc": "teleportState completes the recovery hop and returns the drone to Idle."
+    },
+    {
+      "id": "reposition",
+      "label": "Collision-free reposition",
+      "doc": "The drone leaves Idle for a collision-free reposition in NoClip."
+    },
+    {
+      "id": "reposition-done",
+      "label": "Reposition done",
+      "doc": "The NoClip reposition finishes and the drone returns to Idle."
+    },
+    {
+      "id": "shutdown",
+      "label": "setShutdown",
+      "doc": "setShutdown powers down or destroys the drone from Idle, Follow, or Sentry."
+    },
+    {
+      "id": "power-on",
+      "label": "Powered back on",
+      "doc": "The drone is powered back on and Shutdown returns to Idle."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "Parked near the owner with an area scan on the areaScanTimer cadence.",
+      "value": "0"
+    },
+    {
+      "id": "sentry",
+      "label": "Sentry",
+      "doc": "Holding a guard post under SentryMode.",
+      "value": "1"
+    },
+    {
+      "id": "follow",
+      "label": "Follow",
+      "doc": "Traveling to the owner's follow position under FollowMode.",
+      "value": "2"
+    },
+    {
+      "id": "heal",
+      "label": "Heal",
+      "doc": "Running AllyHealMode HealAllies to heal an ally.",
+      "value": "3"
+    },
+    {
+      "id": "attack",
+      "label": "Attack",
+      "doc": "Engaging a target under EAIDroneItemTask.",
+      "value": "4"
+    },
+    {
+      "id": "shutdown",
+      "label": "Shutdown",
+      "doc": "Powered down through setShutdown; the diagram also shows a terminal exit to [*].",
+      "value": "5"
+    },
+    {
+      "id": "no-clip",
+      "label": "NoClip",
+      "doc": "Collision-free reposition mode.",
+      "value": "6"
+    },
+    {
+      "id": "teleport",
+      "label": "Teleport",
+      "doc": "Recovery hop in teleportState when travel fails.",
+      "value": "7"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "follow",
+      "event": "follow-mode",
+      "doc": "FollowMode runs when the owner moves out of seek range.",
+      "src": "docs/entities/raycast-pathing.md:484"
+    },
+    {
+      "from": "idle",
+      "to": "sentry",
+      "event": "sentry-mode",
+      "doc": "SentryMode runs when the player issues a stay order.",
+      "src": "docs/entities/raycast-pathing.md:485"
+    },
+    {
+      "from": "follow",
+      "to": "idle",
+      "event": "follow-arrived",
+      "doc": "followState returns the drone to Idle after arriving within range.",
+      "src": "docs/entities/raycast-pathing.md:486"
+    },
+    {
+      "from": "sentry",
+      "to": "follow",
+      "event": "order-follow",
+      "doc": "The order changes to Follow while the drone is holding a guard post.",
+      "src": "docs/entities/raycast-pathing.md:487"
+    },
+    {
+      "from": "follow",
+      "to": "attack",
+      "event": "target-acquired",
+      "doc": "EAIDroneItemTask acquires a target while following.",
+      "src": "docs/entities/raycast-pathing.md:488"
+    },
+    {
+      "from": "sentry",
+      "to": "attack",
+      "event": "target-acquired",
+      "doc": "EAIDroneItemTask acquires a target while on sentry.",
+      "src": "docs/entities/raycast-pathing.md:489"
+    },
+    {
+      "from": "attack",
+      "to": "follow",
+      "event": "target-lost",
+      "doc": "The target is lost or dead and Attack returns to Follow.",
+      "src": "docs/entities/raycast-pathing.md:490"
+    },
+    {
+      "from": "idle",
+      "to": "heal",
+      "event": "ally-needs-heal",
+      "doc": "AllyHealMode HealAllies runs when an ally needs healing.",
+      "src": "docs/entities/raycast-pathing.md:491"
+    },
+    {
+      "from": "heal",
+      "to": "idle",
+      "event": "heal-finished",
+      "doc": "Healing finishes and the drone returns to Idle.",
+      "src": "docs/entities/raycast-pathing.md:492"
+    },
+    {
+      "from": "follow",
+      "to": "teleport",
+      "event": "travel-failed",
+      "doc": "teleportState runs when the path is blocked or the owner is unreachable.",
+      "src": "docs/entities/raycast-pathing.md:493"
+    },
+    {
+      "from": "teleport",
+      "to": "idle",
+      "event": "teleport-done",
+      "doc": "teleportState completes the recovery hop and returns to Idle.",
+      "src": "docs/entities/raycast-pathing.md:494"
+    },
+    {
+      "from": "idle",
+      "to": "no-clip",
+      "event": "reposition",
+      "doc": "The drone leaves Idle for a collision-free reposition.",
+      "src": "docs/entities/raycast-pathing.md:495"
+    },
+    {
+      "from": "no-clip",
+      "to": "idle",
+      "event": "reposition-done",
+      "doc": "The collision-free reposition finishes and returns to Idle.",
+      "src": "docs/entities/raycast-pathing.md:496"
+    },
+    {
+      "from": "idle",
+      "to": "shutdown",
+      "event": "shutdown",
+      "doc": "setShutdown powers down or destroys the drone from Idle.",
+      "src": "docs/entities/raycast-pathing.md:497"
+    },
+    {
+      "from": "follow",
+      "to": "shutdown",
+      "event": "shutdown",
+      "doc": "setShutdown powers down the drone while following.",
+      "src": "docs/entities/raycast-pathing.md:498"
+    },
+    {
+      "from": "sentry",
+      "to": "shutdown",
+      "event": "shutdown",
+      "doc": "setShutdown powers down the drone while on sentry.",
+      "src": "docs/entities/raycast-pathing.md:499"
+    },
+    {
+      "from": "shutdown",
+      "to": "idle",
+      "event": "power-on",
+      "doc": "The drone is powered back on and returns to Idle.",
+      "src": "docs/entities/raycast-pathing.md:500"
+    }
+  ],
+  "notes": [
+    "The diagram also draws Shutdown to [*], but Shutdown has a powered-back-on edge to Idle, so it is kept non-final here rather than as a terminal state.",
+    "Edges are named for the method that performs SetState, not exhaustive guards; onInterruptState and updateTransitionState can return several states to Idle."
+  ],
+  "findings": [
+    "SetState is the single state mutator, and updateState runs on a 0.05 second cadence while advancing stateTime."
+  ]
+}

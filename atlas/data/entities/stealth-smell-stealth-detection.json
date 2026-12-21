@@ -1,0 +1,155 @@
+{
+  "id": "stealth-smell-stealth-detection",
+  "title": "Stealth and detection",
+  "level": 2,
+  "parent": "entities-overview",
+  "subsystem": "entities",
+  "kind": "fsm",
+  "summary": "PlayerStealth.TickServer turns light level and decaying noise events into a stealth value, moving the player from Hidden through Noticeable and Detected to Alert as sleeper and zombie sensing reacts.",
+  "stateVar": "_lightlevel, _noiselevel, and isAlert",
+  "sources": [
+    {
+      "function": "PlayerStealth::TickServer",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::CanSleeperAttackDetect",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::NotifyNoise",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::NoiseCleanup",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerStealth::SetBarColor",
+      "file": "docs/entities/stealth-smell.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "tick-quiet",
+      "label": "TickServer low light and noise decays",
+      "doc": "TickServer sees low light and NoiseCleanup decays noise, keeping the player Hidden."
+    },
+    {
+      "id": "lit-or-noisy",
+      "label": "High light or NotifyNoise event",
+      "doc": "High _lightlevel from a lit area or light source, or a NotifyNoise event, raises detectability."
+    },
+    {
+      "id": "sleeper-detect",
+      "label": "CanSleeperAttackDetect true",
+      "doc": "CanSleeperAttackDetect returns true and the sleeper wakes or zombie senses trigger."
+    },
+    {
+      "id": "shadow-quiet",
+      "label": "Move to shadow and noise decays",
+      "doc": "The player moves to shadow and noise decays, returning Noticeable to Hidden."
+    },
+    {
+      "id": "alert-hunt",
+      "label": "isAlert hunts",
+      "doc": "isAlert becomes true, the AI hunts, and SetBarColor turns the bar red."
+    },
+    {
+      "id": "los-broken-quiet",
+      "label": "Break line of sight and quiet down",
+      "doc": "Line of sight breaks and the player quiets down, moving Alert back to Noticeable."
+    },
+    {
+      "id": "still-sensed",
+      "label": "Still sensed",
+      "doc": "The player remains sensed and Alert returns to Detected."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Hidden",
+      "doc": "Low light and decaying noise keep the player undetected."
+    },
+    {
+      "id": "noticeable",
+      "label": "Noticeable",
+      "doc": "High light or a noise event raises the player's detectability."
+    },
+    {
+      "id": "detected",
+      "label": "Detected",
+      "doc": "CanSleeperAttackDetect succeeds and sleeper or zombie sensing reacts."
+    },
+    {
+      "id": "alert",
+      "label": "Alert",
+      "doc": "isAlert drives the AI to hunt and the HUD bar color turns red."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "event": "tick-quiet",
+      "doc": "TickServer runs with low light and NoiseCleanup decays noise while the player stays Hidden.",
+      "src": "docs/entities/stealth-smell.md:53"
+    },
+    {
+      "from": "hidden",
+      "to": "noticeable",
+      "event": "lit-or-noisy",
+      "doc": "High _lightlevel from a lit area or light source, or a NotifyNoise event, makes the player Noticeable.",
+      "src": "docs/entities/stealth-smell.md:54"
+    },
+    {
+      "from": "noticeable",
+      "to": "detected",
+      "event": "sleeper-detect",
+      "doc": "CanSleeperAttackDetect returns true, so a sleeper wakes or zombie senses trigger detection.",
+      "src": "docs/entities/stealth-smell.md:55"
+    },
+    {
+      "from": "noticeable",
+      "to": "hidden",
+      "event": "shadow-quiet",
+      "doc": "Moving to shadow with decaying noise returns the player from Noticeable to Hidden.",
+      "src": "docs/entities/stealth-smell.md:56"
+    },
+    {
+      "from": "detected",
+      "to": "alert",
+      "event": "alert-hunt",
+      "doc": "isAlert rises, the AI hunts, and SetBarColor turns red.",
+      "src": "docs/entities/stealth-smell.md:57"
+    },
+    {
+      "from": "alert",
+      "to": "noticeable",
+      "event": "los-broken-quiet",
+      "doc": "Breaking line of sight and quieting down returns Alert to Noticeable.",
+      "src": "docs/entities/stealth-smell.md:58"
+    },
+    {
+      "from": "alert",
+      "to": "detected",
+      "event": "still-sensed",
+      "doc": "The player stays sensed and Alert returns to Detected.",
+      "src": "docs/entities/stealth-smell.md:59"
+    }
+  ],
+  "notes": [
+    "Sleeper wake and zombie sensing consume this stealth value through entity-ai.md; the HUD meter and bar color are client side."
+  ],
+  "findings": [
+    "NoiseCleanup removes an event once its tick count reaches 1, and CalcVolume weights events geometrically by 0.6^i so the loudest live event dominates."
+  ]
+}
