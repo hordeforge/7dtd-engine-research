@@ -1,0 +1,243 @@
+{
+  "id": "world-generation-run-lifecycle",
+  "title": "Coroutine driver and worker task",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "lifecycle",
+  "summary": "WorldBuilder.GenerateFromServer drives RWG init, the worker GenerateTask poll loop, serialization, save writing, cleanup, and the faulted or canceled paths.",
+  "sources": [
+    {
+      "function": "WorldGenerationEngineFinal.WorldBuilder::GenerateFromServer",
+      "file": "docs/world/world-generation.md",
+      "basis": "source"
+    },
+    {
+      "function": "WorldGenerationEngineFinal.WorldBuilder::GenerateData",
+      "file": "docs/world/world-generation.md",
+      "basis": "source"
+    },
+    {
+      "function": "WorldGenerationEngineFinal.WorldBuilder::GenerateTask",
+      "file": "docs/world/world-generation.md",
+      "basis": "source"
+    },
+    {
+      "function": "WorldGenerationEngineFinal.WorldBuilder::SerializeData",
+      "file": "docs/world/world-generation.md",
+      "basis": "source"
+    },
+    {
+      "function": "WorldGenerationEngineFinal.WorldBuilder::SaveData",
+      "file": "docs/world/world-generation.md",
+      "basis": "source"
+    },
+    {
+      "function": "WorldGenerationEngineFinal.WorldBuilder::Cleanup",
+      "file": "docs/world/world-generation.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "task-start",
+      "label": "Task(GenerateTask).Start()",
+      "doc": "GenerateData starts the GenerateTask worker on a thread-pool task after Init."
+    },
+    {
+      "id": "poll",
+      "label": "poll 0.1 s + TaskMessageUpdate",
+      "doc": "The driver yields WaitForSeconds 0.1 and pushes the worker taskMessage through TaskMessageUpdate."
+    },
+    {
+      "id": "task-faulted",
+      "label": "task.IsFaulted -> log + IsCanceled",
+      "doc": "The worker task faults, so the driver logs the failure and sets IsCanceled."
+    },
+    {
+      "id": "cancel-requested",
+      "label": "IsCanceled (UI cancel, server never)",
+      "doc": "Cancellation was requested; this is the UI cancel path and never happens on a server."
+    },
+    {
+      "id": "task-completed",
+      "label": "task.IsCompleted -> GC collect",
+      "doc": "The worker task completes and the driver runs GCUtils.UnloadAndCollectCo."
+    },
+    {
+      "id": "serialize-buffer",
+      "label": "one Task per output buffer, message lists pending outputs",
+      "doc": "SerializeData runs one Task per output buffer while messages list pending outputs."
+    },
+    {
+      "id": "buffers-done",
+      "label": "all buffers done -> SaveData",
+      "doc": "All output buffers finish serializing and the driver yields SaveData."
+    },
+    {
+      "id": "write-task",
+      "label": "CreateDirectory + write tasks",
+      "doc": "SaveData creates the output directory and runs per-file write tasks."
+    },
+    {
+      "id": "save-logged",
+      "label": "RWG SaveData in {s} logged",
+      "doc": "The save pass logs RWG SaveData in {s} and moves to cleanup."
+    },
+    {
+      "id": "cleanup-complete",
+      "label": "Cleanup: dispose buffers, Data.Cleanup, ClearStamps, IsFinished = true",
+      "doc": "Cleanup disposes buffers, calls Data.Cleanup, clears stamps, and sets IsFinished true."
+    }
+  ],
+  "initial": "init",
+  "states": [
+    {
+      "id": "init",
+      "label": "Init",
+      "doc": "GenerateFromServer enters GenerateData and runs Init, stamp loading, and seed setup."
+    },
+    {
+      "id": "generating",
+      "label": "Generating",
+      "doc": "The GenerateTask worker runs the pipeline while the driver polls and forwards messages."
+    },
+    {
+      "id": "faulted",
+      "label": "Faulted",
+      "doc": "The worker task faulted; the failure is logged and IsCanceled is set."
+    },
+    {
+      "id": "canceled",
+      "label": "Canceled",
+      "doc": "The UI cancel path set IsCanceled; the worker returns at the next stage boundary."
+    },
+    {
+      "id": "serializing",
+      "label": "Serializing",
+      "doc": "SerializeData runs one task per output buffer to produce generated world artifacts."
+    },
+    {
+      "id": "saving",
+      "label": "Saving",
+      "doc": "SaveData creates the world directory and writes the output files."
+    },
+    {
+      "id": "cleaning-up",
+      "label": "CleaningUp",
+      "doc": "Cleanup disposes buffers, calls Data.Cleanup, clears stamps, and sets IsFinished to true."
+    },
+    {
+      "id": "finished",
+      "label": "Finished",
+      "kind": "final",
+      "doc": "IsFinished is true and the GameWorld preference is set for the server world load."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "init",
+      "to": "generating",
+      "event": "task-start",
+      "calls": [
+        "WorldGenerationEngineFinal.WorldBuilder::GenerateTask"
+      ],
+      "doc": "GenerateData creates and starts Task(GenerateTask) after Init finishes.",
+      "src": "docs/world/world-generation.md:1601"
+    },
+    {
+      "from": "generating",
+      "to": "generating",
+      "event": "poll",
+      "doc": "The driver waits 0.1 seconds and runs TaskMessageUpdate while the worker task runs.",
+      "src": "docs/world/world-generation.md:1602"
+    },
+    {
+      "from": "generating",
+      "to": "faulted",
+      "event": "task-faulted",
+      "doc": "When task.IsFaulted is true, the driver logs the failure and sets IsCanceled.",
+      "src": "docs/world/world-generation.md:1603"
+    },
+    {
+      "from": "generating",
+      "to": "canceled",
+      "event": "cancel-requested",
+      "doc": "IsCanceled enters the UI cancel path, which never occurs on a dedicated server.",
+      "src": "docs/world/world-generation.md:1604"
+    },
+    {
+      "from": "generating",
+      "to": "serializing",
+      "event": "task-completed",
+      "calls": [
+        "WorldGenerationEngineFinal.WorldBuilder::SerializeData"
+      ],
+      "doc": "When task.IsCompleted is true, the driver collects garbage and yields SerializeData.",
+      "src": "docs/world/world-generation.md:1605"
+    },
+    {
+      "from": "serializing",
+      "to": "serializing",
+      "event": "serialize-buffer",
+      "doc": "Serialization runs one Task per output buffer and messages list pending outputs.",
+      "src": "docs/world/world-generation.md:1606"
+    },
+    {
+      "from": "serializing",
+      "to": "saving",
+      "event": "buffers-done",
+      "calls": [
+        "WorldGenerationEngineFinal.WorldBuilder::SaveData"
+      ],
+      "doc": "When all buffers are done, the driver yields SaveData.",
+      "src": "docs/world/world-generation.md:1607"
+    },
+    {
+      "from": "saving",
+      "to": "saving",
+      "event": "write-task",
+      "doc": "SaveData creates the output directory and runs per-file write tasks.",
+      "src": "docs/world/world-generation.md:1608"
+    },
+    {
+      "from": "saving",
+      "to": "cleaning-up",
+      "event": "save-logged",
+      "doc": "The save pass logs RWG SaveData in {s} and moves on to cleanup.",
+      "src": "docs/world/world-generation.md:1609"
+    },
+    {
+      "from": "faulted",
+      "to": "cleaning-up",
+      "doc": "After a fault, the driver still runs the shared cleanup path.",
+      "src": "docs/world/world-generation.md:1610"
+    },
+    {
+      "from": "canceled",
+      "to": "cleaning-up",
+      "doc": "After cancellation, the worker exits at a stage boundary and cleanup runs.",
+      "src": "docs/world/world-generation.md:1611"
+    },
+    {
+      "from": "cleaning-up",
+      "to": "finished",
+      "event": "cleanup-complete",
+      "calls": [
+        "WorldGenerationEngineFinal.WorldBuilder::Cleanup"
+      ],
+      "doc": "Cleanup disposes buffers, calls Data.Cleanup, clears stamps, and sets IsFinished true.",
+      "src": "docs/world/world-generation.md:1612"
+    }
+  ],
+  "notes": [
+    "GenerateFromServer is a Unity coroutine on the main thread that starts totalMS, yields GenerateData, yields SaveData with promptMode Off, and then calls Cleanup (docs/world/world-generation.md lines 1563-1565).",
+    "On a dedicated server the worker progress messages are dropped because SetMessage logs only when logToConsole is true, while progress messages still drive the client preview window (docs/world/world-generation.md lines 1587-1595).",
+    "Fault propagation from nested tasks goes through ThrowIfTaskFaulted, which rethrows on the worker and the driver converts to Faulted (docs/world/world-generation.md lines 1625-1626)."
+  ],
+  "findings": [
+    "Canceled is the UI cancel path only; a dedicated server never cancels RWG generation (docs/world/world-generation.md line 1604).",
+    "The V3.5.0 b16 known runtime chunk-decoration NRE remains in the shipped server DLL with no RWG or decoration control-flow change; a fresh Navezgane run with observers did not reproduce it (docs/world/world-generation.md lines 1893-1917)."
+  ]
+}

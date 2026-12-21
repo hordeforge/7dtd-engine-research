@@ -1,0 +1,223 @@
+{
+  "id": "save-persistence-savedatautils-lifecycle",
+  "title": "SaveDataUtils lifecycle: manager and prefs selection",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "lifecycle",
+  "summary": "The SaveDataUtils InitStatic coroutine selects the save manager from the platform provider and then picks the file or Unity prefs implementation.",
+  "sources": [
+    {
+      "function": "SaveDataUtils::InitStaticCoroutine",
+      "file": "docs/world/save-persistence.md",
+      "basis": "source"
+    },
+    {
+      "function": "SaveDataUtils::UpdatePaths",
+      "file": "docs/world/save-persistence.md",
+      "basis": "source"
+    },
+    {
+      "function": "SaveDataPrefsFile::Save",
+      "file": "docs/world/save-persistence.md",
+      "basis": "source"
+    },
+    {
+      "function": "SaveDataPrefsUnity::Save",
+      "file": "docs/world/save-persistence.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "init-static-begin",
+      "label": "InitStatic Begin (once, s_initStatic guard)",
+      "doc": "GameEntrypoint yields SaveDataUtils.InitStaticCoroutine once behind the s_initStatic guard."
+    },
+    {
+      "id": "provider-present",
+      "label": "provider != null (console)",
+      "doc": "MultiPlatform.SaveGameProvider is non-null and takes the real SaveDataManager path."
+    },
+    {
+      "id": "yield-until-terminal",
+      "label": "yield until Status.IsTerminal",
+      "doc": "The coroutine yields while the platform provider status has not reached a terminal state."
+    },
+    {
+      "id": "status-terminal",
+      "label": "new SaveDataManager(provider)",
+      "doc": "The provider reaches Status.IsTerminal so a real SaveDataManager is created."
+    },
+    {
+      "id": "provider-null",
+      "label": "provider == null (dedicated PC path)",
+      "doc": "The provider is null on the dedicated PC path and the placeholder singleton is selected."
+    },
+    {
+      "id": "prefs-file-enabled",
+      "label": "LaunchPrefs.PlayerPrefsFile true",
+      "doc": "LaunchPrefs.PlayerPrefsFile is true, selecting the prefs.cfg file implementation."
+    },
+    {
+      "id": "prefs-file-disabled",
+      "label": "false (dedicated default)",
+      "doc": "LaunchPrefs.PlayerPrefsFile is false, the dedicated default, selecting Unity PlayerPrefs."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "SaveDataUtils.InitStaticCoroutine has not started yet behind the once guard."
+    },
+    {
+      "id": "update-paths",
+      "label": "UpdatePaths",
+      "doc": "InitStatic calls UpdatePaths to compute managed save paths before probing the provider."
+    },
+    {
+      "id": "probe",
+      "label": "Probe",
+      "doc": "MultiPlatform.SaveGameProvider is read to decide whether a platform provider exists."
+    },
+    {
+      "id": "wait-provider",
+      "label": "WaitProvider",
+      "doc": "The coroutine yields until the platform provider Status.IsTerminal condition holds."
+    },
+    {
+      "id": "real-manager",
+      "label": "RealManager",
+      "doc": "new SaveDataManager(provider) is created for the console platform path."
+    },
+    {
+      "id": "placeholder",
+      "label": "Placeholder",
+      "doc": "SaveDataManager_Placeholder.Instance is selected when no platform provider exists."
+    },
+    {
+      "id": "manager-init",
+      "label": "ManagerInit",
+      "doc": "The selected manager Init runs and the user game data root directory is created."
+    },
+    {
+      "id": "prefs-file",
+      "label": "PrefsFile",
+      "doc": "SaveDataPrefsFile binds the escaped key and value store at prefs.cfg."
+    },
+    {
+      "id": "prefs-unity",
+      "label": "PrefsUnity",
+      "doc": "SaveDataPrefsUnity uses Unity PlayerPrefs, the dedicated default prefs store."
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "kind": "final",
+      "doc": "InitStaticCoroutine completes with the save manager and prefs implementation selected."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "update-paths",
+      "event": "init-static-begin",
+      "calls": [
+        "SaveDataUtils::InitStaticCoroutine",
+        "SaveDataUtils::UpdatePaths"
+      ],
+      "doc": "InitStatic begins once behind the s_initStatic guard and calls UpdatePaths.",
+      "src": "docs/world/save-persistence.md:222"
+    },
+    {
+      "from": "update-paths",
+      "to": "probe",
+      "doc": "Paths are updated and the provider is read from MultiPlatform.SaveGameProvider.",
+      "src": "docs/world/save-persistence.md:223"
+    },
+    {
+      "from": "probe",
+      "to": "wait-provider",
+      "event": "provider-present",
+      "doc": "A non-null platform provider enters the waiting loop for its terminal status.",
+      "src": "docs/world/save-persistence.md:224"
+    },
+    {
+      "from": "wait-provider",
+      "to": "wait-provider",
+      "event": "yield-until-terminal",
+      "doc": "The coroutine yields while provider Status.IsTerminal is still false.",
+      "src": "docs/world/save-persistence.md:225"
+    },
+    {
+      "from": "wait-provider",
+      "to": "real-manager",
+      "event": "status-terminal",
+      "doc": "The terminal provider status allows new SaveDataManager(provider) to be created.",
+      "src": "docs/world/save-persistence.md:226"
+    },
+    {
+      "from": "probe",
+      "to": "placeholder",
+      "event": "provider-null",
+      "doc": "A null provider on the dedicated PC path selects SaveDataManager_Placeholder.Instance.",
+      "src": "docs/world/save-persistence.md:227"
+    },
+    {
+      "from": "placeholder",
+      "to": "manager-init",
+      "doc": "The placeholder singleton becomes the active manager and Init runs.",
+      "src": "docs/world/save-persistence.md:228"
+    },
+    {
+      "from": "real-manager",
+      "to": "manager-init",
+      "doc": "The real SaveDataManager is constructed and proceeds to manager Init.",
+      "src": "docs/world/save-persistence.md:229"
+    },
+    {
+      "from": "manager-init",
+      "to": "prefs-file",
+      "event": "prefs-file-enabled",
+      "doc": "LaunchPrefs.PlayerPrefsFile true selects the SaveDataPrefsFile implementation.",
+      "src": "docs/world/save-persistence.md:230"
+    },
+    {
+      "from": "manager-init",
+      "to": "prefs-unity",
+      "event": "prefs-file-disabled",
+      "doc": "LaunchPrefs.PlayerPrefsFile false selects the Unity PlayerPrefs implementation.",
+      "src": "docs/world/save-persistence.md:231"
+    },
+    {
+      "from": "prefs-file",
+      "to": "done",
+      "calls": [
+        "SaveDataPrefsFile::Save"
+      ],
+      "doc": "SaveDataPrefsFile binds prefs.cfg and the initialization completes.",
+      "src": "docs/world/save-persistence.md:232"
+    },
+    {
+      "from": "prefs-unity",
+      "to": "done",
+      "calls": [
+        "SaveDataPrefsUnity::Save"
+      ],
+      "doc": "SaveDataPrefsUnity is installed and the initialization completes.",
+      "src": "docs/world/save-persistence.md:233"
+    }
+  ],
+  "notes": [
+    "LaunchPrefs.PlayerPrefsFile defaults to DeviceFlags.IsCurrent(24) (XBoxSeriesS or X only), so the dedicated server defaults to SaveDataPrefsUnity unless launched with -PlayerPrefsFile (docs/world/save-persistence.md lines 240-243).",
+    "SaveDataManager (the real implementation) is never instantiated on the dedicated server because the provider is null; the dedicated server runs SaveDataManager_Placeholder (docs/world/save-persistence.md lines 266-271).",
+    "SetSaveDataManagerOverride and SetSaveDataPrefsOverride are test or automation hooks with no dedicated caller; Destroy flushes SdPlayerPrefs, cleans up the manager, resets prefs, and destroys the native provider (docs/world/save-persistence.md lines 245-250)."
+  ],
+  "findings": [
+    "The dedicated default prefs implementation is SaveDataPrefsUnity, not the prefs.cfg file store, because PlayerPrefsFile is true only on XBoxSeriesS and X (docs/world/save-persistence.md lines 240-243).",
+    "WaitProvider can loop on itself until the platform provider reaches Status.IsTerminal; the placeholder path never yields for provider status (docs/world/save-persistence.md lines 224-228)."
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "id": "dynamic-mesh-builder-processor-lifecycle",
+  "title": "Builder processor lifecycle",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "lifecycle",
+  "summary": "A DynamicMeshChunkProcessor starts from Ready into one of four jobs, runs the build on its thread, and completes, previews, errors, or stops.",
+  "sources": [
+    {
+      "function": "DynamicMeshBuilderManager::CheckBuilders",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshBuilderManager::HandleResult",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshBuilderManager::CheckPreviews",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshChunkProcessor::RequestStop",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshChunkProcessor::CleanUp",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "export-item",
+      "label": "export item to disk bytes",
+      "doc": "The generation thread assigns an export job that writes an item to disk bytes."
+    },
+    {
+      "id": "regenerate-item",
+      "label": "regenerate item mesh",
+      "doc": "The generation thread assigns a mesh regeneration job for one item."
+    },
+    {
+      "id": "regenerate-region",
+      "label": "regenerate a whole region",
+      "doc": "The generation thread assigns a rebuild job for a whole region."
+    },
+    {
+      "id": "preview-prefab",
+      "label": "prefab preview (editor/client)",
+      "doc": "The generation thread assigns a prefab preview job for editor or client use."
+    },
+    {
+      "id": "mesh-built",
+      "label": "mesh bytes built -> HandleResult",
+      "doc": "The processor finishes building mesh bytes and CheckBuilders routes Complete to HandleResult."
+    },
+    {
+      "id": "preview-built",
+      "label": "preview built -> CheckPreviews",
+      "doc": "The processor finishes building a preview and CheckPreviews collects it."
+    },
+    {
+      "id": "build-failed",
+      "label": "build failed -> CleanUp + drop",
+      "doc": "The build fails and CheckBuilders calls CleanUp and drops the processor from the pool."
+    },
+    {
+      "id": "request-stop",
+      "label": "RequestStop -> CleanUp + drop",
+      "doc": "RequestStop aborts the running build, and CleanUp drops the processor from the pool."
+    },
+    {
+      "id": "result-handled",
+      "label": "result handled, processor reused",
+      "doc": "HandleResult finishes the completed build and the processor returns to Ready for reuse."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The processor is idle and available for a new export, generation, region rebuild, or preview job."
+    },
+    {
+      "id": "starting-export",
+      "label": "StartingExport",
+      "doc": "The generation thread has assigned an export item to disk bytes job."
+    },
+    {
+      "id": "starting-generation",
+      "label": "StartingGeneration",
+      "doc": "The generation thread has assigned a regenerate item mesh job."
+    },
+    {
+      "id": "starting-region-regen",
+      "label": "StartingRegionRegen",
+      "doc": "The generation thread has assigned a regenerate whole region job."
+    },
+    {
+      "id": "starting-preview",
+      "label": "StartingPreview",
+      "doc": "The generation thread has assigned a prefab preview job for the editor or client."
+    },
+    {
+      "id": "running",
+      "label": "Running",
+      "doc": "The processor thread is building the assigned job and the generation thread polls its status."
+    },
+    {
+      "id": "complete",
+      "label": "Complete",
+      "doc": "The mesh bytes are built and CheckBuilders routes the result to HandleResult."
+    },
+    {
+      "id": "preview-complete",
+      "label": "PreviewComplete",
+      "kind": "final",
+      "doc": "The preview mesh is built and CheckPreviews consumes the finished preview."
+    },
+    {
+      "id": "error",
+      "label": "Error",
+      "kind": "final",
+      "doc": "The build failed; CleanUp runs and the processor is dropped from the pool."
+    },
+    {
+      "id": "stopped",
+      "label": "Stopped",
+      "kind": "final",
+      "doc": "RequestStop ended the build; CleanUp runs and the processor is dropped from the pool."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "starting-export",
+      "event": "export-item",
+      "doc": "The generation thread starts an export job that writes an item to disk bytes.",
+      "src": "docs/world/dynamic-mesh.md:198"
+    },
+    {
+      "from": "ready",
+      "to": "starting-generation",
+      "event": "regenerate-item",
+      "doc": "The generation thread starts a job that regenerates one item mesh.",
+      "src": "docs/world/dynamic-mesh.md:199"
+    },
+    {
+      "from": "ready",
+      "to": "starting-region-regen",
+      "event": "regenerate-region",
+      "doc": "The generation thread starts a job that regenerates a whole region.",
+      "src": "docs/world/dynamic-mesh.md:200"
+    },
+    {
+      "from": "ready",
+      "to": "starting-preview",
+      "event": "preview-prefab",
+      "doc": "The generation thread starts a prefab preview job for editor or client.",
+      "src": "docs/world/dynamic-mesh.md:201"
+    },
+    {
+      "from": "starting-export",
+      "to": "running",
+      "doc": "The export job transitions into Running on the processor thread.",
+      "src": "docs/world/dynamic-mesh.md:202"
+    },
+    {
+      "from": "starting-generation",
+      "to": "running",
+      "doc": "The item mesh regeneration job transitions into Running on the processor thread.",
+      "src": "docs/world/dynamic-mesh.md:203"
+    },
+    {
+      "from": "starting-region-regen",
+      "to": "running",
+      "doc": "The region rebuild job transitions into Running on the processor thread.",
+      "src": "docs/world/dynamic-mesh.md:204"
+    },
+    {
+      "from": "starting-preview",
+      "to": "running",
+      "doc": "The prefab preview job transitions into Running on the processor thread.",
+      "src": "docs/world/dynamic-mesh.md:205"
+    },
+    {
+      "from": "running",
+      "to": "complete",
+      "event": "mesh-built",
+      "calls": [
+        "DynamicMeshBuilderManager::HandleResult"
+      ],
+      "doc": "Mesh bytes are built and CheckBuilders sees Complete, which triggers HandleResult.",
+      "src": "docs/world/dynamic-mesh.md:206"
+    },
+    {
+      "from": "running",
+      "to": "preview-complete",
+      "event": "preview-built",
+      "calls": [
+        "DynamicMeshBuilderManager::CheckPreviews"
+      ],
+      "doc": "The preview mesh is built and CheckPreviews consumes the PreviewComplete state.",
+      "src": "docs/world/dynamic-mesh.md:207"
+    },
+    {
+      "from": "running",
+      "to": "error",
+      "event": "build-failed",
+      "calls": [
+        "DynamicMeshChunkProcessor::CleanUp"
+      ],
+      "doc": "The build fails; CheckBuilders triggers CleanUp and removes the processor from the pool.",
+      "src": "docs/world/dynamic-mesh.md:208"
+    },
+    {
+      "from": "complete",
+      "to": "ready",
+      "event": "result-handled",
+      "doc": "The completed result is handled and the processor is reused for later work.",
+      "src": "docs/world/dynamic-mesh.md:209"
+    },
+    {
+      "from": "running",
+      "to": "stopped",
+      "event": "request-stop",
+      "calls": [
+        "DynamicMeshChunkProcessor::RequestStop",
+        "DynamicMeshChunkProcessor::CleanUp"
+      ],
+      "doc": "RequestStop aborts the running build; CleanUp runs and the processor is dropped from the pool.",
+      "src": "docs/world/dynamic-mesh.md:210"
+    }
+  ],
+  "notes": [
+    "DynamicMeshChunkProcessor.Status is the DynamicMeshBuilderStatus enum; the generation thread advances a processor from Ready into one of four start states, waits while Running, and reacts to Complete, PreviewComplete, Stopped, and Error in CheckBuilders (docs/world/dynamic-mesh.md lines 187-193).",
+    "The V3.4.0 b10 subsystem is inert: no world-start path calls DynamicMeshManager.Init, prefs 203-209 are no longer loaded at world start, and the manager starts only from the Dynamic mesh console command, the pref hook, or a possible scene Awake (docs/world/dynamic-mesh.md lines 456-554)."
+  ],
+  "findings": [
+    "On a dedicated server HandleResult caches produced DyMeshData bytes rather than instantiating a renderable Unity Mesh; the item key is surfaced to the main thread through ReadyForCollection for sending (docs/world/dynamic-mesh.md lines 213-216).",
+    "Three terminal diagram states (PreviewComplete, Error, Stopped) have no outgoing edge; Complete returns to Ready only because the processor is reused after HandleResult (docs/world/dynamic-mesh.md lines 206-211)."
+  ]
+}

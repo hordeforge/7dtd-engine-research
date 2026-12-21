@@ -1,0 +1,111 @@
+{
+  "id": "block-shapes-trigger-firing",
+  "title": "Block trigger firing",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "fsm",
+  "summary": "BlockTrigger.OnTriggered latches the pulsed channel, evaluates the OR or AND channel combination, and fires the block callback when the combination is satisfied.",
+  "stateVar": "BlockTrigger.TriggeredValues",
+  "sources": [
+    {
+      "function": "BlockTrigger::OnTriggered",
+      "file": "docs/world/block-shapes.md",
+      "basis": "source"
+    },
+    {
+      "function": "BlockTrigger::SetTriggeredValueFlag",
+      "file": "docs/world/block-shapes.md",
+      "basis": "source"
+    },
+    {
+      "function": "BlockTrigger::CheckIsTriggered",
+      "file": "docs/world/block-shapes.md",
+      "basis": "source"
+    },
+    {
+      "function": "Block::OnTriggered",
+      "file": "docs/world/block-shapes.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "trigger-combines",
+      "label": "CheckIsTriggered() true",
+      "doc": "The latched channels satisfy CheckIsTriggered and the trigger fires its block callback."
+    },
+    {
+      "id": "trigger-not-combined",
+      "label": "CheckIsTriggered() false",
+      "doc": "The latched channels do not yet satisfy the OR or AND combination, so the trigger waits."
+    },
+    {
+      "id": "channel-pulse",
+      "label": "next pulse on any channel",
+      "doc": "Another channel pulse reaches SetTriggeredValueFlag and toggles a latched bit."
+    }
+  ],
+  "initial": "latched",
+  "states": [
+    {
+      "id": "latched",
+      "label": "Latched",
+      "doc": "A channel pulse has been latched in TriggeredValues and the combination is being evaluated."
+    },
+    {
+      "id": "waiting",
+      "label": "Waiting",
+      "doc": "Latched channels do not yet satisfy the trigger combination; another pulse can arrive."
+    },
+    {
+      "id": "fired",
+      "label": "Fired",
+      "kind": "final",
+      "doc": "The combination fired Block.OnTriggered and TriggeredValues was cleared."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "latched",
+      "to": "fired",
+      "event": "trigger-combines",
+      "calls": [
+        "Block::OnTriggered"
+      ],
+      "doc": "CheckIsTriggered returns true, so Block.OnTriggered runs and TriggeredValues is cleared.",
+      "src": "docs/world/block-shapes.md:874"
+    },
+    {
+      "from": "latched",
+      "to": "waiting",
+      "event": "trigger-not-combined",
+      "calls": [
+        "BlockTrigger::CheckIsTriggered"
+      ],
+      "doc": "CheckIsTriggered returns false and the trigger keeps the latched channel values.",
+      "src": "docs/world/block-shapes.md:875"
+    },
+    {
+      "from": "waiting",
+      "to": "latched",
+      "event": "channel-pulse",
+      "calls": [
+        "BlockTrigger::SetTriggeredValueFlag"
+      ],
+      "doc": "The next pulse on any channel toggles TriggeredValues and re-checks the combination.",
+      "src": "docs/world/block-shapes.md:877"
+    }
+  ],
+  "notes": [
+    "The initial Latched entry runs SetTriggeredValueFlag(channel), which toggles the channel bit in TriggeredValues when OnTriggered receives a pulse (docs/world/block-shapes.md lines 868-881).",
+    "Triggers saved with NeedsTriggered=1 fire through the manager in the deferred path with a null player; TriggerManager.HandleNeedTriggers calls Trigger(null, blockTrigger) on a 3 second timer (docs/world/block-shapes.md lines 910-919).",
+    "POI reset runs TriggerManager.RefreshTriggers, which resets NeedsTriggered states and re-runs Block.OnTriggerRefresh per trigger before processing deferred fires (docs/world/block-shapes.md lines 920-927)."
+  ],
+  "findings": [
+    "SetTriggeredValueFlag toggles rather than sets, so a second pulse on the same channel un-latches it (docs/world/block-shapes.md lines 880-881).",
+    "Read literally, a single-channel OR trigger fires on the release toggle; the documented OR semantics are only sane for the multi-switch case the flag name implies (docs/world/block-shapes.md lines 882-889).",
+    "All change infos collected from listeners are committed and replicated once per firing through World.SetBlocksRPC (docs/world/block-shapes.md lines 906-908)."
+  ]
+}

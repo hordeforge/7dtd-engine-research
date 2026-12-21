@@ -1,0 +1,286 @@
+{
+  "id": "world-chunks-progress-flags-lifecycle",
+  "title": "Chunk progress flags",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "flags",
+  "summary": "A conceptual chunk lifecycle walks queue to ready, dirty relight or restab, save, network send, and unload across stock InProgress progress flags.",
+  "sources": [
+    {
+      "function": "ChunkManager::DetermineChunksToLoad",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::LightChunk",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::CalcStability",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::RegenerateChunk",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkManager::SendChunksToClients",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "Chunk::OnLoadedFromCache",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "Chunk::OnUnload",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "load-chunk",
+      "label": "DetermineChunksToLoad / region read",
+      "doc": "DetermineChunksToLoad selects the chunk and the region read loads it."
+    },
+    {
+      "id": "block-set",
+      "label": "SetBlock / NeedsRegeneration",
+      "doc": "A block change or NeedsRegeneration marks the ready chunk dirty."
+    },
+    {
+      "id": "relight",
+      "label": "relight",
+      "doc": "A dirty chunk takes the relight branch through LightChunk."
+    },
+    {
+      "id": "restab",
+      "label": "restab",
+      "doc": "A dirty chunk takes the restab branch through CalcStability."
+    },
+    {
+      "id": "regenerate",
+      "label": "RegenerateChunk",
+      "doc": "A dirty chunk skips light and stability and runs RegenerateChunk directly."
+    },
+    {
+      "id": "save-snapshot",
+      "label": "SaveRandomChunks / unload flush",
+      "doc": "SaveRandomChunks or an unload flush snapshots the ready chunk."
+    },
+    {
+      "id": "out-of-range-cull",
+      "label": "out of range cull",
+      "doc": "The ready chunk falls out of range and enters unloading."
+    },
+    {
+      "id": "send-chunks",
+      "label": "SendChunksToClients",
+      "doc": "The ready chunk streams its data to observing clients."
+    }
+  ],
+  "initial": "needed",
+  "states": [
+    {
+      "id": "needed",
+      "label": "Needed",
+      "doc": "The chunk is required for streaming and is waiting to be loaded."
+    },
+    {
+      "id": "loading",
+      "label": "Loading",
+      "doc": "DetermineChunksToLoad and the region read are loading chunk data."
+    },
+    {
+      "id": "generating",
+      "label": "Generating",
+      "doc": "generateTerrain is building the base terrain for the chunk."
+    },
+    {
+      "id": "decorating",
+      "label": "Decorating",
+      "doc": "POI and biome decorators are filling the generated chunk."
+    },
+    {
+      "id": "lighting",
+      "label": "Lighting",
+      "doc": "LightChunk is computing light for the decorating or dirty chunk."
+    },
+    {
+      "id": "stability",
+      "label": "Stability",
+      "doc": "CalcStability is computing structural stability for the chunk."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The chunk finished initial lighting and stability and is usable for mutation and streaming."
+    },
+    {
+      "id": "dirty",
+      "label": "Dirty",
+      "doc": "The ready chunk has a block change or needs regeneration of some layers."
+    },
+    {
+      "id": "saving",
+      "label": "Saving",
+      "doc": "The ready chunk is being snapshotted by SaveRandomChunks or an unload flush."
+    },
+    {
+      "id": "networking",
+      "label": "Networking",
+      "doc": "SendChunksToClients is streaming the chunk to clients."
+    },
+    {
+      "id": "unloading",
+      "label": "Unloading",
+      "kind": "final",
+      "doc": "The chunk was culled out of range and unloaded from the live cluster."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "needed",
+      "to": "loading",
+      "event": "load-chunk",
+      "calls": [
+        "ChunkManager::DetermineChunksToLoad"
+      ],
+      "doc": "DetermineChunksToLoad selects the chunk and a region read loads its data.",
+      "src": "docs/world/world-chunks.md:663"
+    },
+    {
+      "from": "loading",
+      "to": "generating",
+      "calls": [
+        "ChunkProviderGenerateWorld::generateTerrain"
+      ],
+      "doc": "generateTerrain builds the chunk terrain when it is not loaded from the region.",
+      "src": "docs/world/world-chunks.md:664"
+    },
+    {
+      "from": "generating",
+      "to": "decorating",
+      "doc": "POI and biome decorators run on the generated terrain.",
+      "src": "docs/world/world-chunks.md:665"
+    },
+    {
+      "from": "decorating",
+      "to": "lighting",
+      "calls": [
+        "ChunkCluster::LightChunk"
+      ],
+      "doc": "LightChunk computes lighting for the decorated chunk.",
+      "src": "docs/world/world-chunks.md:666"
+    },
+    {
+      "from": "lighting",
+      "to": "stability",
+      "calls": [
+        "ChunkCluster::CalcStability"
+      ],
+      "doc": "CalcStability computes stability after the chunk is lit.",
+      "src": "docs/world/world-chunks.md:667"
+    },
+    {
+      "from": "stability",
+      "to": "ready",
+      "calls": [
+        "ChunkCluster::RegenerateChunk"
+      ],
+      "doc": "Mesh regeneration runs when needed and the chunk becomes ready.",
+      "src": "docs/world/world-chunks.md:668"
+    },
+    {
+      "from": "ready",
+      "to": "dirty",
+      "event": "block-set",
+      "calls": [
+        "Chunk::SetBlock"
+      ],
+      "doc": "SetBlock or NeedsRegeneration marks the ready chunk dirty.",
+      "src": "docs/world/world-chunks.md:669"
+    },
+    {
+      "from": "dirty",
+      "to": "lighting",
+      "event": "relight",
+      "doc": "A dirty chunk can take the relight path back to LightChunk.",
+      "src": "docs/world/world-chunks.md:670"
+    },
+    {
+      "from": "dirty",
+      "to": "stability",
+      "event": "restab",
+      "doc": "A dirty chunk can take the restab path back to CalcStability.",
+      "src": "docs/world/world-chunks.md:671"
+    },
+    {
+      "from": "dirty",
+      "to": "ready",
+      "event": "regenerate",
+      "calls": [
+        "ChunkCluster::RegenerateChunk"
+      ],
+      "doc": "RegenerateChunk rebuilds the dirty chunk and returns it to ready.",
+      "src": "docs/world/world-chunks.md:672"
+    },
+    {
+      "from": "ready",
+      "to": "saving",
+      "event": "save-snapshot",
+      "calls": [
+        "ChunkProviderGenerateWorld::SaveRandomChunks"
+      ],
+      "doc": "SaveRandomChunks or an unload flush takes a snapshot of the ready chunk.",
+      "src": "docs/world/world-chunks.md:673"
+    },
+    {
+      "from": "saving",
+      "to": "ready",
+      "doc": "The save snapshot completes and the chunk returns to ready.",
+      "src": "docs/world/world-chunks.md:674"
+    },
+    {
+      "from": "ready",
+      "to": "unloading",
+      "event": "out-of-range-cull",
+      "calls": [
+        "Chunk::OnUnload"
+      ],
+      "doc": "The chunk is culled out of range and unloaded from the cluster.",
+      "src": "docs/world/world-chunks.md:675"
+    },
+    {
+      "from": "ready",
+      "to": "networking",
+      "event": "send-chunks",
+      "calls": [
+        "ChunkManager::SendChunksToClients"
+      ],
+      "doc": "SendChunksToClients streams the ready chunk to observing clients.",
+      "src": "docs/world/world-chunks.md:677"
+    },
+    {
+      "from": "networking",
+      "to": "ready",
+      "doc": "Chunk streaming finishes and the chunk returns to ready.",
+      "src": "docs/world/world-chunks.md:678"
+    }
+  ],
+  "notes": [
+    "Stock InProgressCopying, Decorating, Lighting, Regeneration, Unloading, Saving, and Networking are independent volatiles; they can overlap and are not a single exclusive enum (docs/world/world-chunks.md line 658).",
+    "The V3.5.0 b16 diagnostics rework replaces ChunkCluster.ChunkState and UpdateRegenerationState with the nested ChunkRegenerationState enum (Start 0, FindingMeshLayer 1, GeneratingMeshLayer 2, AddingMeshLayer 3, Complete 4) and one per-cluster state and timestamp cell under regenerationThreadDiagnosticLock; RegenerateChunk calls UpdateRegenerationDiagnostic five times (docs/world/world-chunks.md lines 734-763)."
+  ],
+  "findings": [
+    "The regeneration diagnostics rewrite is logging only: mesh-layer selection and NeedsRegenerationAt clearing are unchanged, and the old dedicated early return is removed so dedicated now pays the monitor and UtcNow per state transition (docs/world/world-chunks.md lines 745-759).",
+    "LogCurrentChunkRegenerationState reads the single cell under the same lock and no longer reports per-chunk time since selection because the state history dictionary is gone (docs/world/world-chunks.md lines 764-772)."
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "id": "chunk-providers-lifecycle",
+  "title": "Chunk provider lifecycle",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "lifecycle",
+  "summary": "A chunk moves from queue or region load through generation, decoration, and live use, then saves, parks in RegionFileManager, and is eventually culled.",
+  "sources": [
+    {
+      "function": "ChunkProviderGenerateWorld::RequestChunk",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::GenerateSingleChunk",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::tryToDecorate",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::decorate",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::UnloadChunk",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::SaveRandomChunks",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::RebuildTerrain",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkProviderGenerateWorld::OnChunkSyncedAndDecorated",
+      "file": "docs/world/chunk-providers.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "region-has-chunk",
+      "label": "RegionFileManager has chunk",
+      "doc": "The chunk key is already parked in RegionFileManager and is loaded instead of generated."
+    },
+    {
+      "id": "generate-new",
+      "label": "pool alloc + generateTerrain + prefab parts",
+      "doc": "No parked chunk exists, so a pooled chunk is allocated and generated from terrain and prefabs."
+    },
+    {
+      "id": "neighbors-present",
+      "label": "decorate when +X +Z +XZ present",
+      "doc": "Decoration runs once the +X, +Z, and +XZ neighbor chunks are present."
+    },
+    {
+      "id": "add-to-cluster",
+      "label": "AddChunkSync",
+      "doc": "The loaded or generated chunk joins the live cluster through AddChunkSync."
+    },
+    {
+      "id": "add-pending-decoration",
+      "label": "AddChunkSync (NeedsDecoration pending)",
+      "doc": "A generated chunk joins the live cluster while decoration is still pending."
+    },
+    {
+      "id": "decoration-complete",
+      "label": "OnDecorated + water sim init",
+      "doc": "Decoration completes, OnDecorated runs, and the chunk registers with the water simulation."
+    },
+    {
+      "id": "rebuild",
+      "label": "RebuildTerrain / GenerateSingleChunk(force)",
+      "doc": "A live chunk is regenerated in place on a chunk reset or forced rebuild."
+    },
+    {
+      "id": "save-snapshot",
+      "label": "SaveRandomChunks / SaveAll snapshot",
+      "doc": "The live chunk is snapshotted to the region file by a save pass."
+    },
+    {
+      "id": "unload",
+      "label": "UnloadChunk into RegionFileManager",
+      "doc": "The chunk leaves the live cluster and is parked in RegionFileManager for saving."
+    },
+    {
+      "id": "re-requested",
+      "label": "re-requested",
+      "doc": "A parked chunk is requested again and returns to the loaded path."
+    },
+    {
+      "id": "region-write-cull",
+      "label": "region write + cull",
+      "doc": "The parked chunk is written to its region file and culled to end its lifecycle."
+    }
+  ],
+  "initial": "queued",
+  "states": [
+    {
+      "id": "queued",
+      "label": "Queued",
+      "doc": "ChunkManager bucket or RequestChunk has queued the chunk key for processing."
+    },
+    {
+      "id": "loaded",
+      "label": "Loaded",
+      "doc": "The chunk came from RegionFileManager and is ready to enter the live cluster."
+    },
+    {
+      "id": "generated",
+      "label": "Generated",
+      "doc": "Pool allocation, generateTerrain, and prefab parts produced the base chunk."
+    },
+    {
+      "id": "decorated",
+      "label": "Decorated",
+      "doc": "Decorators ran once the +X, +Z, and +XZ neighbors were present."
+    },
+    {
+      "id": "live",
+      "label": "Live",
+      "doc": "The chunk is in the live cluster serving loads, mutation, saves, rebuilds, and streaming."
+    },
+    {
+      "id": "saved",
+      "label": "Saved",
+      "doc": "The chunk was snapshotted by SaveRandomChunks or SaveAll."
+    },
+    {
+      "id": "parked",
+      "label": "Parked",
+      "doc": "UnloadChunk moved the chunk into RegionFileManager awaiting write and cull."
+    },
+    {
+      "id": "evicted",
+      "label": "Written and culled",
+      "kind": "final",
+      "doc": "The parked chunk was written to its region file and culled from the manager."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "queued",
+      "to": "loaded",
+      "event": "region-has-chunk",
+      "doc": "RegionFileManager already holds the chunk, so GenerateSingleChunk takes that instance instead of generating.",
+      "src": "docs/world/chunk-providers.md:596"
+    },
+    {
+      "from": "queued",
+      "to": "generated",
+      "event": "generate-new",
+      "calls": [
+        "ChunkProviderGenerateWorld::generateTerrain"
+      ],
+      "doc": "Pool allocation, generateTerrain, and prefab parts create the chunk when no parked copy exists.",
+      "src": "docs/world/chunk-providers.md:597"
+    },
+    {
+      "from": "generated",
+      "to": "decorated",
+      "event": "neighbors-present",
+      "calls": [
+        "ChunkProviderGenerateWorld::decorate"
+      ],
+      "doc": "Decorators run when the +X, +Z, and +XZ neighbors are present.",
+      "src": "docs/world/chunk-providers.md:598"
+    },
+    {
+      "from": "loaded",
+      "to": "live",
+      "event": "add-to-cluster",
+      "calls": [
+        "ChunkCluster::AddChunkSync"
+      ],
+      "doc": "A region-loaded chunk enters the live cluster through AddChunkSync.",
+      "src": "docs/world/chunk-providers.md:599"
+    },
+    {
+      "from": "generated",
+      "to": "live",
+      "event": "add-pending-decoration",
+      "calls": [
+        "ChunkCluster::AddChunkSync"
+      ],
+      "doc": "A generated chunk joins the live cluster with NeedsDecoration still pending.",
+      "src": "docs/world/chunk-providers.md:600"
+    },
+    {
+      "from": "decorated",
+      "to": "live",
+      "event": "decoration-complete",
+      "calls": [
+        "Chunk::OnDecorated",
+        "ChunkProviderGenerateWorld::OnChunkSyncedAndDecorated"
+      ],
+      "doc": "Decoration completes with OnDecorated and the water simulation registration.",
+      "src": "docs/world/chunk-providers.md:601"
+    },
+    {
+      "from": "live",
+      "to": "live",
+      "event": "rebuild",
+      "calls": [
+        "ChunkProviderGenerateWorld::RebuildTerrain"
+      ],
+      "doc": "RebuildTerrain or forced GenerateSingleChunk regenerates a live chunk in place.",
+      "src": "docs/world/chunk-providers.md:602"
+    },
+    {
+      "from": "live",
+      "to": "saved",
+      "event": "save-snapshot",
+      "calls": [
+        "ChunkProviderGenerateWorld::SaveRandomChunks",
+        "ChunkProviderGenerateWorld::SaveAll"
+      ],
+      "doc": "SaveRandomChunks or SaveAll snapshots the live chunk to the region file.",
+      "src": "docs/world/chunk-providers.md:603"
+    },
+    {
+      "from": "saved",
+      "to": "live",
+      "doc": "After the snapshot completes the chunk returns to the live state.",
+      "src": "docs/world/chunk-providers.md:604"
+    },
+    {
+      "from": "live",
+      "to": "parked",
+      "event": "unload",
+      "calls": [
+        "ChunkProviderGenerateWorld::UnloadChunk"
+      ],
+      "doc": "UnloadChunk parks the chunk in RegionFileManager on the server.",
+      "src": "docs/world/chunk-providers.md:605"
+    },
+    {
+      "from": "parked",
+      "to": "loaded",
+      "event": "re-requested",
+      "doc": "A parked chunk that is requested again returns to the loaded path.",
+      "src": "docs/world/chunk-providers.md:606"
+    },
+    {
+      "from": "parked",
+      "to": "evicted",
+      "event": "region-write-cull",
+      "doc": "RegionFileManager writes the parked chunk and culls it from the cache.",
+      "src": "docs/world/chunk-providers.md:607"
+    }
+  ],
+  "notes": [
+    "RequestChunk only enqueues a key and almost nothing calls it; the real demand signal is player-position streaming through ChunkManager.GetNextChunkToProvide (docs/world/chunk-providers.md lines 191-196).",
+    "The V3.5.0 b16 diagnostics rewrite wraps GenerateSingleChunk with DiagnosticGenerationStart and DiagnosticGenerationEnd inside GenerateChunksThread on the dedicated generation thread; decoration control flow is unchanged, so the known chunk-decoration NRE remains (docs/world/chunk-providers.md lines 211-245)."
+  ],
+  "findings": [
+    "LogCurrentChunkGeneration computes extractXZ(lastGenerationStartChunk) once and discards the end-chunk extraction, so the end-chunk log line reuses the start chunk X/Z; no generation, decoration, or region-load decision changed (docs/world/chunk-providers.md lines 236-245).",
+    "The diagnostics wrapping runs only when bClientMode is false, so the dedicated generation thread pays two monitor pairs, two UtcNow calls, and four field writes per generated chunk (docs/world/chunk-providers.md lines 223-232)."
+  ]
+}

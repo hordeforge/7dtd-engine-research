@@ -1,0 +1,247 @@
+{
+  "id": "dynamic-mesh-server-send-loop",
+  "title": "The server send loop",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "protocol",
+  "summary": "A changed dynamic mesh item is queued, built by the processor pool, collected on the main thread, and streamed to clients through acked sync requests.",
+  "sources": [
+    {
+      "function": "DynamicMeshManager::Update",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshManager::AddUpdateData",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshThread::GenerationThread",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshBuilderManager::HandleResult",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshServer::Update",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshServer::SendToAllClients",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    },
+    {
+      "function": "DynamicMeshServer::ClientReadyForNextMesh",
+      "file": "docs/world/dynamic-mesh.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "chunk-changed",
+      "label": "ChunkChanged -> AddUpdateData",
+      "doc": "A chunk change is scheduled through AddUpdateData with the delay or urgency timer."
+    },
+    {
+      "id": "update-promotes",
+      "label": "Update promotes -> AddChunk -> thread queue",
+      "doc": "The manager Update promotes the queued item and sends it to the builder Primary or Secondary queue."
+    },
+    {
+      "id": "build-complete",
+      "label": "processor Complete -> HandleResult",
+      "doc": "The processor finishes and HandleResult stores the mesh bytes and region file entry."
+    },
+    {
+      "id": "main-thread-drain",
+      "label": "ReadyForCollection drained on main thread",
+      "doc": "The main thread drains ReadyForCollection for items whose mesh bytes are built."
+    },
+    {
+      "id": "send-to-all-clients",
+      "label": "SendToAllClients -> SyncRequests",
+      "doc": "SendToAllClients enqueues a DynamicMeshSyncRequest on the SyncRequests concurrent queue."
+    },
+    {
+      "id": "promote-active",
+      "label": "promoted to ActiveSyncs (<= MaxActiveSyncs)",
+      "doc": "DynamicMeshServer.Update promotes queued requests into ActiveSyncs up to MaxActiveSyncs."
+    },
+    {
+      "id": "mesh-package-sent",
+      "label": "NetPackageDynamicMesh sent to client",
+      "doc": "A mesh package is sent to the client and the SendMessage flag is cleared."
+    },
+    {
+      "id": "client-ack",
+      "label": "client empty-package ack",
+      "doc": "The client returns an empty NetPackageDynamicMesh ack that calls ClientReadyForNextMesh."
+    },
+    {
+      "id": "sync-complete",
+      "label": "SyncComplete / no clients",
+      "doc": "The sync entry completes or has no clients, so SyncRelease returns the pooled bytes."
+    },
+    {
+      "id": "ack-timeout",
+      "label": "waited > 20s",
+      "doc": "An active sync entry waiting more than 20 seconds is dropped with a warning."
+    }
+  ],
+  "initial": "dirty",
+  "states": [
+    {
+      "id": "dirty",
+      "label": "Dirty",
+      "doc": "A changed chunk has not yet been queued for dynamic mesh generation."
+    },
+    {
+      "id": "queued",
+      "label": "Queued",
+      "doc": "AddUpdateData scheduled the item behind its delay or urgency timer."
+    },
+    {
+      "id": "building",
+      "label": "Building",
+      "doc": "The processor pool is building mesh bytes for the item on a builder thread."
+    },
+    {
+      "id": "built",
+      "label": "Built",
+      "doc": "The processor completed and HandleResult stored the bytes and region file entry."
+    },
+    {
+      "id": "collected",
+      "label": "Collected",
+      "doc": "The main thread drained ReadyForCollection for the built item."
+    },
+    {
+      "id": "sync-queued",
+      "label": "SyncQueued",
+      "doc": "SendToAllClients placed a DynamicMeshSyncRequest on the SyncRequests queue."
+    },
+    {
+      "id": "sending",
+      "label": "Sending",
+      "doc": "The active sync is promoted and authorized to send one mesh package to its client."
+    },
+    {
+      "id": "awaiting-ack",
+      "label": "AwaitingAck",
+      "doc": "A mesh package is in flight and the server waits for the client empty-package acknowledgement."
+    },
+    {
+      "id": "released",
+      "label": "Released",
+      "kind": "final",
+      "doc": "The sync finished, timed out, or had no clients; the pooled bytes were released."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "dirty",
+      "to": "queued",
+      "event": "chunk-changed",
+      "calls": [
+        "DynamicMeshManager::AddUpdateData"
+      ],
+      "doc": "ChunkChanged calls AddUpdateData, which queues the item behind its delay or urgency timer.",
+      "src": "docs/world/dynamic-mesh.md:410"
+    },
+    {
+      "from": "queued",
+      "to": "building",
+      "event": "update-promotes",
+      "calls": [
+        "DynamicMeshManager::AddChunk"
+      ],
+      "doc": "Update promotes the item through AddChunk to the Primary or Secondary thread queue.",
+      "src": "docs/world/dynamic-mesh.md:411"
+    },
+    {
+      "from": "building",
+      "to": "built",
+      "event": "build-complete",
+      "calls": [
+        "DynamicMeshBuilderManager::HandleResult"
+      ],
+      "doc": "The processor reports Complete and HandleResult stores the bytes and region file entry.",
+      "src": "docs/world/dynamic-mesh.md:412"
+    },
+    {
+      "from": "built",
+      "to": "collected",
+      "event": "main-thread-drain",
+      "doc": "ReadyForCollection is drained on the main thread after the build completes.",
+      "src": "docs/world/dynamic-mesh.md:413"
+    },
+    {
+      "from": "collected",
+      "to": "sync-queued",
+      "event": "send-to-all-clients",
+      "calls": [
+        "DynamicMeshServer::SendToAllClients"
+      ],
+      "doc": "SendToAllClients enqueues a DynamicMeshSyncRequest on SyncRequests.",
+      "src": "docs/world/dynamic-mesh.md:414"
+    },
+    {
+      "from": "sync-queued",
+      "to": "sending",
+      "event": "promote-active",
+      "calls": [
+        "DynamicMeshServer::Update"
+      ],
+      "doc": "DynamicMeshServer.Update promotes the request into ActiveSyncs up to MaxActiveSyncs.",
+      "src": "docs/world/dynamic-mesh.md:415"
+    },
+    {
+      "from": "sending",
+      "to": "awaiting-ack",
+      "event": "mesh-package-sent",
+      "doc": "NetPackageDynamicMesh is sent to the client and SendMessage is set false.",
+      "src": "docs/world/dynamic-mesh.md:416"
+    },
+    {
+      "from": "awaiting-ack",
+      "to": "sending",
+      "event": "client-ack",
+      "calls": [
+        "DynamicMeshServer::ClientReadyForNextMesh"
+      ],
+      "doc": "The client empty-package ack calls ClientReadyForNextMesh and allows the next item to send.",
+      "src": "docs/world/dynamic-mesh.md:417"
+    },
+    {
+      "from": "sending",
+      "to": "released",
+      "event": "sync-complete",
+      "doc": "SyncComplete or no remaining clients triggers SyncRelease and returns the pooled bytes.",
+      "src": "docs/world/dynamic-mesh.md:418"
+    },
+    {
+      "from": "sending",
+      "to": "released",
+      "event": "ack-timeout",
+      "doc": "An active sync waiting more than 20 seconds is dropped and released.",
+      "src": "docs/world/dynamic-mesh.md:419"
+    }
+  ],
+  "notes": [
+    "MaxActiveSyncs defaults to 10 and is console-settable; per-client ItemsToSend is keyed by region and the nearest region to the player is chosen first (docs/world/dynamic-mesh.md lines 381-400).",
+    "The SendMessage flag flow control allows at most one outstanding mesh per client at a time; the client-to-server empty NetPackageDynamicMesh is the acknowledgement (docs/world/dynamic-mesh.md lines 402-405).",
+    "The b10 send loop code exists and DynamicMeshServer.Update is still called from DynamicMeshManager.Update only while the manager ticks; a stock b10 server does not start the manager (docs/world/dynamic-mesh.md lines 338-343 and 539-545)."
+  ],
+  "findings": [
+    "NetPackageDynamicMesh rides channel 1 with compression on and direction Both, so the same package type carries mesh bytes server to client and the empty acknowledgement client to server (docs/world/dynamic-mesh.md lines 352-369).",
+    "Sending has two release transitions: SyncComplete or no clients calls SyncRelease, and an acknowledgement wait over 20 seconds drops the entry (docs/world/dynamic-mesh.md lines 418-419)."
+  ]
+}

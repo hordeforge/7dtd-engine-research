@@ -1,0 +1,264 @@
+{
+  "id": "blocks-damage-upgrade-downgrade-lifecycle",
+  "title": "Damage, upgrade, and downgrade lifecycle",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "fsm",
+  "summary": "OnBlockDamaged applies damage or repair to a block voxel and branches on the new damage total, upgrading, keeping, downgrading, or destroying the block.",
+  "stateVar": "BlockValue.damage + damagePoints",
+  "sources": [
+    {
+      "function": "Block::DamageBlock",
+      "file": "docs/world/blocks.md",
+      "basis": "source"
+    },
+    {
+      "function": "Block::OnBlockDamaged",
+      "file": "docs/world/blocks.md",
+      "basis": "source"
+    },
+    {
+      "function": "Block::OnBlockDestroyedBy",
+      "file": "docs/world/blocks.md",
+      "basis": "source"
+    },
+    {
+      "function": "BlockPlaceholderMap::Replace",
+      "file": "docs/world/blocks.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "damage-negative",
+      "label": "DamageBlock, damagePoints < 0",
+      "doc": "A repair call passes negative damagePoints to the block damage path."
+    },
+    {
+      "id": "damage-positive",
+      "label": "DamageBlock, damagePoints > 0",
+      "doc": "A hit or decay passes positive damagePoints to the block damage path."
+    },
+    {
+      "id": "upgrade-target",
+      "label": "d < 0 and UpgradeBlock not air",
+      "doc": "Repair past pristine with a non-air UpgradeBlock selects the upgraded block."
+    },
+    {
+      "id": "clamp-to-intact",
+      "label": "d < 0 and UpgradeBlock is air",
+      "doc": "Repair past pristine with an air UpgradeBlock clamps damage to zero."
+    },
+    {
+      "id": "upgrade-applied",
+      "label": "replaced via BlockPlaceholderMap",
+      "doc": "The upgraded replacement is committed with damage reset to zero."
+    },
+    {
+      "id": "damage-within-max",
+      "label": "0 <= d < MaxDamage",
+      "doc": "The new damage total is below MaxDamage and is committed through SetBlockRPC."
+    },
+    {
+      "id": "damage-at-max",
+      "label": "d >= MaxDamage",
+      "doc": "The damage total reaches MaxDamage and OnBlockDestroyedBy decides the block fate."
+    },
+    {
+      "id": "destroy-keep",
+      "label": "DestroyedResult.Keep",
+      "doc": "OnBlockDestroyedBy returns Keep and the damage is capped at MaxDamage."
+    },
+    {
+      "id": "destroy-downgrade",
+      "label": "DestroyedResult.Downgrade and DowngradeBlock not air",
+      "doc": "OnBlockDestroyedBy returns Downgrade with a non-air downgrade target."
+    },
+    {
+      "id": "destroy-remove",
+      "label": "DestroyedResult.Remove or air downgrade",
+      "doc": "OnBlockDestroyedBy removes the block or downgrades into air."
+    },
+    {
+      "id": "repair-damaged",
+      "label": "further repair",
+      "doc": "A later repair call returns a damaged block to intact damage."
+    },
+    {
+      "id": "downgrade-applied",
+      "label": "replaced by DowngradeBlock",
+      "doc": "DowngradeBlock replaces the block with damage reset to zero and fires blockDowngradeEvent."
+    }
+  ],
+  "initial": "intact",
+  "states": [
+    {
+      "id": "intact",
+      "label": "Intact",
+      "doc": "Pristine block with zero damage before or after repair and replacement."
+    },
+    {
+      "id": "repairing",
+      "label": "Repairing",
+      "doc": "DamageBlock was called with negative damagePoints; continuation depends on UpgradeBlock."
+    },
+    {
+      "id": "damaging",
+      "label": "Damaging",
+      "doc": "DamageBlock was called with positive damagePoints; continuation depends on the new total d."
+    },
+    {
+      "id": "damaged",
+      "label": "Damaged",
+      "doc": "0 <= d < MaxDamage; the damage is applied and committed through SetBlockRPC."
+    },
+    {
+      "id": "at-max",
+      "label": "At MaxDamage",
+      "doc": "d >= MaxDamage; OnBlockDestroyedBy returns Keep, Downgrade, or Remove."
+    },
+    {
+      "id": "kept",
+      "label": "Kept",
+      "doc": "DestroyedResult.Keep caps the damage at MaxDamage and leaves the block in place."
+    },
+    {
+      "id": "upgraded",
+      "label": "Upgraded",
+      "doc": "UpgradeBlock is not air and BlockPlaceholderMap.Replace produces the upgraded block value."
+    },
+    {
+      "id": "downgraded",
+      "label": "Downgraded",
+      "doc": "DestroyedResult.Downgrade replaces the block with DowngradeBlock and fires blockDowngradeEvent."
+    },
+    {
+      "id": "destroyed",
+      "label": "Destroyed",
+      "kind": "final",
+      "doc": "The block is committed to air through SetBlockRPC and destruction events fire."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "intact",
+      "to": "repairing",
+      "event": "damage-negative",
+      "calls": [
+        "Block::OnBlockDamaged"
+      ],
+      "doc": "DamageBlock forwards to OnBlockDamaged and negative damagePoints enter the repair branch.",
+      "src": "docs/world/blocks.md:765"
+    },
+    {
+      "from": "intact",
+      "to": "damaging",
+      "event": "damage-positive",
+      "calls": [
+        "Block::OnBlockDamaged"
+      ],
+      "doc": "Positive damagePoints add to the block damage and enter the damaging branch.",
+      "src": "docs/world/blocks.md:766"
+    },
+    {
+      "from": "repairing",
+      "to": "upgraded",
+      "event": "upgrade-target",
+      "doc": "Repair past pristine with a non-air UpgradeBlock selects the upgraded block.",
+      "src": "docs/world/blocks.md:767"
+    },
+    {
+      "from": "repairing",
+      "to": "intact",
+      "event": "clamp-to-intact",
+      "doc": "Repair past pristine with an air UpgradeBlock clamps the damage to zero.",
+      "src": "docs/world/blocks.md:768"
+    },
+    {
+      "from": "upgraded",
+      "to": "intact",
+      "event": "upgrade-applied",
+      "calls": [
+        "BlockPlaceholderMap::Replace"
+      ],
+      "doc": "The upgraded block replaces the original through BlockPlaceholderMap with damage reset to zero.",
+      "src": "docs/world/blocks.md:769"
+    },
+    {
+      "from": "damaging",
+      "to": "damaged",
+      "event": "damage-within-max",
+      "doc": "When the new damage total d is below MaxDamage, SetBlockRPC commits the damaged value.",
+      "src": "docs/world/blocks.md:770"
+    },
+    {
+      "from": "damaged",
+      "to": "intact",
+      "event": "repair-damaged",
+      "doc": "A later repair call brings a damaged block back to intact.",
+      "src": "docs/world/blocks.md:771"
+    },
+    {
+      "from": "damaging",
+      "to": "at-max",
+      "event": "damage-at-max",
+      "calls": [
+        "Block::OnBlockDestroyedBy"
+      ],
+      "doc": "When d reaches MaxDamage, OnBlockDestroyedBy returns a DestroyedResult.",
+      "src": "docs/world/blocks.md:772"
+    },
+    {
+      "from": "at-max",
+      "to": "kept",
+      "event": "destroy-keep",
+      "doc": "DestroyedResult.Keep caps the damage at MaxDamage and leaves the block standing.",
+      "src": "docs/world/blocks.md:773"
+    },
+    {
+      "from": "at-max",
+      "to": "downgraded",
+      "event": "destroy-downgrade",
+      "doc": "DestroyedResult.Downgrade with a non-air DowngradeBlock selects the downgrade replacement.",
+      "src": "docs/world/blocks.md:774"
+    },
+    {
+      "from": "at-max",
+      "to": "destroyed",
+      "event": "destroy-remove",
+      "calls": [
+        "QuestEventManager::BlockDestroyed",
+        "GameEventManager::HandleAction"
+      ],
+      "doc": "DestroyedResult.Remove or an air downgrade target destroys the block and fires destroy events.",
+      "src": "docs/world/blocks.md:775"
+    },
+    {
+      "from": "kept",
+      "to": "intact",
+      "doc": "The kept block returns to the intact lifecycle on the next change.",
+      "src": "docs/world/blocks.md:776"
+    },
+    {
+      "from": "downgraded",
+      "to": "intact",
+      "event": "downgrade-applied",
+      "calls": [
+        "BlockPlaceholderMap::Replace"
+      ],
+      "doc": "DowngradeBlock replaces the block with zero damage and fires blockDowngradeEvent.",
+      "src": "docs/world/blocks.md:777"
+    }
+  ],
+  "notes": [
+    "OnBlockDamaged is the whole engine; DamageBlock is a one-line forward with recursion depth 0 on the authority. V3.4.0 removed two dynamic-mesh ChunkChanged notifications, shrinking the body from IL 497 to IL 487 (docs/world/blocks.md lines 631-633).",
+    "A hit on a multiblock child resolves the parent position and recurses so damage always lands on the parent record (docs/world/blocks.md lines 635-637)."
+  ],
+  "findings": [
+    "The base OnBlockDestroyedBy returns DestroyedResult.Downgrade; DestroyedResult is None=0, Keep=1, Downgrade=2, Remove=3 (docs/world/blocks.md lines 708-709).",
+    "BlockPlaceholderMap.Replace collapses a replacement equal to its input to BlockValue.Air, so a no-op substitution removes the block (docs/world/blocks.md lines 745-746).",
+    "Client-only meshing, particles, and rendering are skipped on a headless server; the server keeps block state and event dispatch only (docs/world/blocks.md lines 1129-1133)."
+  ]
+}

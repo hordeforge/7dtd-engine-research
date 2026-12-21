@@ -1,0 +1,131 @@
+{
+  "id": "light-mesh-water-light-propagation",
+  "title": "Light propagation",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "fsm",
+  "summary": "A chunk needing light runs light spreading and the stock 255 downward sunlight walk, then becomes ready until a block change dirties it again.",
+  "sources": [
+    {
+      "function": "LightProcessor::LightChunk",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "LightProcessor::SpreadLight",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "LightProcessor::RefreshLightAtLocalPos",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "LightProcessor::RefreshSunlightAtLocalPos",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "Chunk::RefreshSunlight",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "spread-request",
+      "label": "SpreadLight / RefreshLightAtLocalPos",
+      "doc": "A chunk in NeedsLight receives a spread or local refresh request."
+    },
+    {
+      "id": "sun-refresh",
+      "label": "RefreshSunlight y walk stock from 255",
+      "doc": "Light spreading triggers the sunlight column walk from y=255 downward."
+    },
+    {
+      "id": "set-block-dirty",
+      "label": "SetBlock / inject dirties",
+      "doc": "A block change or injected dirty marks the ready chunk as needing light again."
+    }
+  ],
+  "initial": "needs-light",
+  "states": [
+    {
+      "id": "needs-light",
+      "label": "NeedsLight",
+      "doc": "The chunk has NeedsLightCalculation set and waits for a light pass."
+    },
+    {
+      "id": "spreading",
+      "label": "Spreading",
+      "doc": "SpreadLight or RefreshLightAtLocalPos is propagating light through the chunk."
+    },
+    {
+      "id": "sun-column",
+      "label": "SunColumn",
+      "doc": "RefreshSunlight walks the sunlight column from the stock y=255 ceiling downward."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "Light calculation is finished for the chunk and its light values can be queried."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "needs-light",
+      "to": "spreading",
+      "event": "spread-request",
+      "calls": [
+        "LightProcessor::SpreadLight",
+        "LightProcessor::RefreshLightAtLocalPos"
+      ],
+      "doc": "SpreadLight or RefreshLightAtLocalPos starts the light pass in the chunk.",
+      "src": "docs/world/light-mesh-water.md:24"
+    },
+    {
+      "from": "spreading",
+      "to": "sun-column",
+      "event": "sun-refresh",
+      "calls": [
+        "Chunk::RefreshSunlight"
+      ],
+      "doc": "RefreshSunlight walks the y column starting at the stock ceiling 255.",
+      "src": "docs/world/light-mesh-water.md:25"
+    },
+    {
+      "from": "sun-column",
+      "to": "ready",
+      "doc": "The sunlight column walk completes and the chunk becomes ready.",
+      "src": "docs/world/light-mesh-water.md:26"
+    },
+    {
+      "from": "spreading",
+      "to": "ready",
+      "doc": "Spreading completes without a sunlight column walk and the chunk becomes ready.",
+      "src": "docs/world/light-mesh-water.md:27"
+    },
+    {
+      "from": "ready",
+      "to": "needs-light",
+      "event": "set-block-dirty",
+      "calls": [
+        "ChunkCluster::SetBlock"
+      ],
+      "doc": "SetBlock or an injected dirty flags the ready chunk as needing light again.",
+      "src": "docs/world/light-mesh-water.md:28"
+    }
+  ],
+  "notes": [
+    "NeedsLightCalculation is cleared when neighbor chunks are lit; IsNeighbourChunksLit fails if any non-null neighbor still has the flag (docs/world/light-mesh-water.md lines 86-91).",
+    "Server-side light queries read the chunk chnLight channel; a missing chunk falls back to 0 for GetBlockLightValue or the ambient day or night constant for GetLightBrightness (docs/world/light-mesh-water.md lines 49-75).",
+    "LightManager.CreateServer lazily creates the server light oracle used by stealth and sleeper disturbance queries (docs/world/light-mesh-water.md lines 35-39)."
+  ],
+  "findings": [
+    "Chunk.RefreshSunlight starts its y walk at the hardcoded stock ceiling 255, and LightProcessor refresh and spread helpers use 255 or 256 (docs/world/light-mesh-water.md lines 99-107).",
+    "MeshGeneratorMC2.calcLights calls into LightProcessor for mesh lighting, but mesh generation is client-side surface and is skipped on a headless dedicated server (docs/world/light-mesh-water.md lines 14-18 and 129-155)."
+  ]
+}

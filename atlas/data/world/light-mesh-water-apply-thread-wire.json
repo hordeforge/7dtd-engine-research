@@ -1,0 +1,159 @@
+{
+  "id": "light-mesh-water-apply-thread-wire",
+  "title": "Apply thread and wire",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "sequence",
+  "summary": "The water apply worker thread waits for changes, writes changed voxels into chunks, sends NetPackageWaterSimChunkUpdate, and clears InProgressWaterSim.",
+  "sources": [
+    {
+      "function": "WaterSimulationApplyChanges::ThreadLoop",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "WaterSimulationApplyChanges::ApplyChanges",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "WaterSimulationApplyChanges::TryFindChangeToApply",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "WaterSimulationApplyChanges::SendUpdateToClients",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    },
+    {
+      "function": "Chunk::SetWaterSimUpdate",
+      "file": "docs/world/light-mesh-water.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "change-found",
+      "label": "TryFindChangeToApply",
+      "doc": "The apply worker finds a queued water change and enters the apply stage."
+    },
+    {
+      "id": "no-work",
+      "label": "no work (return 15)",
+      "doc": "The worker finds no queued water change and returns 15 milliseconds to sleep."
+    },
+    {
+      "id": "termination-requested",
+      "label": "TerminationRequested",
+      "doc": "The worker thread sees TerminationRequested and leaves the apply loop."
+    }
+  ],
+  "initial": "wait-work",
+  "states": [
+    {
+      "id": "wait-work",
+      "label": "WaitWork",
+      "doc": "The apply worker waits for TryFindChangeToApply to return a pending chunk change."
+    },
+    {
+      "id": "apply",
+      "label": "Apply",
+      "doc": "ApplyChanges processes the chunk change and prepares its send package."
+    },
+    {
+      "id": "write-chunk",
+      "label": "WriteChunk",
+      "doc": "Chunk.SetWaterSimUpdate writes each changed voxel into the chunk water channel."
+    },
+    {
+      "id": "net-send",
+      "label": "NetSend",
+      "doc": "NetPackageWaterSimChunkUpdate carries the changed voxels to nearby clients."
+    },
+    {
+      "id": "clear-flag",
+      "label": "ClearFlag",
+      "doc": "InProgressWaterSim is cleared for the chunk after the update is handled."
+    },
+    {
+      "id": "sleep",
+      "label": "Sleep",
+      "doc": "The worker has no work and returns 15 milliseconds from ThreadLoop."
+    },
+    {
+      "id": "terminated",
+      "label": "Terminated",
+      "kind": "final",
+      "doc": "TerminationRequested ended the water apply worker thread."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "wait-work",
+      "to": "apply",
+      "event": "change-found",
+      "calls": [
+        "WaterSimulationApplyChanges::TryFindChangeToApply",
+        "WaterSimulationApplyChanges::ApplyChanges"
+      ],
+      "doc": "TryFindChangeToApply finds a pending change and ApplyChanges begins processing it.",
+      "src": "docs/world/light-mesh-water.md:334"
+    },
+    {
+      "from": "wait-work",
+      "to": "sleep",
+      "event": "no-work",
+      "doc": "With no work found, ThreadLoop returns 15 milliseconds to sleep.",
+      "src": "docs/world/light-mesh-water.md:335"
+    },
+    {
+      "from": "apply",
+      "to": "write-chunk",
+      "calls": [
+        "Chunk::SetWaterSimUpdate"
+      ],
+      "doc": "ApplyChanges writes each changed voxel through Chunk.SetWaterSimUpdate.",
+      "src": "docs/world/light-mesh-water.md:336"
+    },
+    {
+      "from": "write-chunk",
+      "to": "net-send",
+      "calls": [
+        "WaterSimulationApplyChanges::SendUpdateToClients"
+      ],
+      "doc": "The written voxel changes are collected into NetPackageWaterSimChunkUpdate and sent.",
+      "src": "docs/world/light-mesh-water.md:337"
+    },
+    {
+      "from": "net-send",
+      "to": "clear-flag",
+      "doc": "After the network update, InProgressWaterSim is set false for the chunk.",
+      "src": "docs/world/light-mesh-water.md:338"
+    },
+    {
+      "from": "clear-flag",
+      "to": "wait-work",
+      "doc": "The worker clears the flag and returns to waiting for the next change.",
+      "src": "docs/world/light-mesh-water.md:339"
+    },
+    {
+      "from": "wait-work",
+      "to": "terminated",
+      "event": "termination-requested",
+      "doc": "The worker checks TerminationRequested and exits the loop to end the thread.",
+      "src": "docs/world/light-mesh-water.md:340"
+    }
+  ],
+  "notes": [
+    "ApplyChanges also marks the chunk and its four neighbors NeedsRegenerationOrBits and adds a NetPackageMeasure sample after FinalizeSend and SendUpdateToClients (docs/world/light-mesh-water.md lines 343-349).",
+    "The client and listen path re-enters the same GetChangeWriter and RecordChange queue through NetPackageWaterSimChunkUpdate.ProcessPackage, so remote updates merge into this apply queue (docs/world/light-mesh-water.md line 364).",
+    "Evaporation is separate: WaterEvaporationManager schedules block updates that change water through the normal ticker rather than calling WaterSimulationNative jobs directly (docs/world/light-mesh-water.md lines 386-393)."
+  ],
+  "findings": [
+    "The diagram has no outgoing edge from Sleep; the worker returns 15 milliseconds from ThreadLoop and would re-enter WaitWork on the next loop pass, which the drawn diagram omits (docs/world/light-mesh-water.md lines 332-341).",
+    "Chunk.SetWaterSimUpdate refuses flow into non-flow-through blocks and fires HandleWaterLevelChanged when the water mass changes (docs/world/light-mesh-water.md lines 343-351)."
+  ]
+}

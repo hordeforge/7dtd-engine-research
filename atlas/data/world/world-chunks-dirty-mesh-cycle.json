@@ -1,0 +1,169 @@
+{
+  "id": "world-chunks-dirty-mesh-cycle",
+  "title": "Chunk dirty and mesh regeneration cycle",
+  "level": 2,
+  "parent": "world-overview",
+  "subsystem": "world",
+  "kind": "lifecycle",
+  "summary": "A clean chunk becomes dirty on SetBlock, branches through lighting or stability into mesh regeneration, or returns clean on a raw write.",
+  "sources": [
+    {
+      "function": "Chunk::SetBlockRaw",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::SetBlock",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::LightChunk",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::CalcStability",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "ChunkCluster::RegenerateChunk",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    },
+    {
+      "function": "Chunk::write",
+      "file": "docs/world/world-chunks.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "set-block-inject",
+      "label": "SetBlock / inject",
+      "doc": "SetBlock or an injected write marks the clean chunk dirty."
+    },
+    {
+      "id": "light-chunk",
+      "label": "LightChunk",
+      "doc": "The dirty chunk takes the lighting branch through LightChunk."
+    },
+    {
+      "id": "calc-stability",
+      "label": "CalcStability",
+      "doc": "The dirty chunk takes the stability branch through CalcStability."
+    },
+    {
+      "id": "regenerate-chunk",
+      "label": "RegenerateChunk",
+      "doc": "Lighting completes and the chunk proceeds to mesh regeneration."
+    },
+    {
+      "id": "set-block-raw-only",
+      "label": "SetBlockRaw only no mesh path risk",
+      "doc": "A raw write with no mesh path risk returns the dirty chunk directly to clean."
+    }
+  ],
+  "initial": "clean",
+  "states": [
+    {
+      "id": "clean",
+      "label": "Clean",
+      "doc": "The chunk has no pending block changes, relight, stability, or mesh regeneration work."
+    },
+    {
+      "id": "dirty",
+      "label": "Dirty",
+      "doc": "A block change marked the chunk dirty and the needed fallout path is selected."
+    },
+    {
+      "id": "lighting",
+      "label": "Lighting",
+      "doc": "The chunk is taking the lighting fallout path."
+    },
+    {
+      "id": "stability",
+      "label": "Stability",
+      "doc": "The chunk is taking the stability fallout path."
+    },
+    {
+      "id": "mesh-regen",
+      "label": "MeshRegen",
+      "doc": "RegenerateChunk is rebuilding the mesh for the light or stability fallout."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "clean",
+      "to": "dirty",
+      "event": "set-block-inject",
+      "calls": [
+        "ChunkCluster::SetBlock"
+      ],
+      "doc": "SetBlock or an injected write marks the clean chunk dirty.",
+      "src": "docs/world/world-chunks.md:1048"
+    },
+    {
+      "from": "dirty",
+      "to": "lighting",
+      "event": "light-chunk",
+      "calls": [
+        "ChunkCluster::LightChunk"
+      ],
+      "doc": "The dirty chunk runs LightChunk as its fallout path.",
+      "src": "docs/world/world-chunks.md:1049"
+    },
+    {
+      "from": "dirty",
+      "to": "stability",
+      "event": "calc-stability",
+      "calls": [
+        "ChunkCluster::CalcStability"
+      ],
+      "doc": "The dirty chunk runs CalcStability as its fallout path.",
+      "src": "docs/world/world-chunks.md:1050"
+    },
+    {
+      "from": "lighting",
+      "to": "mesh-regen",
+      "event": "regenerate-chunk",
+      "calls": [
+        "ChunkCluster::RegenerateChunk"
+      ],
+      "doc": "Lighting finishes into RegenerateChunk for mesh regeneration.",
+      "src": "docs/world/world-chunks.md:1051"
+    },
+    {
+      "from": "stability",
+      "to": "mesh-regen",
+      "doc": "Stability finishes and proceeds to RegenerateChunk for mesh regeneration.",
+      "src": "docs/world/world-chunks.md:1052"
+    },
+    {
+      "from": "mesh-regen",
+      "to": "clean",
+      "doc": "Mesh regeneration completes and the chunk is clean again.",
+      "src": "docs/world/world-chunks.md:1053"
+    },
+    {
+      "from": "dirty",
+      "to": "clean",
+      "event": "set-block-raw-only",
+      "calls": [
+        "Chunk::SetBlockRaw"
+      ],
+      "doc": "A SetBlockRaw write with no mesh path risk returns the dirty chunk to clean.",
+      "src": "docs/world/world-chunks.md:1054"
+    }
+  ],
+  "notes": [
+    "The prose directly before this diagram describes delayed and batched regeneration: ChunkPosNeedsRegeneration_DelayedStart and ChunkPosNeedsRegeneration_DelayedStop accumulate 16-block Y-slice masks and flush them through Chunk.NeedsRegenerationOrBits when the delayed count returns to zero (docs/world/world-chunks.md lines 721-732 and 1038-1043).",
+    "SetBlockRaw is the silent in-chunk write used by load, falling, inject, and some tile entity paths; prefer SetBlock when the mesh must update (docs/world/world-chunks.md lines 713-719)."
+  ],
+  "findings": [
+    "This state diagram appears inside section 5.2 Network-mode Chunk.write body layout, but it models the chunk dirty, lighting, stability, and mesh regeneration cycle rather than the Chunk.write byte layout described in that section (docs/world/world-chunks.md lines 967-1055).",
+    "The raw-write shortcut returns a dirty chunk to clean without passing through lighting, stability, or mesh regeneration, which is the no-mesh-path-risk case of SetBlockRaw (docs/world/world-chunks.md line 1054)."
+  ]
+}
