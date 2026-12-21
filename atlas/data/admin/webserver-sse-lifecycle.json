@@ -66,12 +66,14 @@
     {
       "id": "bad-request",
       "label": "BadRequest",
-      "doc": "The request was missing the events query parameter and received HTTP 400."
+      "doc": "The request was missing the events query parameter and received HTTP 400.",
+      "kind": "final"
     },
     {
       "id": "not-found",
       "label": "NotFound",
-      "doc": "The requested event name is not in the SSE handler event dictionary and received HTTP 400."
+      "doc": "The requested event name is not in the SSE handler event dictionary and received HTTP 400.",
+      "kind": "final"
     },
     {
       "id": "subscribed",

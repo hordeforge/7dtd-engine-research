@@ -31,12 +31,12 @@
     { "id": "overheated", "label": "Overheated", "doc": "Sustained fire reached the heat cap and the turret vents heat before sleeping." }
   ],
   "transitions": [
-    { "from": "asleep", "to": "awake", "event": "target-acquired", "calls": ["AutoTurretFireController::findTarget"], "doc": "findTarget acquires an enemy in range and wakes the turret.", "src": "docs/gameplay/vehicles-drones-turrets.md:1329" },
-    { "from": "awake", "to": "awake", "event": "track-and-fire", "calls": ["AutoTurretFireController::trackTarget", "AutoTurretFireController::Fire"], "doc": "trackTarget aims at the enemy and Fire shoots while the turret is aligned and cool.", "src": "docs/gameplay/vehicles-drones-turrets.md:1330" },
-    { "from": "awake", "to": "overheated", "event": "heat-cap", "doc": "Sustained fire drives the turret to its heat cap and Overheated begins.", "src": "docs/gameplay/vehicles-drones-turrets.md:1331" },
-    { "from": "overheated", "to": "asleep", "event": "cooldown-elapsed", "doc": "The cooldown elapses, heat vents and the turret returns to Asleep.", "src": "docs/gameplay/vehicles-drones-turrets.md:1332" },
-    { "from": "awake", "to": "asleep", "event": "target-lost", "doc": "The target is lost or out of range and the turret sleeps again.", "src": "docs/gameplay/vehicles-drones-turrets.md:1333" },
-    { "from": "asleep", "to": "asleep", "event": "powered-off", "calls": ["AutoTurretFireController::OnPoweredOff"], "doc": "Power off runs OnPoweredOff and returns the turret home while it stays asleep.", "src": "docs/gameplay/vehicles-drones-turrets.md:1334" }
+    { "from": "asleep", "to": "awake", "event": "target-acquired", "calls": ["AutoTurretFireController::findTarget"], "doc": "findTarget acquires an enemy in range and wakes the turret.", "src": "docs/gameplay/vehicles-drones-turrets.md:1331" },
+    { "from": "awake", "to": "awake", "event": "track-and-fire", "calls": ["AutoTurretFireController::trackTarget", "AutoTurretFireController::Fire"], "doc": "trackTarget aims at the enemy and Fire shoots while the turret is aligned and cool.", "src": "docs/gameplay/vehicles-drones-turrets.md:1332" },
+    { "from": "awake", "to": "overheated", "event": "heat-cap", "doc": "Sustained fire drives the turret to its heat cap and Overheated begins.", "src": "docs/gameplay/vehicles-drones-turrets.md:1333" },
+    { "from": "overheated", "to": "asleep", "event": "cooldown-elapsed", "doc": "The cooldown elapses, heat vents and the turret returns to Asleep.", "src": "docs/gameplay/vehicles-drones-turrets.md:1334" },
+    { "from": "awake", "to": "asleep", "event": "target-lost", "doc": "The target is lost or out of range and the turret sleeps again.", "src": "docs/gameplay/vehicles-drones-turrets.md:1335" },
+    { "from": "asleep", "to": "asleep", "event": "powered-off", "calls": ["AutoTurretFireController::OnPoweredOff"], "doc": "Power off runs OnPoweredOff and returns the turret home while it stays asleep.", "src": "docs/gameplay/vehicles-drones-turrets.md:1336" }
   ],
   "notes": [
     "Update skips the state machine while a player accesses the turret UI through UserAccessingId.",

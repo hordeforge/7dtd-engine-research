@@ -136,7 +136,8 @@
     {
       "id": "errored",
       "label": "Command errored",
-      "doc": "Execute threw an exception and the exception was logged rather than producing normal output."
+      "doc": "Execute threw an exception and the exception was logged rather than producing normal output.",
+      "kind": "final"
     },
     {
       "id": "denied",
