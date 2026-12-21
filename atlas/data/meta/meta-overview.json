@@ -1,0 +1,59 @@
+{
+  "id": "meta-overview",
+  "title": "Meta slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "meta",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for meta: routes from idle into each meta state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "GameManager::StartGame",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-architecture-map-boot",
+      "label": "Start Dedicated server boot to first tick",
+      "doc": "The dispatcher routes into the architecture-map-boot state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "architecture-map-boot",
+      "label": "Dedicated server boot to first tick",
+      "doc": "Whole-system boot path from GameManager.StartGame through the EAC advisory, XML and mod config loading, world load, server advertisement and game state init, then the frame loop until shutdown saves and cleans up.",
+      "machine": "architecture-map-boot"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "architecture-map-boot",
+      "event": "to-architecture-map-boot",
+      "doc": "Route from idle into the architecture-map-boot machine.",
+      "src": "docs/meta/architecture-map.md:90"
+    },
+    {
+      "from": "architecture-map-boot",
+      "to": "idle",
+      "event": "done",
+      "doc": "The architecture-map-boot machine completes and returns control to idle.",
+      "src": "docs/meta/architecture-map.md:90"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 599 706" width="599" height="706" role="img" aria-labelledby="t d" data-machine="webserver-sse-lifecycle" data-body="0 74 599 632">
+<title id="t">Server-Sent Events lifecycle</title><desc id="d">An SSE request validates the events query parameter and event name, subscribes an SseClient, streams enqueued events through the queue thread, and closes on client disconnect, handler failure or shutdown.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="599" height="706" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Protocol · level 2 · admin · 7 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Server-Sent Events lifecycle</text>
+<line class="fa-rule" x1="24" y1="66" x2="575" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M254.0,40.0 C254.0,40.0 254.0,62.0 254.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M254.0,40.0 C254.0,40.0 254.0,62.0 254.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M228.0,128.0 C98.0,150.0 98.0,161.0 98.0,170.0 C98.0,179.0 98.0,186.0 98.0,194.7 C98.0,203.5 98.0,214.0 98.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M228.0,128.0 C98.0,150.0 98.0,161.0 98.0,170.0 C98.0,179.0 98.0,186.0 98.0,194.7 C98.0,203.5 98.0,214.0 98.0,236.0"/>
+<rect class="fa-lbg" x="24.0" y="172.0" width="148" height="20" rx="4"/>
+<text class="fa-ev" x="98.0" y="186.0" text-anchor="middle">missing-events-param</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M254.0,128.0 C254.0,150.0 254.0,160.5 254.0,169.3 C254.0,178.0 254.0,185.0 254.0,194.0 C254.0,203.0 254.0,214.0 247.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M254.0,128.0 C254.0,150.0 254.0,160.5 254.0,169.3 C254.0,178.0 254.0,185.0 254.0,194.0 C254.0,203.0 254.0,214.0 247.0,236.0"/>
+<rect class="fa-lbg" x="186.0" y="172.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="253.5" y="186.0" text-anchor="middle">unknown-event-name</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M280.0,128.0 C389.0,150.0 389.0,161.0 389.0,168.2 C389.0,175.3 389.0,178.7 389.0,182.0 C389.0,185.3 389.0,188.7 389.0,195.8 C389.0,203.0 389.0,214.0 396.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M280.0,128.0 C389.0,150.0 389.0,161.0 389.0,168.2 C389.0,175.3 389.0,178.7 389.0,182.0 C389.0,185.3 389.0,188.7 389.0,195.8 C389.0,203.0 389.0,214.0 396.0,236.0"/>
+<rect class="fa-lbg" x="335.0" y="172.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="389.0" y="186.0" text-anchor="middle">listener-added</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M396.0,280.0 C396.0,280.0 396.0,302.0 396.0,324.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M396.0,280.0 C396.0,280.0 396.0,302.0 396.0,324.0"/>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M336.0,338.7 C326.0,338.7 323.0,342.3 323.0,346.0 C323.0,349.7 326.0,353.3 336.0,353.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M336.0,338.7 C326.0,338.7 323.0,342.3 323.0,346.0 C323.0,349.7 326.0,353.3 336.0,353.3"/>
+<rect class="fa-lbg" x="212.0" y="336.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="266.0" y="350.0" text-anchor="middle">event-enqueued</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M415.0,368.0 C511.0,390.0 511.0,401.0 511.0,408.2 C511.0,415.3 511.0,418.7 511.0,422.0 C511.0,425.3 511.0,428.7 511.0,435.8 C511.0,443.0 511.0,454.0 410.0,476.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M415.0,368.0 C511.0,390.0 511.0,401.0 511.0,408.2 C511.0,415.3 511.0,418.7 511.0,422.0 C511.0,425.3 511.0,428.7 511.0,435.8 C511.0,443.0 511.0,454.0 410.0,476.0"/>
+<rect class="fa-lbg" x="447.0" y="412.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="511.0" y="426.0" text-anchor="middle">client-disconnect</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M376.0,368.0 C376.0,390.0 376.0,406.0 376.0,422.0 C376.0,438.0 376.0,454.0 376.0,476.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M376.0,368.0 C376.0,390.0 376.0,406.0 376.0,422.0 C376.0,438.0 376.0,454.0 376.0,476.0"/>
+<rect class="fa-lbg" x="318.0" y="412.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="375.5" y="426.0" text-anchor="middle">handler-failure</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M393.0,520.0 C393.0,520.0 393.0,542.0 393.0,564.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M393.0,520.0 C393.0,520.0 393.0,542.0 393.0,564.0"/>
+</g>
+<circle class="fa-dot" cx="254" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="opening">
+<rect x="202" y="84" width="104" height="44" rx="22"/>
+<text x="254" y="111" text-anchor="middle">Opening</text>
+</g>
+<g class="fa-state" data-id="bad-request">
+<rect x="34" y="236" width="127" height="44" rx="22"/>
+<text x="97.5" y="263" text-anchor="middle">BadRequest</text>
+</g>
+<g class="fa-state" data-id="not-found">
+<rect x="191" y="236" width="111" height="44" rx="22"/>
+<text x="246.5" y="263" text-anchor="middle">NotFound</text>
+</g>
+<g class="fa-state" data-id="subscribed">
+<rect x="332" y="236" width="127" height="44" rx="22"/>
+<text x="395.5" y="263" text-anchor="middle">Subscribed</text>
+</g>
+<g class="fa-state" data-id="streaming">
+<rect x="336" y="324" width="119" height="44" rx="22"/>
+<text x="395.5" y="351" text-anchor="middle">Streaming</text>
+</g>
+<g class="fa-state" data-id="closed">
+<rect x="341" y="476" width="104" height="44" rx="22"/>
+<text x="393" y="503" text-anchor="middle">Closed</text>
+</g>
+<g class="fa-state fa-final" data-id="sse-complete">
+<rect x="322" y="564" width="142" height="44" rx="22"/>
+<rect class="fa-inner" x="325.5" y="567.5" width="135" height="37" rx="18.5"/>
+<text x="393" y="591" text-anchor="middle">SSE complete</text>
+</g>
+</g></svg>

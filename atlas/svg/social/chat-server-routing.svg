@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 466" width="520" height="466" role="img" aria-labelledby="t d" data-machine="chat-server-routing" data-body="0 74 520 392">
+<title id="t">Chat server routing</title><desc id="d">GameManager.ChatMessageServer handles an incoming NetPackageChat by escaping BB codes, running the interruptible ModEvents.ChatMessage hook, logging, and fanning out. A consuming mod handler drops the message; otherwise the sender-supplied recipientEntityIds list decides between targeted delivery and broadcast, while EChatType is only carried through for display.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="466" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · social · 5 states · 4 transitions</text>
+<text class="fa-title" x="24" y="53">Chat server routing</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(27.5,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M237.0,40.0 C237.0,40.0 237.0,62.0 237.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M237.0,40.0 C237.0,40.0 237.0,62.0 237.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M237.0,128.0 C237.0,128.0 237.0,150.0 237.0,172.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M237.0,128.0 C237.0,128.0 237.0,150.0 237.0,172.0"/>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M237.0,216.0 C237.0,238.0 237.0,254.0 237.0,270.0 C237.0,286.0 237.0,302.0 237.0,324.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M237.0,216.0 C237.0,238.0 237.0,254.0 237.0,270.0 C237.0,286.0 237.0,302.0 237.0,324.0"/>
+<rect class="fa-lbg" x="193.0" y="260.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="237.0" y="274.0" text-anchor="middle">mod-handled</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M264.0,216.0 C359.0,238.0 359.0,249.0 359.0,256.2 C359.0,263.3 359.0,266.7 359.0,270.0 C359.0,273.3 359.0,276.7 359.0,283.8 C359.0,291.0 359.0,302.0 386.0,324.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M264.0,216.0 C359.0,238.0 359.0,249.0 359.0,256.2 C359.0,263.3 359.0,266.7 359.0,270.0 C359.0,273.3 359.0,276.7 359.0,283.8 C359.0,291.0 359.0,302.0 386.0,324.0"/>
+<rect class="fa-lbg" x="295.0" y="260.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="359.0" y="274.0" text-anchor="middle">targeted-delivery</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M209.0,216.0 C112.0,238.0 112.0,249.0 112.0,256.2 C112.0,263.3 112.0,266.7 112.0,270.0 C112.0,273.3 112.0,276.7 112.0,283.8 C112.0,291.0 112.0,302.0 84.0,324.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209.0,216.0 C112.0,238.0 112.0,249.0 112.0,256.2 C112.0,263.3 112.0,266.7 112.0,270.0 C112.0,273.3 112.0,276.7 112.0,283.8 C112.0,291.0 112.0,302.0 84.0,324.0"/>
+<rect class="fa-lbg" x="44.0" y="260.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="111.5" y="274.0" text-anchor="middle">broadcast-delivery</text>
+</g>
+<circle class="fa-dot" cx="237" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="received">
+<rect x="181" y="84" width="111" height="44" rx="22"/>
+<text x="236.5" y="111" text-anchor="middle">Received</text>
+</g>
+<g class="fa-state" data-id="mod-hook">
+<rect x="181" y="172" width="111" height="44" rx="22"/>
+<text x="236.5" y="199" text-anchor="middle">Mod hook</text>
+</g>
+<g class="fa-state fa-final" data-id="suppressed">
+<rect x="173" y="324" width="127" height="44" rx="22"/>
+<rect class="fa-inner" x="176.5" y="327.5" width="120" height="37" rx="18.5"/>
+<text x="236.5" y="351" text-anchor="middle">Suppressed</text>
+</g>
+<g class="fa-state fa-final" data-id="targeted">
+<rect x="330" y="324" width="111" height="44" rx="22"/>
+<rect class="fa-inner" x="333.5" y="327.5" width="104" height="37" rx="18.5"/>
+<text x="385.5" y="351" text-anchor="middle">Targeted</text>
+</g>
+<g class="fa-state fa-final" data-id="broadcast">
+<rect x="24" y="324" width="119" height="44" rx="22"/>
+<rect class="fa-inner" x="27.5" y="327.5" width="112" height="37" rx="18.5"/>
+<text x="83.5" y="351" text-anchor="middle">Broadcast</text>
+</g>
+</g></svg>

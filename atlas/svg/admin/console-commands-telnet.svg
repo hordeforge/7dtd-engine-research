@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 882" width="630" height="882" role="img" aria-labelledby="t d" data-machine="console-commands-telnet" data-body="0 74 630 808">
+<title id="t">Telnet connection lifecycle</title><desc id="d">Each accepted telnet client moves from connected through optional password authentication into the command loop, executes command lines asynchronously, and closes on exit, socket loss or too many failed logins.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="630" height="882" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Protocol · level 2 · admin · 7 states · 11 transitions</text>
+<text class="fa-title" x="24" y="53">Telnet connection lifecycle</text>
+<line class="fa-rule" x1="24" y1="66" x2="606" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M362.0,40.0 C362.0,40.0 362.0,62.0 362.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M362.0,40.0 C362.0,40.0 362.0,62.0 362.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M342.0,128.0 C342.0,150.0 342.0,160.5 342.0,169.3 C342.0,178.0 342.0,185.0 342.0,194.0 C342.0,203.0 342.0,214.0 239.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M342.0,128.0 C342.0,150.0 342.0,160.5 342.0,169.3 C342.0,178.0 342.0,185.0 342.0,194.0 C342.0,203.0 342.0,214.0 239.0,236.0"/>
+<rect class="fa-lbg" x="294.0" y="172.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="341.5" y="186.0" text-anchor="middle">auth-enabled</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M381.0,128.0 C411.0,150.0 411.0,161.0 411.0,170.0 C411.0,179.0 411.0,186.0 411.0,193.0 C411.0,200.0 411.0,207.0 411.0,225.2 C411.0,243.3 411.0,272.7 411.0,292.8 C411.0,313.0 411.0,324.0 411.0,335.0 C411.0,346.0 411.0,357.0 411.0,368.0 C411.0,379.0 411.0,390.0 403.0,412.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M381.0,128.0 C411.0,150.0 411.0,161.0 411.0,170.0 C411.0,179.0 411.0,186.0 411.0,193.0 C411.0,200.0 411.0,207.0 411.0,225.2 C411.0,243.3 411.0,272.7 411.0,292.8 C411.0,313.0 411.0,324.0 411.0,335.0 C411.0,346.0 411.0,357.0 411.0,368.0 C411.0,379.0 411.0,390.0 403.0,412.0"/>
+<rect class="fa-lbg" x="360.0" y="248.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="410.5" y="262.0" text-anchor="middle">auth-disabled</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M269.0,280.0 C345.0,302.0 345.0,313.0 345.0,322.2 C345.0,331.3 345.0,338.7 345.0,346.0 C345.0,353.3 345.0,360.7 345.0,369.8 C345.0,379.0 345.0,390.0 353.0,412.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M269.0,280.0 C345.0,302.0 345.0,313.0 345.0,322.2 C345.0,331.3 345.0,338.7 345.0,346.0 C345.0,353.3 345.0,360.7 345.0,369.8 C345.0,379.0 345.0,390.0 353.0,412.0"/>
+<rect class="fa-lbg" x="301.0" y="336.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="345.0" y="350.0" text-anchor="middle">password-ok</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M148.0,250.7 C138.0,250.7 135.0,254.3 135.0,258.0 C135.0,261.7 138.0,265.3 148.0,265.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M148.0,250.7 C138.0,250.7 135.0,254.3 135.0,258.0 C135.0,261.7 138.0,265.3 148.0,265.3"/>
+<rect class="fa-lbg" x="24.0" y="248.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="78.0" y="262.0" text-anchor="middle">password-wrong</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M209.0,280.0 C209.0,302.0 209.0,324.0 209.0,342.3 C209.0,360.7 209.0,375.3 209.0,397.3 C209.0,419.3 209.0,448.7 209.0,470.7 C209.0,492.7 209.0,507.3 209.0,522.0 C209.0,536.7 209.0,551.3 209.0,565.7 C209.0,580.0 209.0,594.0 209.0,606.5 C209.0,619.0 209.0,630.0 354.0,652.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209.0,280.0 C209.0,302.0 209.0,324.0 209.0,342.3 C209.0,360.7 209.0,375.3 209.0,397.3 C209.0,419.3 209.0,448.7 209.0,470.7 C209.0,492.7 209.0,507.3 209.0,522.0 C209.0,536.7 209.0,551.3 209.0,565.7 C209.0,580.0 209.0,594.0 209.0,606.5 C209.0,619.0 209.0,630.0 354.0,652.0"/>
+<rect class="fa-lbg" x="145.0" y="424.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="209.0" y="438.0" text-anchor="middle">too-many-failures</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M378.0,456.0 C378.0,456.0 384.2,478.0 440.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M378.0,456.0 C378.0,456.0 384.2,478.0 440.0,500.0"/>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M511.0,500.0 C552.0,478.0 552.0,467.0 552.0,457.8 C552.0,448.7 552.0,441.3 552.0,434.0 C552.0,426.7 552.0,419.3 552.0,410.2 C552.0,401.0 552.0,390.0 545.0,368.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M511.0,500.0 C552.0,478.0 552.0,467.0 552.0,457.8 C552.0,448.7 552.0,441.3 552.0,434.0 C552.0,426.7 552.0,419.3 552.0,410.2 C552.0,401.0 552.0,390.0 545.0,368.0"/>
+<rect class="fa-lbg" x="498.0" y="424.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="552.0" y="438.0" text-anchor="middle">line-submitted</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M489.0,368.0 C475.0,390.0 475.0,401.0 475.0,412.0 C475.0,423.0 475.0,434.0 475.0,447.7 C475.0,461.5 475.0,478.0 475.0,500.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M489.0,368.0 C475.0,390.0 475.0,401.0 475.0,412.0 C475.0,423.0 475.0,434.0 475.0,447.7 C475.0,461.5 475.0,478.0 475.0,500.0"/>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M499.0,544.0 C499.0,566.0 499.0,576.5 499.0,585.3 C499.0,594.0 499.0,601.0 499.0,610.0 C499.0,619.0 499.0,630.0 406.0,652.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M499.0,544.0 C499.0,566.0 499.0,576.5 499.0,585.3 C499.0,594.0 499.0,601.0 499.0,610.0 C499.0,619.0 499.0,630.0 406.0,652.0"/>
+<rect class="fa-lbg" x="451.0" y="588.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="498.5" y="602.0" text-anchor="middle">exit-command</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M451.0,544.0 C380.0,566.0 380.0,577.0 380.0,586.0 C380.0,595.0 380.0,602.0 380.0,610.7 C380.0,619.5 380.0,630.0 380.0,652.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M451.0,544.0 C380.0,566.0 380.0,577.0 380.0,586.0 C380.0,595.0 380.0,602.0 380.0,610.7 C380.0,619.5 380.0,630.0 380.0,652.0"/>
+<rect class="fa-lbg" x="322.0" y="588.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="379.5" y="602.0" text-anchor="middle">connection-lost</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M380.0,696.0 C380.0,696.0 380.0,718.0 380.0,740.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M380.0,696.0 C380.0,696.0 380.0,718.0 380.0,740.0"/>
+</g>
+<circle class="fa-dot" cx="362" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="connected">
+<rect x="302" y="84" width="119" height="44" rx="22"/>
+<text x="361.5" y="111" text-anchor="middle">Connected</text>
+</g>
+<g class="fa-state" data-id="awaiting-password">
+<rect x="148" y="236" width="182" height="44" rx="22"/>
+<text x="239" y="263" text-anchor="middle">Awaiting password</text>
+</g>
+<g class="fa-state" data-id="authenticated">
+<rect x="303" y="412" width="150" height="44" rx="22"/>
+<text x="378" y="439" text-anchor="middle">Authenticated</text>
+</g>
+<g class="fa-state" data-id="command-loop">
+<rect x="404" y="500" width="142" height="44" rx="22"/>
+<text x="475" y="527" text-anchor="middle">Command loop</text>
+</g>
+<g class="fa-state" data-id="execute">
+<rect x="434" y="324" width="166" height="44" rx="22"/>
+<text x="517" y="351" text-anchor="middle">Execute command</text>
+</g>
+<g class="fa-state" data-id="closed">
+<rect x="328" y="652" width="104" height="44" rx="22"/>
+<text x="380" y="679" text-anchor="middle">Closed</text>
+</g>
+<g class="fa-state fa-final" data-id="telnet-complete">
+<rect x="297" y="740" width="166" height="44" rx="22"/>
+<rect class="fa-inner" x="300.5" y="743.5" width="159" height="37" rx="18.5"/>
+<text x="380" y="767" text-anchor="middle">Telnet complete</text>
+</g>
+</g></svg>

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 920" width="1020" height="920" role="img" aria-labelledby="t d" data-machine="admin-overview" data-body="0 74 1020 846">
+<title id="t">Admin slice dispatcher</title><desc id="d">Slice dispatcher for admin: routes from idle into each admin state machine and returns to idle when that machine completes.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1020" height="920" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 1 · admin · 10 states · 18 transitions</text>
+<text class="fa-title" x="24" y="53">Admin slice dispatcher</text>
+<line class="fa-rule" x1="24" y1="66" x2="996" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,399.0 C40.0,399.0 62.0,399.0 84.0,399.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,399.0 C40.0,399.0 62.0,399.0 84.0,399.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M188.0,414.0 C266.0,643.0 305.0,643.0 342.4,643.0 C379.8,643.0 415.7,643.0 451.5,643.0 C487.3,643.0 523.2,643.0 555.3,643.0 C587.5,643.0 616.0,643.0 673.0,709.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,414.0 C266.0,643.0 305.0,643.0 342.4,643.0 C379.8,643.0 415.7,643.0 451.5,643.0 C487.3,643.0 523.2,643.0 555.3,643.0 C587.5,643.0 616.0,643.0 673.0,709.0"/>
+<rect class="fa-lbg" x="351.0" y="632.0" width="201" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="646.0" text-anchor="middle">to-console-commands-dispatch</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M673.0,689.0 C616.0,608.0 587.5,608.0 555.3,608.0 C523.2,608.0 487.3,608.0 451.5,608.0 C415.7,608.0 379.8,608.0 342.4,608.0 C305.0,608.0 266.0,608.0 188.0,412.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,689.0 C616.0,608.0 587.5,608.0 555.3,608.0 C523.2,608.0 487.3,608.0 451.5,608.0 C415.7,608.0 379.8,608.0 342.4,608.0 C305.0,608.0 266.0,608.0 188.0,412.0"/>
+<rect class="fa-lbg" x="431.0" y="597.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="611.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M188.0,419.0 C266.0,713.0 305.0,713.0 342.4,713.0 C379.8,713.0 415.7,713.0 451.5,713.0 C487.3,713.0 523.2,713.0 555.3,713.0 C587.5,713.0 616.0,713.0 673.0,801.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,419.0 C266.0,713.0 305.0,713.0 342.4,713.0 C379.8,713.0 415.7,713.0 451.5,713.0 C487.3,713.0 523.2,713.0 555.3,713.0 C587.5,713.0 616.0,713.0 673.0,801.0"/>
+<rect class="fa-lbg" x="357.5" y="702.0" width="188" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="716.0" text-anchor="middle">to-console-commands-telnet</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M673.0,781.0 C616.0,678.0 587.5,678.0 555.3,678.0 C523.2,678.0 487.3,678.0 451.5,678.0 C415.7,678.0 379.8,678.0 342.4,678.0 C305.0,678.0 266.0,678.0 188.0,416.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,781.0 C616.0,678.0 587.5,678.0 555.3,678.0 C523.2,678.0 487.3,678.0 451.5,678.0 C415.7,678.0 379.8,678.0 342.4,678.0 C305.0,678.0 266.0,678.0 188.0,416.0"/>
+<rect class="fa-lbg" x="431.0" y="667.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="681.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M188.0,382.0 C266.0,102.0 305.0,102.0 342.4,102.0 C379.8,102.0 415.7,102.0 451.5,102.0 C487.3,102.0 523.2,102.0 555.3,102.0 C587.5,102.0 616.0,102.0 673.0,65.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,382.0 C266.0,102.0 305.0,102.0 342.4,102.0 C379.8,102.0 415.7,102.0 451.5,102.0 C487.3,102.0 523.2,102.0 555.3,102.0 C587.5,102.0 616.0,102.0 673.0,65.0"/>
+<rect class="fa-lbg" x="361.0" y="91.0" width="181" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="105.0" text-anchor="middle">to-mod-loading-load-state</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M673.0,45.0 C616.0,67.0 587.5,67.0 555.3,67.0 C523.2,67.0 487.3,67.0 451.5,67.0 C415.7,67.0 379.8,67.0 342.4,67.0 C305.0,67.0 266.0,67.0 188.0,379.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,45.0 C616.0,67.0 587.5,67.0 555.3,67.0 C523.2,67.0 487.3,67.0 451.5,67.0 C415.7,67.0 379.8,67.0 342.4,67.0 C305.0,67.0 266.0,67.0 188.0,379.0"/>
+<rect class="fa-lbg" x="431.0" y="56.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="70.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M188.0,391.0 C266.0,264.0 305.0,264.0 342.4,264.0 C379.8,264.0 415.7,264.0 451.5,264.0 C487.3,264.0 523.2,264.0 555.3,264.0 C587.5,264.0 616.0,264.0 673.0,249.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,391.0 C266.0,264.0 305.0,264.0 342.4,264.0 C379.8,264.0 415.7,264.0 451.5,264.0 C487.3,264.0 523.2,264.0 555.3,264.0 C587.5,264.0 616.0,264.0 673.0,249.0"/>
+<rect class="fa-lbg" x="344.0" y="253.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="267.0" text-anchor="middle">to-platform-auth-authorizer-c…</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M673.0,229.0 C616.0,229.0 548.0,229.0 491.3,229.0 C434.7,229.0 389.3,229.0 347.2,229.0 C305.0,229.0 266.0,229.0 188.0,389.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,229.0 C616.0,229.0 548.0,229.0 491.3,229.0 C434.7,229.0 389.3,229.0 347.2,229.0 C305.0,229.0 266.0,229.0 188.0,389.0"/>
+<rect class="fa-lbg" x="431.0" y="218.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="232.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M188.0,405.0 C266.0,503.0 305.0,503.0 342.4,503.0 C379.8,503.0 415.7,503.0 451.5,503.0 C487.3,503.0 523.2,503.0 555.3,503.0 C587.5,503.0 616.0,503.0 673.0,525.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,405.0 C266.0,503.0 305.0,503.0 342.4,503.0 C379.8,503.0 415.7,503.0 451.5,503.0 C487.3,503.0 523.2,503.0 555.3,503.0 C587.5,503.0 616.0,503.0 673.0,525.0"/>
+<rect class="fa-lbg" x="364.0" y="492.0" width="175" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="506.0" text-anchor="middle">to-server-lifecycle-boot</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M673.0,505.0 C616.0,468.0 587.5,468.0 555.3,468.0 C523.2,468.0 487.3,468.0 451.5,468.0 C415.7,468.0 379.8,468.0 342.4,468.0 C305.0,468.0 266.0,468.0 188.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,505.0 C616.0,468.0 587.5,468.0 555.3,468.0 C523.2,468.0 487.3,468.0 451.5,468.0 C415.7,468.0 379.8,468.0 342.4,468.0 C305.0,468.0 266.0,468.0 188.0,402.0"/>
+<rect class="fa-lbg" x="431.0" y="457.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="471.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M188.0,409.0 C266.0,573.0 305.0,573.0 342.4,573.0 C379.8,573.0 415.7,573.0 451.5,573.0 C487.3,573.0 523.2,573.0 555.3,573.0 C587.5,573.0 616.0,573.0 673.0,617.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,409.0 C266.0,573.0 305.0,573.0 342.4,573.0 C379.8,573.0 415.7,573.0 451.5,573.0 C487.3,573.0 523.2,573.0 555.3,573.0 C587.5,573.0 616.0,573.0 673.0,617.0"/>
+<rect class="fa-lbg" x="344.0" y="562.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="576.0" text-anchor="middle">to-server-lifecycle-player-jo…</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M673.0,597.0 C616.0,538.0 587.5,538.0 555.3,538.0 C523.2,538.0 487.3,538.0 451.5,538.0 C415.7,538.0 379.8,538.0 342.4,538.0 C305.0,538.0 266.0,538.0 188.0,407.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,597.0 C616.0,538.0 587.5,538.0 555.3,538.0 C523.2,538.0 487.3,538.0 451.5,538.0 C415.7,538.0 379.8,538.0 342.4,538.0 C305.0,538.0 266.0,538.0 188.0,407.0"/>
+<rect class="fa-lbg" x="431.0" y="527.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="541.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M188.0,400.0 C266.0,433.0 305.0,433.0 347.2,433.0 C389.3,433.0 434.7,433.0 491.3,433.0 C548.0,433.0 616.0,433.0 673.0,433.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,400.0 C266.0,433.0 305.0,433.0 347.2,433.0 C389.3,433.0 434.7,433.0 491.3,433.0 C548.0,433.0 616.0,433.0 673.0,433.0"/>
+<rect class="fa-lbg" x="357.5" y="422.0" width="188" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="436.0" text-anchor="middle">to-server-lifecycle-rounds</text>
+</g>
+<g class="fa-edge" data-i="13">
+<path class="fa-line" d="M673.0,413.0 C616.0,398.0 587.5,398.0 548.8,398.0 C510.2,398.0 461.3,398.0 400.3,398.0 C339.3,398.0 266.0,398.0 188.0,398.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,413.0 C616.0,398.0 587.5,398.0 548.8,398.0 C510.2,398.0 461.3,398.0 400.3,398.0 C339.3,398.0 266.0,398.0 188.0,398.0"/>
+<rect class="fa-lbg" x="431.0" y="387.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="401.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="14">
+<path class="fa-line" d="M188.0,386.0 C266.0,172.0 305.0,172.0 342.4,172.0 C379.8,172.0 415.7,172.0 451.5,172.0 C487.3,172.0 523.2,172.0 555.3,172.0 C587.5,172.0 616.0,172.0 673.0,157.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,386.0 C266.0,172.0 305.0,172.0 342.4,172.0 C379.8,172.0 415.7,172.0 451.5,172.0 C487.3,172.0 523.2,172.0 555.3,172.0 C587.5,172.0 616.0,172.0 673.0,157.0"/>
+<rect class="fa-lbg" x="361.0" y="161.0" width="181" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="175.0" text-anchor="middle">to-webserver-auth-session</text>
+</g>
+<g class="fa-edge" data-i="15">
+<path class="fa-line" d="M673.0,137.0 C616.0,137.0 548.0,137.0 491.3,137.0 C434.7,137.0 389.3,137.0 347.2,137.0 C305.0,137.0 266.0,137.0 188.0,384.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,137.0 C616.0,137.0 548.0,137.0 491.3,137.0 C434.7,137.0 389.3,137.0 347.2,137.0 C305.0,137.0 266.0,137.0 188.0,384.0"/>
+<rect class="fa-lbg" x="431.0" y="126.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="140.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="16">
+<path class="fa-line" d="M188.0,396.0 C266.0,356.0 305.0,356.0 342.4,356.0 C379.8,356.0 415.7,356.0 451.5,356.0 C487.3,356.0 523.2,356.0 555.3,356.0 C587.5,356.0 616.0,356.0 673.0,341.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,396.0 C266.0,356.0 305.0,356.0 342.4,356.0 C379.8,356.0 415.7,356.0 451.5,356.0 C487.3,356.0 523.2,356.0 555.3,356.0 C587.5,356.0 616.0,356.0 673.0,341.0"/>
+<rect class="fa-lbg" x="357.5" y="345.0" width="188" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="359.0" text-anchor="middle">to-webserver-sse-lifecycle</text>
+</g>
+<g class="fa-edge" data-i="17">
+<path class="fa-line" d="M673.0,321.0 C616.0,321.0 548.0,321.0 491.3,321.0 C434.7,321.0 389.3,321.0 347.2,321.0 C305.0,321.0 266.0,321.0 188.0,393.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673.0,321.0 C616.0,321.0 548.0,321.0 491.3,321.0 C434.7,321.0 389.3,321.0 347.2,321.0 C305.0,321.0 266.0,321.0 188.0,393.0"/>
+<rect class="fa-lbg" x="431.0" y="310.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="451.5" y="324.0" text-anchor="middle">done</text>
+</g>
+<circle class="fa-dot" cx="32" cy="399" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="84" y="377" width="104" height="44" rx="22"/>
+<text x="136" y="404" text-anchor="middle">Idle</text>
+</g>
+<g class="fa-state fa-sub" data-id="console-commands-dispatch" data-child="console-commands-dispatch">
+<rect x="673" y="668" width="236" height="62" rx="31"/>
+<text x="791" y="695" text-anchor="middle">Console command dispatch</text>
+<text class="fa-child" x="791" y="713" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="console-commands-telnet" data-child="console-commands-telnet">
+<rect x="673" y="760" width="260" height="62" rx="31"/>
+<text x="803" y="787" text-anchor="middle">Telnet connection lifecycle</text>
+<text class="fa-child" x="803" y="805" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="mod-loading-load-state" data-child="mod-loading-load-state">
+<rect x="673" y="24" width="182" height="62" rx="31"/>
+<text x="764" y="51" text-anchor="middle">Mod load pipeline</text>
+<text class="fa-child" x="764" y="69" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="platform-auth-authorizer-chain" data-child="platform-auth-authorizer-chain">
+<rect x="673" y="208" width="268" height="62" rx="31"/>
+<text x="807" y="235" text-anchor="middle">Server join authorizer chain</text>
+<text class="fa-child" x="807" y="253" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="server-lifecycle-boot" data-child="server-lifecycle-boot">
+<rect x="673" y="484" width="283" height="62" rx="31"/>
+<text x="814.5" y="511" text-anchor="middle">Dedicated server boot sequence</text>
+<text class="fa-child" x="814.5" y="529" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="server-lifecycle-player-join" data-child="server-lifecycle-player-join">
+<rect x="673" y="576" width="260" height="62" rx="31"/>
+<text x="803" y="603" text-anchor="middle">Player join and persistence</text>
+<text class="fa-child" x="803" y="621" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="server-lifecycle-rounds" data-child="server-lifecycle-rounds">
+<rect x="673" y="392" width="323" height="62" rx="31"/>
+<text x="834.5" y="419" text-anchor="middle">Game state day and blood moon cycle</text>
+<text class="fa-child" x="834.5" y="437" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="webserver-auth-session" data-child="webserver-auth-session">
+<rect x="673" y="116" width="283" height="62" rx="31"/>
+<text x="814.5" y="143" text-anchor="middle">Web authentication and session</text>
+<text class="fa-child" x="814.5" y="161" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="webserver-sse-lifecycle" data-child="webserver-sse-lifecycle">
+<rect x="673" y="300" width="268" height="62" rx="31"/>
+<text x="807" y="327" text-anchor="middle">Server-Sent Events lifecycle</text>
+<text class="fa-child" x="807" y="345" text-anchor="middle">▸ sub-machine</text>
+</g>
+</g></svg>

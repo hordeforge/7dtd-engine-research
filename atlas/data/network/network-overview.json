@@ -1,0 +1,84 @@
+{
+  "id": "network-overview",
+  "title": "Network slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "network",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for network: routes from idle into each network state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "NetEntityDistribution::OnUpdateEntities",
+      "file": "docs/network/network.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-network-entity-replication",
+      "label": "Start Entity replication from UpdateTick",
+      "doc": "The dispatcher routes into the network-entity-replication state machine."
+    },
+    {
+      "id": "to-protocol-join-sequence",
+      "label": "Start Join sequence server responsibilities",
+      "doc": "The dispatcher routes into the protocol-join-sequence state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "network-entity-replication",
+      "label": "Entity replication from UpdateTick",
+      "doc": "OnUpdateEntities and updatePlayerList run after TickEntities in UpdateTick, check interest distance, and select teleport, absolute pos and rot, relative movement, velocity, or idle per encoded delta and motion.",
+      "machine": "network-entity-replication"
+    },
+    {
+      "id": "protocol-join-sequence",
+      "label": "Join sequence server responsibilities",
+      "doc": "A joining client passes the LiteNet accept, raw 0xCA challenge echo, PackageIds delivery, and PlayerLogin decision, then receives PlayerId and spawn data before RequestToSpawnPlayer leads to PlayerSpawnedInWorld and.",
+      "machine": "protocol-join-sequence"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "network-entity-replication",
+      "event": "to-network-entity-replication",
+      "doc": "Route from idle into the network-entity-replication machine.",
+      "src": "docs/network/network.md:191"
+    },
+    {
+      "from": "network-entity-replication",
+      "to": "idle",
+      "event": "done",
+      "doc": "The network-entity-replication machine completes and returns control to idle.",
+      "src": "docs/network/network.md:191"
+    },
+    {
+      "from": "idle",
+      "to": "protocol-join-sequence",
+      "event": "to-protocol-join-sequence",
+      "doc": "Route from idle into the protocol-join-sequence machine.",
+      "src": "docs/network/protocol.md:214"
+    },
+    {
+      "from": "protocol-join-sequence",
+      "to": "idle",
+      "event": "done",
+      "doc": "The protocol-join-sequence machine completes and returns control to idle.",
+      "src": "docs/network/protocol.md:214"
+    }
+  ]
+}

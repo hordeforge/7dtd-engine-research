@@ -1,0 +1,29 @@
+[
+  {
+    "file": "docs/content/game-events.md",
+    "verdict": "machine",
+    "machine": "content-overview",
+    "reason": "Owns state machine content-overview, game-events-action-lifecycle, game-events-decisions-loops, game-events-sequence-lifecycle, game-events-spawn-action."
+  },
+  {
+    "file": "docs/content/minevents.md",
+    "verdict": "stateless",
+    "reason": "MinEvent triggered-effect framework narrative; no state machine."
+  },
+  {
+    "file": "docs/content/npc-dialog.md",
+    "verdict": "stateless",
+    "reason": "NPC dialog tree and quest-data record format; no state machine."
+  },
+  {
+    "file": "docs/content/quests-challenges.md",
+    "verdict": "machine",
+    "machine": "quests-challenges-challenge-lifecycle",
+    "reason": "Owns state machine quests-challenges-challenge-lifecycle, quests-challenges-challenge-stages, quests-challenges-objective-progress, quests-challenges-quest-lifecycle."
+  },
+  {
+    "file": "docs/content/sdcs-character-gear.md",
+    "verdict": "stateless",
+    "reason": "Character gear and armor authoring notes; no state machine."
+  }
+]

@@ -1,0 +1,109 @@
+{
+  "id": "loop-overview",
+  "title": "Loop slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "loop",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for loop: routes from idle into each loop state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "GameManager::gmUpdate",
+      "file": "docs/loop/loop.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-loop-gmupdate-phases",
+      "label": "Start gmUpdate phases (A to J)",
+      "doc": "The dispatcher routes into the loop-gmupdate-phases state machine."
+    },
+    {
+      "id": "to-loop-updatetick",
+      "label": "Start UpdateTick branch and pipeline",
+      "doc": "The dispatcher routes into the loop-updatetick state machine."
+    },
+    {
+      "id": "to-managers-modevents",
+      "label": "Start ModEvents lifecycle hooks",
+      "doc": "The dispatcher routes into the managers-modevents state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "loop-gmupdate-phases",
+      "label": "gmUpdate phases (A to J)",
+      "doc": "Each frame enters gmUpdate and runs ordered phases A to J. The dedicated server skips the client UI body, returns after the idle reset when the game has not started, and otherwise runs the sim tick through the save and.",
+      "machine": "loop-gmupdate-phases"
+    },
+    {
+      "id": "loop-updatetick",
+      "label": "UpdateTick branch and pipeline",
+      "doc": "GameManager.UpdateTick branches between a slice-only entity tick when the game timer is not ready and players are present, and the full tick pipeline that flushes, ticks entities and distributes network updates.",
+      "machine": "loop-updatetick"
+    },
+    {
+      "id": "managers-modevents",
+      "label": "ModEvents lifecycle hooks",
+      "doc": "The ModEvents static hook surface traces server startup through game start, world creation and running, with per-frame update hooks, player join and disconnect hooks, and the shutdown sequence.",
+      "machine": "managers-modevents"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "loop-gmupdate-phases",
+      "event": "to-loop-gmupdate-phases",
+      "doc": "Route from idle into the loop-gmupdate-phases machine.",
+      "src": "docs/loop/loop.md:117"
+    },
+    {
+      "from": "loop-gmupdate-phases",
+      "to": "idle",
+      "event": "done",
+      "doc": "The loop-gmupdate-phases machine completes and returns control to idle.",
+      "src": "docs/loop/loop.md:117"
+    },
+    {
+      "from": "idle",
+      "to": "loop-updatetick",
+      "event": "to-loop-updatetick",
+      "doc": "Route from idle into the loop-updatetick machine.",
+      "src": "docs/loop/loop.md:156"
+    },
+    {
+      "from": "loop-updatetick",
+      "to": "idle",
+      "event": "done",
+      "doc": "The loop-updatetick machine completes and returns control to idle.",
+      "src": "docs/loop/loop.md:156"
+    },
+    {
+      "from": "idle",
+      "to": "managers-modevents",
+      "event": "to-managers-modevents",
+      "doc": "Route from idle into the managers-modevents machine.",
+      "src": "docs/loop/managers.md:89"
+    },
+    {
+      "from": "managers-modevents",
+      "to": "idle",
+      "event": "done",
+      "doc": "The managers-modevents machine completes and returns control to idle.",
+      "src": "docs/loop/managers.md:89"
+    }
+  ]
+}

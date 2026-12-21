@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 622" width="520" height="622" role="img" aria-labelledby="t d" data-machine="loot-economy-vending-machine-rental" data-body="0 74 520 548">
+<title id="t">Vending machine rental lifecycle</title><desc id="d">A TileEntityVendingMachine starts unowned, becomes rented for 30 in-game days when a player pays RentCost, can be renewed and stocked by its owner, expires when the rental term ends, and returns to unowned through ClearVendingMachine or ClearOwner.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="622" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · gameplay · 4 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">Vending machine rental lifecycle</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(111.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M59.0,132.0 C59.0,132.0 59.0,154.0 59.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M59.0,132.0 C59.0,132.0 59.0,154.0 59.0,176.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M76.0,220.0 C164.0,242.0 164.0,253.0 164.0,260.2 C164.0,267.3 164.0,270.7 164.0,274.0 C164.0,277.3 164.0,280.7 164.0,287.8 C164.0,295.0 164.0,306.0 172.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M76.0,220.0 C164.0,242.0 164.0,253.0 164.0,260.2 C164.0,267.3 164.0,270.7 164.0,274.0 C164.0,277.3 164.0,280.7 164.0,287.8 C164.0,295.0 164.0,306.0 172.0,328.0"/>
+<rect class="fa-lbg" x="143.0" y="264.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="163.5" y="278.0" text-anchor="middle">rent</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M137.0,342.7 C127.0,342.7 124.0,346.3 124.0,350.0 C124.0,353.7 127.0,357.3 137.0,357.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M137.0,342.7 C127.0,342.7 124.0,346.3 124.0,350.0 C124.0,353.7 127.0,357.3 137.0,357.3"/>
+<rect class="fa-lbg" x="40.0" y="340.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="80.5" y="354.0" text-anchor="middle">renew-rent</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M206.0,328.0 C206.0,306.0 206.0,290.0 206.0,276.7 C206.0,263.3 206.0,252.7 206.0,232.7 C206.0,212.7 206.0,183.3 206.0,165.2 C206.0,147.0 206.0,140.0 206.0,133.0 C206.0,126.0 206.0,119.0 206.0,110.0 C206.0,101.0 206.0,90.0 188.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M206.0,328.0 C206.0,306.0 206.0,290.0 206.0,276.7 C206.0,263.3 206.0,252.7 206.0,232.7 C206.0,212.7 206.0,183.3 206.0,165.2 C206.0,147.0 206.0,140.0 206.0,133.0 C206.0,126.0 206.0,119.0 206.0,110.0 C206.0,101.0 206.0,90.0 188.0,68.0"/>
+<rect class="fa-lbg" x="158.0" y="188.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="205.5" y="202.0" text-anchor="middle">term-elapsed</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M154.0,68.0 C154.0,90.0 154.0,100.5 154.0,109.3 C154.0,118.0 154.0,125.0 154.0,134.0 C154.0,143.0 154.0,154.0 93.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M154.0,68.0 C154.0,90.0 154.0,100.5 154.0,109.3 C154.0,118.0 154.0,125.0 154.0,134.0 C154.0,143.0 154.0,154.0 93.0,176.0"/>
+<rect class="fa-lbg" x="123.0" y="112.0" width="61" height="20" rx="4"/>
+<text class="fa-ev" x="153.5" y="126.0" text-anchor="middle">cleared</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M172.0,372.0 C172.0,394.0 172.0,410.0 172.0,426.0 C172.0,442.0 172.0,458.0 172.0,480.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M172.0,372.0 C172.0,394.0 172.0,410.0 172.0,426.0 C172.0,442.0 172.0,458.0 172.0,480.0"/>
+<rect class="fa-lbg" x="124.0" y="416.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="171.5" y="430.0" text-anchor="middle">stocks-items</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M206.0,480.0 C254.0,458.0 254.0,447.0 254.0,439.8 C254.0,432.7 254.0,429.3 254.0,426.0 C254.0,422.7 254.0,419.3 254.0,412.2 C254.0,405.0 254.0,394.0 206.0,372.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M206.0,480.0 C254.0,458.0 254.0,447.0 254.0,439.8 C254.0,432.7 254.0,429.3 254.0,426.0 C254.0,422.7 254.0,419.3 254.0,412.2 C254.0,405.0 254.0,394.0 206.0,372.0"/>
+<rect class="fa-lbg" x="233.0" y="416.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="253.5" y="430.0" text-anchor="middle">sold</text>
+</g>
+<circle class="fa-dot" cx="59" cy="124" r="6"/>
+<g class="fa-state fa-initial" data-id="unowned">
+<rect x="24" y="176" width="104" height="44" rx="22"/>
+<text x="76" y="203" text-anchor="middle">Unowned</text>
+</g>
+<g class="fa-state" data-id="rented">
+<rect x="137" y="328" width="104" height="44" rx="22"/>
+<text x="189" y="355" text-anchor="middle">Rented</text>
+</g>
+<g class="fa-state" data-id="expired">
+<rect x="119" y="24" width="104" height="44" rx="22"/>
+<text x="171" y="51" text-anchor="middle">Expired</text>
+</g>
+<g class="fa-state" data-id="selling">
+<rect x="137" y="480" width="104" height="44" rx="22"/>
+<text x="189" y="507" text-anchor="middle">Selling</text>
+</g>
+</g></svg>

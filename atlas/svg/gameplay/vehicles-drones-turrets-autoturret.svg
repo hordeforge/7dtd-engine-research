@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 470" width="520" height="470" role="img" aria-labelledby="t d" data-machine="vehicles-drones-turrets-autoturret" data-body="0 74 520 396">
+<title id="t">AutoTurret sleep, awake and overheated machine</title><desc id="d">AutoTurretFireController.Update runs a TurretState machine: it sleeps with no target, wakes when findTarget acquires an enemy and tracks and fires while aligned and cool, overheats under sustained fire until cooldown vents heat and returns it to sleep, and returns home on power off.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="470" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · gameplay · 3 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">AutoTurret sleep, awake and overheated mach…</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(41.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M170.0,284.0 C170.0,284.0 171.0,306.0 180.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M170.0,284.0 C170.0,284.0 171.0,306.0 180.0,328.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M200.0,328.0 C200.0,306.0 200.0,290.0 200.0,276.7 C200.0,263.3 200.0,252.7 200.0,232.7 C200.0,212.7 200.0,183.3 200.0,163.3 C200.0,143.3 200.0,132.7 200.0,119.3 C200.0,106.0 200.0,90.0 200.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M200.0,328.0 C200.0,306.0 200.0,290.0 200.0,276.7 C200.0,263.3 200.0,252.7 200.0,232.7 C200.0,212.7 200.0,183.3 200.0,163.3 C200.0,143.3 200.0,132.7 200.0,119.3 C200.0,106.0 200.0,90.0 200.0,68.0"/>
+<rect class="fa-lbg" x="142.0" y="188.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="199.5" y="202.0" text-anchor="middle">target-acquired</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M148.0,38.7 C138.0,38.7 135.0,42.3 135.0,46.0 C135.0,49.7 138.0,53.3 148.0,53.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M148.0,38.7 C138.0,38.7 135.0,42.3 135.0,46.0 C135.0,49.7 138.0,53.3 148.0,53.3"/>
+<rect class="fa-lbg" x="24.0" y="36.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="78.0" y="50.0" text-anchor="middle">track-and-fire</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M226.0,68.0 C257.0,90.0 257.0,101.0 257.0,108.2 C257.0,115.3 257.0,118.7 257.0,122.0 C257.0,125.3 257.0,128.7 257.0,135.8 C257.0,143.0 257.0,154.0 351.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M226.0,68.0 C257.0,90.0 257.0,101.0 257.0,108.2 C257.0,115.3 257.0,118.7 257.0,122.0 C257.0,125.3 257.0,128.7 257.0,135.8 C257.0,143.0 257.0,154.0 351.0,176.0"/>
+<rect class="fa-lbg" x="223.0" y="112.0" width="68" height="20" rx="4"/>
+<text class="fa-ev" x="257.0" y="126.0" text-anchor="middle">heat-cap</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M351.0,220.0 C284.0,242.0 284.0,253.0 284.0,260.2 C284.0,267.3 284.0,270.7 284.0,274.0 C284.0,277.3 284.0,280.7 284.0,287.8 C284.0,295.0 284.0,306.0 221.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M351.0,220.0 C284.0,242.0 284.0,253.0 284.0,260.2 C284.0,267.3 284.0,270.7 284.0,274.0 C284.0,277.3 284.0,280.7 284.0,287.8 C284.0,295.0 284.0,306.0 221.0,328.0"/>
+<rect class="fa-lbg" x="223.0" y="264.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="283.5" y="278.0" text-anchor="middle">cooldown-elapsed</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M174.0,68.0 C84.0,90.0 84.0,101.0 84.0,110.0 C84.0,119.0 84.0,126.0 84.0,133.0 C84.0,140.0 84.0,147.0 84.0,165.2 C84.0,183.3 84.0,212.7 84.0,230.8 C84.0,249.0 84.0,256.0 84.0,263.0 C84.0,270.0 84.0,277.0 84.0,286.0 C84.0,295.0 84.0,306.0 159.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M174.0,68.0 C84.0,90.0 84.0,101.0 84.0,110.0 C84.0,119.0 84.0,126.0 84.0,133.0 C84.0,140.0 84.0,147.0 84.0,165.2 C84.0,183.3 84.0,212.7 84.0,230.8 C84.0,249.0 84.0,256.0 84.0,263.0 C84.0,270.0 84.0,277.0 84.0,286.0 C84.0,295.0 84.0,306.0 159.0,328.0"/>
+<rect class="fa-lbg" x="40.0" y="188.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="84.0" y="202.0" text-anchor="middle">target-lost</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M138.0,342.7 C128.0,342.7 125.0,346.3 125.0,350.0 C125.0,353.7 128.0,357.3 138.0,357.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M138.0,342.7 C128.0,342.7 125.0,346.3 125.0,350.0 C125.0,353.7 128.0,357.3 138.0,357.3"/>
+<rect class="fa-lbg" x="34.0" y="340.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="78.0" y="354.0" text-anchor="middle">powered-off</text>
+</g>
+<circle class="fa-dot" cx="170" cy="276" r="6"/>
+<g class="fa-state fa-initial" data-id="asleep">
+<rect x="138" y="328" width="104" height="44" rx="22"/>
+<text x="190" y="355" text-anchor="middle">Asleep</text>
+</g>
+<g class="fa-state" data-id="awake">
+<rect x="148" y="24" width="104" height="44" rx="22"/>
+<text x="200" y="51" text-anchor="middle">Awake</text>
+</g>
+<g class="fa-state" data-id="overheated">
+<rect x="287" y="176" width="127" height="44" rx="22"/>
+<text x="350.5" y="203" text-anchor="middle">Overheated</text>
+</g>
+</g></svg>

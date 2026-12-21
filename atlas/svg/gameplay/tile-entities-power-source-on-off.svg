@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 508" width="710" height="508" role="img" aria-labelledby="t d" data-machine="tile-entities-power-source-on-off" data-body="0 74 710 434">
+<title id="t">Power source on/off and distribution cycle</title><desc id="d">A power source turns on when switched, generates while CurrentPower is below MaxPower, offers min(MaxOutput, CurrentPower) to children and drains LastPowerUsed, and turns off either automatically when a generator runs out of fuel or directly when the player switches it off.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="710" height="508" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · gameplay · 5 states · 7 transitions</text>
+<text class="fa-title" x="24" y="53">Power source on/off and distribution cycle</text>
+<line class="fa-rule" x1="24" y1="66" x2="686" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M129.0,322.0 C129.0,322.0 130.0,344.0 139.0,366.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M129.0,322.0 C129.0,322.0 130.0,344.0 139.0,366.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M159.0,366.0 C159.0,344.0 159.0,322.0 159.0,303.7 C159.0,285.3 159.0,270.7 159.0,248.7 C159.0,226.7 159.0,197.3 159.0,179.2 C159.0,161.0 159.0,154.0 159.0,147.0 C159.0,140.0 159.0,133.0 159.0,122.3 C159.0,111.5 159.0,97.0 272.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M159.0,366.0 C159.0,344.0 159.0,322.0 159.0,303.7 C159.0,285.3 159.0,270.7 159.0,248.7 C159.0,226.7 159.0,197.3 159.0,179.2 C159.0,161.0 159.0,154.0 159.0,147.0 C159.0,140.0 159.0,133.0 159.0,122.3 C159.0,111.5 159.0,97.0 272.0,68.0"/>
+<rect class="fa-lbg" x="119.0" y="195.0" width="79" height="34" rx="4"/>
+<text class="fa-ev" x="158.5" y="209.0" text-anchor="middle">switch-on</text>
+<text class="fa-ac" x="158.5" y="223.0" text-anchor="middle">/ isOn = 1</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M306.0,68.0 C467.0,97.0 467.0,111.5 467.0,120.4 C467.0,129.3 467.0,132.7 467.0,136.0 C467.0,139.3 467.0,142.7 467.0,149.8 C467.0,157.0 467.0,168.0 463.0,190.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306.0,68.0 C467.0,97.0 467.0,111.5 467.0,120.4 C467.0,129.3 467.0,132.7 467.0,136.0 C467.0,139.3 467.0,142.7 467.0,149.8 C467.0,157.0 467.0,168.0 463.0,190.0"/>
+<rect class="fa-lbg" x="409.0" y="126.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="466.5" y="140.0" text-anchor="middle">power-below-max</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M463.0,234.0 C463.0,234.0 450.4,256.0 337.0,278.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M463.0,234.0 C463.0,234.0 450.4,256.0 337.0,278.0"/>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M289.0,278.0 C289.0,256.0 289.0,212.0 289.0,184.1 C289.0,156.2 289.0,144.3 289.0,129.5 C289.0,114.8 289.0,97.0 289.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,278.0 C289.0,256.0 289.0,212.0 289.0,184.1 C289.0,156.2 289.0,144.3 289.0,129.5 C289.0,114.8 289.0,97.0 289.0,68.0"/>
+<rect class="fa-lbg" x="182.0" y="126.0" width="213" height="20" rx="4"/>
+<text class="fa-ac" x="288.5" y="140.0" text-anchor="middle">/ currentPower -= lastPowerUsed</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M324.0,68.0 C612.0,97.0 612.0,111.5 612.0,122.3 C612.0,133.0 612.0,140.0 612.0,148.7 C612.0,157.5 612.0,168.0 612.0,190.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M324.0,68.0 C612.0,97.0 612.0,111.5 612.0,122.3 C612.0,133.0 612.0,140.0 612.0,148.7 C612.0,157.5 612.0,168.0 612.0,190.0"/>
+<rect class="fa-lbg" x="538.0" y="126.0" width="148" height="20" rx="4"/>
+<text class="fa-ev" x="612.0" y="140.0" text-anchor="middle">should-auto-turn-off</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M612.0,234.0 C486.0,256.0 486.0,267.0 486.0,276.2 C486.0,285.3 486.0,292.7 486.0,300.0 C486.0,307.3 486.0,314.7 486.0,323.8 C486.0,333.0 486.0,344.0 180.0,366.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M612.0,234.0 C486.0,256.0 486.0,267.0 486.0,276.2 C486.0,285.3 486.0,292.7 486.0,300.0 C486.0,307.3 486.0,314.7 486.0,323.8 C486.0,333.0 486.0,344.0 180.0,366.0"/>
+<rect class="fa-lbg" x="414.0" y="290.0" width="143" height="20" rx="4"/>
+<text class="fa-ac" x="485.5" y="304.0" text-anchor="middle">/ currentPower = 0 …</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M254.0,68.0 C65.0,97.0 65.0,111.5 65.0,122.3 C65.0,133.0 65.0,140.0 65.0,147.0 C65.0,154.0 65.0,161.0 65.0,179.2 C65.0,197.3 65.0,226.7 65.0,246.8 C65.0,267.0 65.0,278.0 65.0,289.0 C65.0,300.0 65.0,311.0 65.0,322.0 C65.0,333.0 65.0,344.0 118.0,366.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M254.0,68.0 C65.0,97.0 65.0,111.5 65.0,122.3 C65.0,133.0 65.0,140.0 65.0,147.0 C65.0,154.0 65.0,161.0 65.0,179.2 C65.0,197.3 65.0,226.7 65.0,246.8 C65.0,267.0 65.0,278.0 65.0,289.0 C65.0,300.0 65.0,311.0 65.0,322.0 C65.0,333.0 65.0,344.0 118.0,366.0"/>
+<rect class="fa-lbg" x="24.0" y="195.0" width="81" height="34" rx="4"/>
+<text class="fa-ev" x="64.5" y="209.0" text-anchor="middle">switch-off</text>
+<text class="fa-ac" x="64.5" y="223.0" text-anchor="middle">/ isOn = 0</text>
+</g>
+<circle class="fa-dot" cx="129" cy="314" r="6"/>
+<g class="fa-state fa-initial" data-id="off">
+<rect x="97" y="366" width="104" height="44" rx="22"/>
+<text x="149" y="393" text-anchor="middle">Off</text>
+</g>
+<g class="fa-state" data-id="on">
+<rect x="237" y="24" width="104" height="44" rx="22"/>
+<text x="289" y="51" text-anchor="middle">On</text>
+</g>
+<g class="fa-state" data-id="generating">
+<rect x="399" y="190" width="127" height="44" rx="22"/>
+<text x="462.5" y="217" text-anchor="middle">Generating</text>
+</g>
+<g class="fa-state" data-id="distributing">
+<rect x="242" y="278" width="142" height="44" rx="22"/>
+<text x="313" y="305" text-anchor="middle">Distributing</text>
+</g>
+<g class="fa-state" data-id="autooff">
+<rect x="556" y="190" width="111" height="44" rx="22"/>
+<text x="611.5" y="217" text-anchor="middle">Auto off</text>
+</g>
+</g></svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 650" width="730" height="650" role="img" aria-labelledby="t d" data-machine="uai-choose-action" data-body="0 74 730 576">
+<title id="t">Cross-package selection in chooseAction</title><desc id="d">UAIBase.Update gates action choice behind the 0.2 second updateTimer, gathers entity and waypoint candidates, scores every package and action, then keeps or switches the running action before driving the current task.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="730" height="650" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · entities · 7 states · 9 transitions</text>
+<text class="fa-title" x="24" y="53">Cross-package selection in chooseAction</text>
+<line class="fa-rule" x1="24" y1="66" x2="706" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M283.0,464.0 C283.0,464.0 287.7,486.0 330.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M283.0,464.0 C283.0,464.0 287.7,486.0 330.0,508.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M421.0,508.0 C451.0,486.0 451.0,475.0 451.0,466.0 C451.0,457.0 451.0,450.0 451.0,443.0 C451.0,436.0 451.0,429.0 451.0,409.7 C451.0,390.3 451.0,358.7 451.0,338.8 C451.0,318.8 451.0,310.7 451.0,302.5 C451.0,294.3 451.0,286.2 451.0,274.8 C451.0,263.5 451.0,249.0 483.0,220.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M421.0,508.0 C451.0,486.0 451.0,475.0 451.0,466.0 C451.0,457.0 451.0,450.0 451.0,443.0 C451.0,436.0 451.0,429.0 451.0,409.7 C451.0,390.3 451.0,358.7 451.0,338.8 C451.0,318.8 451.0,310.7 451.0,302.5 C451.0,294.3 451.0,286.2 451.0,274.8 C451.0,263.5 451.0,249.0 483.0,220.0"/>
+<rect class="fa-lbg" x="417.0" y="368.0" width="68" height="20" rx="4"/>
+<text class="fa-ev" x="451.0" y="382.0" text-anchor="middle">ai-pulse</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M457.0,220.0 C379.0,249.0 379.0,263.5 379.0,272.4 C379.0,281.3 379.0,284.7 379.0,288.0 C379.0,291.3 379.0,294.7 379.0,303.6 C379.0,312.5 379.0,327.0 352.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M457.0,220.0 C379.0,249.0 379.0,263.5 379.0,272.4 C379.0,281.3 379.0,284.7 379.0,288.0 C379.0,291.3 379.0,294.7 379.0,303.6 C379.0,312.5 379.0,327.0 352.0,356.0"/>
+<rect class="fa-lbg" x="328.0" y="278.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="378.5" y="292.0" text-anchor="middle">timer-running</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M509.0,220.0 C525.0,249.0 525.0,263.5 525.0,272.4 C525.0,281.3 525.0,284.7 525.0,288.0 C525.0,291.3 525.0,294.7 525.0,303.6 C525.0,312.5 525.0,327.0 576.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M509.0,220.0 C525.0,249.0 525.0,263.5 525.0,272.4 C525.0,281.3 525.0,284.7 525.0,288.0 C525.0,291.3 525.0,294.7 525.0,303.6 C525.0,312.5 525.0,327.0 576.0,356.0"/>
+<rect class="fa-lbg" x="474.0" y="278.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="524.5" y="292.0" text-anchor="middle">timer-expired</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M636.0,356.0 C636.0,327.0 636.0,307.5 636.0,291.3 C636.0,275.0 636.0,262.0 636.0,239.7 C636.0,217.3 636.0,185.7 636.0,166.3 C636.0,147.0 636.0,140.0 636.0,133.0 C636.0,126.0 636.0,119.0 636.0,110.0 C636.0,101.0 636.0,90.0 366.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M636.0,356.0 C636.0,327.0 636.0,307.5 636.0,291.3 C636.0,275.0 636.0,262.0 636.0,239.7 C636.0,217.3 636.0,185.7 636.0,166.3 C636.0,147.0 636.0,140.0 636.0,133.0 C636.0,126.0 636.0,119.0 636.0,110.0 C636.0,101.0 636.0,90.0 366.0,68.0"/>
+<rect class="fa-lbg" x="565.0" y="188.0" width="141" height="20" rx="4"/>
+<text class="fa-ev" x="635.5" y="202.0" text-anchor="middle">candidates-gathered</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M287.0,68.0 C174.0,90.0 174.0,101.0 174.0,108.2 C174.0,115.3 174.0,118.7 174.0,122.0 C174.0,125.3 174.0,128.7 174.0,135.8 C174.0,143.0 174.0,154.0 123.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M287.0,68.0 C174.0,90.0 174.0,101.0 174.0,108.2 C174.0,115.3 174.0,118.7 174.0,122.0 C174.0,125.3 174.0,128.7 174.0,135.8 C174.0,143.0 174.0,154.0 123.0,176.0"/>
+<rect class="fa-lbg" x="103.0" y="112.0" width="141" height="20" rx="4"/>
+<text class="fa-ev" x="173.5" y="126.0" text-anchor="middle">no-positive-or-same</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M326.0,68.0 C326.0,90.0 326.0,106.0 326.0,122.0 C326.0,138.0 326.0,154.0 326.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M326.0,68.0 C326.0,90.0 326.0,106.0 326.0,122.0 C326.0,138.0 326.0,154.0 326.0,176.0"/>
+<rect class="fa-lbg" x="258.0" y="112.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="325.5" y="126.0" text-anchor="middle">positive-different</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M326.0,220.0 C260.0,249.0 260.0,263.5 260.0,272.4 C260.0,281.3 260.0,284.7 260.0,288.0 C260.0,291.3 260.0,294.7 260.0,303.6 C260.0,312.5 260.0,327.0 316.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M326.0,220.0 C260.0,249.0 260.0,263.5 260.0,272.4 C260.0,281.3 260.0,284.7 260.0,288.0 C260.0,291.3 260.0,294.7 260.0,303.6 C260.0,312.5 260.0,327.0 316.0,356.0"/>
+<rect class="fa-lbg" x="206.0" y="278.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="260.0" y="292.0" text-anchor="middle">action-swapped</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M123.0,220.0 C123.0,249.0 123.0,261.3 123.0,271.5 C123.0,281.7 123.0,289.8 123.0,301.2 C123.0,312.5 123.0,327.0 281.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M123.0,220.0 C123.0,249.0 123.0,261.3 123.0,271.5 C123.0,281.7 123.0,289.8 123.0,301.2 C123.0,312.5 123.0,327.0 281.0,356.0"/>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M316.0,400.0 C375.0,422.0 375.0,433.0 375.0,442.0 C375.0,451.0 375.0,458.0 375.0,466.7 C375.0,475.5 375.0,486.0 375.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M316.0,400.0 C375.0,422.0 375.0,433.0 375.0,442.0 C375.0,451.0 375.0,458.0 375.0,466.7 C375.0,475.5 375.0,486.0 375.0,508.0"/>
+<rect class="fa-lbg" x="321.0" y="444.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="375.0" y="458.0" text-anchor="middle">pulse-finished</text>
+</g>
+<circle class="fa-dot" cx="283" cy="456" r="6"/>
+<g class="fa-state fa-initial" data-id="wait-pulse">
+<rect x="284" y="508" width="182" height="44" rx="22"/>
+<text x="375" y="535" text-anchor="middle">Wait for AI pulse</text>
+</g>
+<g class="fa-state" data-id="pulse">
+<rect x="431" y="176" width="104" height="44" rx="22"/>
+<text x="483" y="203" text-anchor="middle">Pulse</text>
+</g>
+<g class="fa-state" data-id="drive">
+<rect x="245" y="356" width="142" height="44" rx="22"/>
+<text x="316" y="383" text-anchor="middle">Drive action</text>
+</g>
+<g class="fa-state" data-id="gather">
+<rect x="515" y="356" width="182" height="44" rx="22"/>
+<text x="606" y="383" text-anchor="middle">Gather candidates</text>
+</g>
+<g class="fa-state" data-id="score">
+<rect x="247" y="24" width="158" height="44" rx="22"/>
+<text x="326" y="51" text-anchor="middle">Score packages</text>
+</g>
+<g class="fa-state" data-id="keep">
+<rect x="24" y="176" width="197" height="44" rx="22"/>
+<text x="122.5" y="203" text-anchor="middle">Keep current action</text>
+</g>
+<g class="fa-state" data-id="switch">
+<rect x="251" y="176" width="150" height="44" rx="22"/>
+<text x="326" y="203" text-anchor="middle">Switch action</text>
+</g>
+</g></svg>

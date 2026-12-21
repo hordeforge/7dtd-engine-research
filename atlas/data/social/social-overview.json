@@ -1,0 +1,159 @@
+{
+  "id": "social-overview",
+  "title": "Social slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "social",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for social: routes from idle into each social state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "NetPackageChat::ProcessPackage",
+      "file": "docs/social/chat.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-chat-server-routing",
+      "label": "Start Chat server routing",
+      "doc": "The dispatcher routes into the chat-server-routing state machine."
+    },
+    {
+      "id": "to-parties-factions-ally-handshake",
+      "label": "Start Ally request handshake",
+      "doc": "The dispatcher routes into the parties-factions-ally-handshake state machine."
+    },
+    {
+      "id": "to-parties-factions-faction-relationship",
+      "label": "Start Faction standing and relationship tiers",
+      "doc": "The dispatcher routes into the parties-factions-faction-relationship state machine."
+    },
+    {
+      "id": "to-parties-factions-membership-lifecycle",
+      "label": "Start Party membership lifecycle",
+      "doc": "The dispatcher routes into the parties-factions-membership-lifecycle state machine."
+    },
+    {
+      "id": "to-twitch-integration-voting",
+      "label": "Start Twitch voting and action execution",
+      "doc": "The dispatcher routes into the twitch-integration-voting state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "chat-server-routing",
+      "label": "Chat server routing",
+      "doc": "GameManager.ChatMessageServer handles an incoming NetPackageChat by escaping BB codes, running the interruptible ModEvents.ChatMessage hook, logging, and fanning out. A consuming mod handler drops the message; otherwise.",
+      "machine": "chat-server-routing"
+    },
+    {
+      "id": "parties-factions-ally-handshake",
+      "label": "Ally request handshake",
+      "doc": "AllyStore.ComputeTransition turns a client AllyUpdateRequest or server ProcessAllyRequest into a new symmetric ally status and per-side AllyEvent notifications. A not-allied pair moves to outgoing or incoming invite, an.",
+      "machine": "parties-factions-ally-handshake"
+    },
+    {
+      "id": "parties-factions-faction-relationship",
+      "label": "Faction standing and relationship tiers",
+      "doc": "Each faction stores a continuous 0 to 1000 float standing toward every other faction, initialized to 400 Neutral. Relationship tiers are named thresholds on that value, and ModifyRelationship or SetAlly moves a cell up.",
+      "machine": "parties-factions-faction-relationship"
+    },
+    {
+      "id": "parties-factions-membership-lifecycle",
+      "label": "Party membership lifecycle",
+      "doc": "A player moves between no party, invited, member, and leader through PartyActions commands handled on the server. Accepting an invite or auto-joining creates or adds to a party, leaving, kicking, or disconnecting.",
+      "machine": "parties-factions-membership-lifecycle"
+    },
+    {
+      "id": "twitch-integration-voting",
+      "label": "Twitch voting and action execution",
+      "doc": "For voting integrations the server schedules a vote window, viewers vote through the streamer client, the winning TwitchAction is executed through GameEventManager.HandleAction, its effect runs on the server, and a.",
+      "machine": "twitch-integration-voting"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "chat-server-routing",
+      "event": "to-chat-server-routing",
+      "doc": "Route from idle into the chat-server-routing machine.",
+      "src": "docs/social/chat.md:55"
+    },
+    {
+      "from": "chat-server-routing",
+      "to": "idle",
+      "event": "done",
+      "doc": "The chat-server-routing machine completes and returns control to idle.",
+      "src": "docs/social/chat.md:55"
+    },
+    {
+      "from": "idle",
+      "to": "parties-factions-ally-handshake",
+      "event": "to-parties-factions-ally-handshake",
+      "doc": "Route from idle into the parties-factions-ally-handshake machine.",
+      "src": "docs/social/parties-factions.md:394"
+    },
+    {
+      "from": "parties-factions-ally-handshake",
+      "to": "idle",
+      "event": "done",
+      "doc": "The parties-factions-ally-handshake machine completes and returns control to idle.",
+      "src": "docs/social/parties-factions.md:394"
+    },
+    {
+      "from": "idle",
+      "to": "parties-factions-faction-relationship",
+      "event": "to-parties-factions-faction-relationship",
+      "doc": "Route from idle into the parties-factions-faction-relationship machine.",
+      "src": "docs/social/parties-factions.md:309"
+    },
+    {
+      "from": "parties-factions-faction-relationship",
+      "to": "idle",
+      "event": "done",
+      "doc": "The parties-factions-faction-relationship machine completes and returns control to idle.",
+      "src": "docs/social/parties-factions.md:309"
+    },
+    {
+      "from": "idle",
+      "to": "parties-factions-membership-lifecycle",
+      "event": "to-parties-factions-membership-lifecycle",
+      "doc": "Route from idle into the parties-factions-membership-lifecycle machine.",
+      "src": "docs/social/parties-factions.md:106"
+    },
+    {
+      "from": "parties-factions-membership-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The parties-factions-membership-lifecycle machine completes and returns control to idle.",
+      "src": "docs/social/parties-factions.md:106"
+    },
+    {
+      "from": "idle",
+      "to": "twitch-integration-voting",
+      "event": "to-twitch-integration-voting",
+      "doc": "Route from idle into the twitch-integration-voting machine.",
+      "src": "docs/social/twitch-integration.md:53"
+    },
+    {
+      "from": "twitch-integration-voting",
+      "to": "idle",
+      "event": "done",
+      "doc": "The twitch-integration-voting machine completes and returns control to idle.",
+      "src": "docs/social/twitch-integration.md:53"
+    }
+  ]
+}

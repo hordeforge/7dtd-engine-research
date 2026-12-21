@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 553 530" width="553" height="530" role="img" aria-labelledby="t d" data-machine="stealth-smell-stealth-detection" data-body="0 74 553 456">
+<title id="t">Stealth and detection</title><desc id="d">PlayerStealth.TickServer turns light level and decaying noise events into a stealth value, moving the player from Hidden through Noticeable and Detected to Alert as sleeper and zombie sensing reacts.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="553" height="530" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · entities · 4 states · 7 transitions</text>
+<text class="fa-title" x="24" y="53">Stealth and detection</text>
+<line class="fa-rule" x1="24" y1="66" x2="529" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M398.0,40.0 C398.0,40.0 398.0,62.0 398.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M398.0,40.0 C398.0,40.0 398.0,62.0 398.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M346.0,98.7 C336.0,98.7 333.0,102.3 333.0,106.0 C333.0,109.7 336.0,113.3 346.0,113.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M346.0,98.7 C336.0,98.7 333.0,102.3 333.0,106.0 C333.0,109.7 336.0,113.3 346.0,113.3"/>
+<rect class="fa-lbg" x="249.0" y="96.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="289.5" y="110.0" text-anchor="middle">tick-quiet</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M381.0,128.0 C373.0,150.0 373.0,161.0 373.0,170.0 C373.0,179.0 373.0,186.0 373.0,194.7 C373.0,203.5 373.0,214.0 373.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M381.0,128.0 C373.0,150.0 373.0,161.0 373.0,170.0 C373.0,179.0 373.0,186.0 373.0,194.7 C373.0,203.5 373.0,214.0 373.0,236.0"/>
+<rect class="fa-lbg" x="325.0" y="172.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="372.5" y="186.0" text-anchor="middle">lit-or-noisy</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M373.0,280.0 C244.0,302.0 244.0,313.0 244.0,320.2 C244.0,327.3 244.0,330.7 244.0,334.0 C244.0,337.3 244.0,340.7 244.0,347.8 C244.0,355.0 244.0,366.0 194.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373.0,280.0 C244.0,302.0 244.0,313.0 244.0,320.2 C244.0,327.3 244.0,330.7 244.0,334.0 C244.0,337.3 244.0,340.7 244.0,347.8 C244.0,355.0 244.0,366.0 194.0,388.0"/>
+<rect class="fa-lbg" x="190.0" y="324.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="244.0" y="338.0" text-anchor="middle">sleeper-detect</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M404.0,236.0 C482.0,214.0 482.0,203.0 482.0,195.8 C482.0,188.7 482.0,185.3 482.0,182.0 C482.0,178.7 482.0,175.3 482.0,168.2 C482.0,161.0 482.0,150.0 415.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M404.0,236.0 C482.0,214.0 482.0,203.0 482.0,195.8 C482.0,188.7 482.0,185.3 482.0,182.0 C482.0,178.7 482.0,175.3 482.0,168.2 C482.0,161.0 482.0,150.0 415.0,128.0"/>
+<rect class="fa-lbg" x="434.0" y="172.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="481.5" y="186.0" text-anchor="middle">shadow-quiet</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M139.0,388.0 C65.0,366.0 65.0,355.0 65.0,346.0 C65.0,337.0 65.0,330.0 65.0,323.0 C65.0,316.0 65.0,309.0 65.0,290.8 C65.0,272.7 65.0,243.3 65.0,225.2 C65.0,207.0 65.0,200.0 65.0,193.0 C65.0,186.0 65.0,179.0 65.0,170.0 C65.0,161.0 65.0,150.0 141.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M139.0,388.0 C65.0,366.0 65.0,355.0 65.0,346.0 C65.0,337.0 65.0,330.0 65.0,323.0 C65.0,316.0 65.0,309.0 65.0,290.8 C65.0,272.7 65.0,243.3 65.0,225.2 C65.0,207.0 65.0,200.0 65.0,193.0 C65.0,186.0 65.0,179.0 65.0,170.0 C65.0,161.0 65.0,150.0 141.0,128.0"/>
+<rect class="fa-lbg" x="24.0" y="248.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="64.5" y="262.0" text-anchor="middle">alert-hunt</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M193.0,128.0 C251.0,150.0 251.0,161.0 251.0,168.2 C251.0,175.3 251.0,178.7 251.0,182.0 C251.0,185.3 251.0,188.7 251.0,195.8 C251.0,203.0 251.0,214.0 341.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M193.0,128.0 C251.0,150.0 251.0,161.0 251.0,168.2 C251.0,175.3 251.0,178.7 251.0,182.0 C251.0,185.3 251.0,188.7 251.0,195.8 C251.0,203.0 251.0,214.0 341.0,236.0"/>
+<rect class="fa-lbg" x="190.0" y="172.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="250.5" y="186.0" text-anchor="middle">los-broken-quiet</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M167.0,128.0 C167.0,150.0 167.0,166.0 167.0,179.3 C167.0,192.7 167.0,203.3 167.0,223.3 C167.0,243.3 167.0,272.7 167.0,292.7 C167.0,312.7 167.0,323.3 167.0,336.7 C167.0,350.0 167.0,366.0 167.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M167.0,128.0 C167.0,150.0 167.0,166.0 167.0,179.3 C167.0,192.7 167.0,203.3 167.0,223.3 C167.0,243.3 167.0,272.7 167.0,292.7 C167.0,312.7 167.0,323.3 167.0,336.7 C167.0,350.0 167.0,366.0 167.0,388.0"/>
+<rect class="fa-lbg" x="119.0" y="248.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="166.5" y="262.0" text-anchor="middle">still-sensed</text>
+</g>
+<circle class="fa-dot" cx="398" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="hidden">
+<rect x="346" y="84" width="104" height="44" rx="22"/>
+<text x="398" y="111" text-anchor="middle">Hidden</text>
+</g>
+<g class="fa-state" data-id="noticeable">
+<rect x="309" y="236" width="127" height="44" rx="22"/>
+<text x="372.5" y="263" text-anchor="middle">Noticeable</text>
+</g>
+<g class="fa-state" data-id="detected">
+<rect x="111" y="388" width="111" height="44" rx="22"/>
+<text x="166.5" y="415" text-anchor="middle">Detected</text>
+</g>
+<g class="fa-state" data-id="alert">
+<rect x="115" y="84" width="104" height="44" rx="22"/>
+<text x="167" y="111" text-anchor="middle">Alert</text>
+</g>
+</g></svg>

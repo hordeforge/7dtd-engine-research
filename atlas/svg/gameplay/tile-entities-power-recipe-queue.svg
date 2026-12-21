@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 802" width="520" height="802" role="img" aria-labelledby="t d" data-machine="tile-entities-power-recipe-queue" data-body="0 74 520 728">
+<title id="t">Workstation recipe queue and craft timer</title><desc id="d">TileEntityWorkstation.HandleRecipeQueue advances the active recipe queue slot while burning: it decrements CraftingTimeLeft, emits each finished item through AddCraftComplete and Multiplier, calls cycleRecipeQueue at Multiplier zero to start the next recipe or return to idle, and pauses when fuel runs out or the station is beside water.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="802" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · gameplay · 6 states · 10 transitions</text>
+<text class="fa-title" x="24" y="53">Workstation recipe queue and craft timer</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M289.0,132.0 C289.0,132.0 293.8,154.0 337.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289.0,132.0 C289.0,132.0 293.8,154.0 337.0,176.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M354.0,220.0 C354.0,242.0 354.0,252.5 354.0,261.3 C354.0,270.0 354.0,277.0 354.0,286.0 C354.0,295.0 354.0,306.0 382.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M354.0,220.0 C354.0,242.0 354.0,252.5 354.0,261.3 C354.0,270.0 354.0,277.0 354.0,286.0 C354.0,295.0 354.0,306.0 382.0,328.0"/>
+<rect class="fa-lbg" x="306.0" y="264.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="353.5" y="278.0" text-anchor="middle">recipe-added</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M382.0,372.0 C394.0,394.0 394.0,405.0 394.0,413.3 C394.0,421.7 394.0,427.3 394.0,433.0 C394.0,438.7 394.0,444.3 394.0,454.4 C394.0,464.5 394.0,479.0 259.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M382.0,372.0 C394.0,394.0 394.0,405.0 394.0,413.3 C394.0,421.7 394.0,427.3 394.0,433.0 C394.0,438.7 394.0,444.3 394.0,454.4 C394.0,464.5 394.0,479.0 259.0,508.0"/>
+<rect class="fa-lbg" x="353.0" y="423.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="393.5" y="437.0" text-anchor="middle">fuel-ready</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M197.0,522.7 C187.0,522.7 184.0,526.3 184.0,530.0 C184.0,533.7 187.0,537.3 197.0,537.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M197.0,522.7 C187.0,522.7 184.0,526.3 184.0,530.0 C184.0,533.7 187.0,537.3 197.0,537.3"/>
+<rect class="fa-lbg" x="140.0" y="520.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="160.5" y="534.0" text-anchor="middle">tick</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M218.0,508.0 C75.0,479.0 75.0,464.5 75.0,454.4 C75.0,444.3 75.0,438.7 75.0,433.0 C75.0,427.3 75.0,421.7 75.0,413.3 C75.0,405.0 75.0,394.0 195.0,372.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M218.0,508.0 C75.0,479.0 75.0,464.5 75.0,454.4 C75.0,444.3 75.0,438.7 75.0,433.0 C75.0,427.3 75.0,421.7 75.0,413.3 C75.0,405.0 75.0,394.0 195.0,372.0"/>
+<rect class="fa-lbg" x="24.0" y="423.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="74.5" y="437.0" text-anchor="middle">timer-elapsed</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M234.0,372.0 C239.0,394.0 239.0,405.0 239.0,415.7 C239.0,426.5 239.0,437.0 239.0,450.1 C239.0,463.3 239.0,479.0 239.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M234.0,372.0 C239.0,394.0 239.0,405.0 239.0,415.7 C239.0,426.5 239.0,437.0 239.0,450.1 C239.0,463.3 239.0,479.0 239.0,508.0"/>
+<rect class="fa-lbg" x="139.0" y="416.0" width="200" height="34" rx="4"/>
+<text class="fa-ev" x="239.0" y="430.0" text-anchor="middle">more-items</text>
+<text class="fa-ac" x="239.0" y="444.0" text-anchor="middle">/ multiplier = multiplier - 1</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M215.0,328.0 C215.0,306.0 215.0,290.0 215.0,276.7 C215.0,263.3 215.0,252.7 215.0,232.7 C215.0,212.7 215.0,183.3 215.0,165.2 C215.0,147.0 215.0,140.0 215.0,133.0 C215.0,126.0 215.0,119.0 215.0,110.0 C215.0,101.0 215.0,90.0 334.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M215.0,328.0 C215.0,306.0 215.0,290.0 215.0,276.7 C215.0,263.3 215.0,252.7 215.0,232.7 C215.0,212.7 215.0,183.3 215.0,165.2 C215.0,147.0 215.0,140.0 215.0,133.0 C215.0,126.0 215.0,119.0 215.0,110.0 C215.0,101.0 215.0,90.0 334.0,68.0"/>
+<rect class="fa-lbg" x="157.0" y="188.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="214.5" y="202.0" text-anchor="middle">multiplier-zero</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M409.0,68.0 C456.0,90.0 456.0,101.0 456.0,110.0 C456.0,119.0 456.0,126.0 456.0,133.0 C456.0,140.0 456.0,147.0 456.0,165.2 C456.0,183.3 456.0,212.7 456.0,232.7 C456.0,252.7 456.0,263.3 456.0,274.0 C456.0,284.7 456.0,295.3 456.0,315.3 C456.0,335.3 456.0,364.7 456.0,384.0 C456.0,403.3 456.0,412.7 456.0,422.0 C456.0,431.3 456.0,440.7 456.0,452.6 C456.0,464.5 456.0,479.0 280.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M409.0,68.0 C456.0,90.0 456.0,101.0 456.0,110.0 C456.0,119.0 456.0,126.0 456.0,133.0 C456.0,140.0 456.0,147.0 456.0,165.2 C456.0,183.3 456.0,212.7 456.0,232.7 C456.0,252.7 456.0,263.3 456.0,274.0 C456.0,284.7 456.0,295.3 456.0,315.3 C456.0,335.3 456.0,364.7 456.0,384.0 C456.0,403.3 456.0,412.7 456.0,422.0 C456.0,431.3 456.0,440.7 456.0,452.6 C456.0,464.5 456.0,479.0 280.0,508.0"/>
+<rect class="fa-lbg" x="415.0" y="264.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="455.5" y="278.0" text-anchor="middle">queue-next</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M371.0,68.0 C371.0,90.0 371.0,106.0 371.0,122.0 C371.0,138.0 371.0,154.0 371.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M371.0,68.0 C371.0,90.0 371.0,106.0 371.0,122.0 C371.0,138.0 371.0,154.0 371.0,176.0"/>
+<rect class="fa-lbg" x="327.0" y="112.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="371.0" y="126.0" text-anchor="middle">queue-empty</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M232.0,552.0 C232.0,574.0 232.0,590.0 232.0,606.0 C232.0,622.0 232.0,638.0 232.0,660.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M232.0,552.0 C232.0,574.0 232.0,590.0 232.0,606.0 C232.0,622.0 232.0,638.0 232.0,660.0"/>
+<rect class="fa-lbg" x="168.0" y="596.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="232.0" y="610.0" text-anchor="middle">fuel-out-or-water</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M266.0,660.0 C361.0,638.0 361.0,627.0 361.0,619.8 C361.0,612.7 361.0,609.3 361.0,606.0 C361.0,602.7 361.0,599.3 361.0,592.2 C361.0,585.0 361.0,574.0 266.0,552.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M266.0,660.0 C361.0,638.0 361.0,627.0 361.0,619.8 C361.0,612.7 361.0,609.3 361.0,606.0 C361.0,602.7 361.0,599.3 361.0,592.2 C361.0,585.0 361.0,574.0 266.0,552.0"/>
+<rect class="fa-lbg" x="310.0" y="596.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="360.5" y="610.0" text-anchor="middle">fuel-restored</text>
+</g>
+<circle class="fa-dot" cx="289" cy="124" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="302" y="176" width="104" height="44" rx="22"/>
+<text x="354" y="203" text-anchor="middle">Idle</text>
+</g>
+<g class="fa-state" data-id="queued">
+<rect x="330" y="328" width="104" height="44" rx="22"/>
+<text x="382" y="355" text-anchor="middle">Queued</text>
+</g>
+<g class="fa-state" data-id="burning">
+<rect x="197" y="508" width="104" height="44" rx="22"/>
+<text x="249" y="535" text-anchor="middle">Burning</text>
+</g>
+<g class="fa-state" data-id="itemdone">
+<rect x="155" y="328" width="119" height="44" rx="22"/>
+<text x="214.5" y="355" text-anchor="middle">Item done</text>
+</g>
+<g class="fa-state" data-id="advance">
+<rect x="296" y="24" width="150" height="44" rx="22"/>
+<text x="371" y="51" text-anchor="middle">Advance queue</text>
+</g>
+<g class="fa-state" data-id="paused">
+<rect x="197" y="660" width="104" height="44" rx="22"/>
+<text x="249" y="687" text-anchor="middle">Paused</text>
+</g>
+</g></svg>

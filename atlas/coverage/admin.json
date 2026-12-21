@@ -1,0 +1,42 @@
+[
+  {
+    "file": "docs/admin/console-commands.md",
+    "verdict": "machine",
+    "machine": "admin-overview",
+    "reason": "Owns state machine admin-overview, console-commands-dispatch, console-commands-telnet."
+  },
+  {
+    "file": "docs/admin/mod-loading.md",
+    "verdict": "machine",
+    "machine": "mod-loading-load-state",
+    "reason": "Owns state machine mod-loading-load-state."
+  },
+  {
+    "file": "docs/admin/platform-auth.md",
+    "verdict": "machine",
+    "machine": "platform-auth-authorizer-chain",
+    "reason": "Owns state machine platform-auth-authorizer-chain."
+  },
+  {
+    "file": "docs/admin/sandbox-options.md",
+    "verdict": "stateless",
+    "reason": "Sandbox option table and presets; narrative with no state machine."
+  },
+  {
+    "file": "docs/admin/server-browser-prefabs.md",
+    "verdict": "stateless",
+    "reason": "Server advertisement and prefab data notes; no state machine."
+  },
+  {
+    "file": "docs/admin/server-lifecycle.md",
+    "verdict": "machine",
+    "machine": "server-lifecycle-boot",
+    "reason": "Owns state machine server-lifecycle-boot, server-lifecycle-player-join, server-lifecycle-rounds."
+  },
+  {
+    "file": "docs/admin/webserver.md",
+    "verdict": "machine",
+    "machine": "webserver-auth-session",
+    "reason": "Owns state machine webserver-auth-session, webserver-sse-lifecycle."
+  }
+]

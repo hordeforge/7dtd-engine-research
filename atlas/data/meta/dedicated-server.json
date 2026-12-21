@@ -1,0 +1,259 @@
+{
+  "id": "dedicated-server",
+  "title": "7 Days to Die dedicated server",
+  "level": 0,
+  "parent": null,
+  "subsystem": "meta",
+  "kind": "dispatcher",
+  "summary": "Top-level dedicated-server dispatcher: routes from idle into each slice overview machine and returns to idle when that overview completes.",
+  "sources": [
+    {
+      "function": "GameManager::StartGame",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-admin-overview",
+      "label": "Open admin overview",
+      "doc": "The root dispatcher routes into the admin-overview slice overview."
+    },
+    {
+      "id": "to-content-overview",
+      "label": "Open content overview",
+      "doc": "The root dispatcher routes into the content-overview slice overview."
+    },
+    {
+      "id": "to-entities-overview",
+      "label": "Open entities overview",
+      "doc": "The root dispatcher routes into the entities-overview slice overview."
+    },
+    {
+      "id": "to-gameplay-overview",
+      "label": "Open gameplay overview",
+      "doc": "The root dispatcher routes into the gameplay-overview slice overview."
+    },
+    {
+      "id": "to-loop-overview",
+      "label": "Open loop overview",
+      "doc": "The root dispatcher routes into the loop-overview slice overview."
+    },
+    {
+      "id": "to-meta-overview",
+      "label": "Open meta overview",
+      "doc": "The root dispatcher routes into the meta-overview slice overview."
+    },
+    {
+      "id": "to-network-overview",
+      "label": "Open network overview",
+      "doc": "The root dispatcher routes into the network-overview slice overview."
+    },
+    {
+      "id": "to-social-overview",
+      "label": "Open social overview",
+      "doc": "The root dispatcher routes into the social-overview slice overview."
+    },
+    {
+      "id": "to-world-overview",
+      "label": "Open world overview",
+      "doc": "The root dispatcher routes into the world-overview slice overview."
+    },
+    {
+      "id": "done",
+      "label": "Overview done",
+      "doc": "The active slice overview completes and returns control to the root dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dedicated-server root dispatcher waits for a slice overview machine to start."
+    },
+    {
+      "id": "admin-overview",
+      "label": "Admin slice dispatcher",
+      "doc": "Slice dispatcher for admin: routes from idle into each admin state machine and returns to idle when that machine completes.",
+      "machine": "admin-overview"
+    },
+    {
+      "id": "content-overview",
+      "label": "Content slice dispatcher",
+      "doc": "Slice dispatcher for content: routes from idle into each content state machine and returns to idle when that machine completes.",
+      "machine": "content-overview"
+    },
+    {
+      "id": "entities-overview",
+      "label": "Entities slice dispatcher",
+      "doc": "Slice dispatcher for entities: routes from idle into each entities state machine and returns to idle when that machine completes.",
+      "machine": "entities-overview"
+    },
+    {
+      "id": "gameplay-overview",
+      "label": "Gameplay slice dispatcher",
+      "doc": "Slice dispatcher for gameplay: routes from idle into each gameplay state machine and returns to idle when that machine completes.",
+      "machine": "gameplay-overview"
+    },
+    {
+      "id": "loop-overview",
+      "label": "Loop slice dispatcher",
+      "doc": "Slice dispatcher for loop: routes from idle into each loop state machine and returns to idle when that machine completes.",
+      "machine": "loop-overview"
+    },
+    {
+      "id": "meta-overview",
+      "label": "Meta slice dispatcher",
+      "doc": "Slice dispatcher for meta: routes from idle into each meta state machine and returns to idle when that machine completes.",
+      "machine": "meta-overview"
+    },
+    {
+      "id": "network-overview",
+      "label": "Network slice dispatcher",
+      "doc": "Slice dispatcher for network: routes from idle into each network state machine and returns to idle when that machine completes.",
+      "machine": "network-overview"
+    },
+    {
+      "id": "social-overview",
+      "label": "Social slice dispatcher",
+      "doc": "Slice dispatcher for social: routes from idle into each social state machine and returns to idle when that machine completes.",
+      "machine": "social-overview"
+    },
+    {
+      "id": "world-overview",
+      "label": "World slice dispatcher",
+      "doc": "Slice dispatcher for world: routes from idle into each world state machine and returns to idle when that machine completes.",
+      "machine": "world-overview"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "admin-overview",
+      "event": "to-admin-overview",
+      "doc": "Route from idle into the admin-overview overview machine.",
+      "src": "docs/admin/console-commands.md:132"
+    },
+    {
+      "from": "admin-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The admin-overview overview completes and returns control to the root idle state.",
+      "src": "docs/admin/console-commands.md:132"
+    },
+    {
+      "from": "idle",
+      "to": "content-overview",
+      "event": "to-content-overview",
+      "doc": "Route from idle into the content-overview overview machine.",
+      "src": "docs/content/game-events.md:203"
+    },
+    {
+      "from": "content-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The content-overview overview completes and returns control to the root idle state.",
+      "src": "docs/content/game-events.md:203"
+    },
+    {
+      "from": "idle",
+      "to": "entities-overview",
+      "event": "to-entities-overview",
+      "doc": "Route from idle into the entities-overview overview machine.",
+      "src": "docs/entities/closed-gaps.md:92"
+    },
+    {
+      "from": "entities-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The entities-overview overview completes and returns control to the root idle state.",
+      "src": "docs/entities/closed-gaps.md:92"
+    },
+    {
+      "from": "idle",
+      "to": "gameplay-overview",
+      "event": "to-gameplay-overview",
+      "doc": "Route from idle into the gameplay-overview overview machine.",
+      "src": "docs/gameplay/buffs.md:227"
+    },
+    {
+      "from": "gameplay-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The gameplay-overview overview completes and returns control to the root idle state.",
+      "src": "docs/gameplay/buffs.md:227"
+    },
+    {
+      "from": "idle",
+      "to": "loop-overview",
+      "event": "to-loop-overview",
+      "doc": "Route from idle into the loop-overview overview machine.",
+      "src": "docs/loop/loop.md:117"
+    },
+    {
+      "from": "loop-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The loop-overview overview completes and returns control to the root idle state.",
+      "src": "docs/loop/loop.md:117"
+    },
+    {
+      "from": "idle",
+      "to": "meta-overview",
+      "event": "to-meta-overview",
+      "doc": "Route from idle into the meta-overview overview machine.",
+      "src": "docs/meta/architecture-map.md:90"
+    },
+    {
+      "from": "meta-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The meta-overview overview completes and returns control to the root idle state.",
+      "src": "docs/meta/architecture-map.md:90"
+    },
+    {
+      "from": "idle",
+      "to": "network-overview",
+      "event": "to-network-overview",
+      "doc": "Route from idle into the network-overview overview machine.",
+      "src": "docs/network/network.md:191"
+    },
+    {
+      "from": "network-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The network-overview overview completes and returns control to the root idle state.",
+      "src": "docs/network/network.md:191"
+    },
+    {
+      "from": "idle",
+      "to": "social-overview",
+      "event": "to-social-overview",
+      "doc": "Route from idle into the social-overview overview machine.",
+      "src": "docs/social/chat.md:55"
+    },
+    {
+      "from": "social-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The social-overview overview completes and returns control to the root idle state.",
+      "src": "docs/social/chat.md:55"
+    },
+    {
+      "from": "idle",
+      "to": "world-overview",
+      "event": "to-world-overview",
+      "doc": "Route from idle into the world-overview overview machine.",
+      "src": "docs/world/block-shapes.md:874"
+    },
+    {
+      "from": "world-overview",
+      "to": "idle",
+      "event": "done",
+      "doc": "The world-overview overview completes and returns control to the root idle state.",
+      "src": "docs/world/block-shapes.md:874"
+    }
+  ]
+}

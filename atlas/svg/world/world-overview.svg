@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1129 1196" width="1129" height="1196" role="img" aria-labelledby="t d" data-machine="world-overview" data-body="0 74 1129 1122">
+<title id="t">World slice dispatcher</title><desc id="d">Slice dispatcher for world: routes from idle into each world state machine and returns to idle when that machine completes.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1129" height="1196" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 1 · world · 13 states · 24 transitions</text>
+<text class="fa-title" x="24" y="53">World slice dispatcher</text>
+<line class="fa-rule" x1="24" y1="66" x2="1105" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,541.0 C40.0,541.0 62.0,541.0 84.0,541.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,541.0 C40.0,541.0 62.0,541.0 84.0,541.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M188.0,558.0 C287.0,890.0 336.5,890.0 379.2,890.0 C421.8,890.0 457.7,890.0 493.5,890.0 C529.3,890.0 565.2,890.0 600.8,890.0 C636.5,890.0 672.0,890.0 743.0,985.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,558.0 C287.0,890.0 336.5,890.0 379.2,890.0 C421.8,890.0 457.7,890.0 493.5,890.0 C529.3,890.0 565.2,890.0 600.8,890.0 C636.5,890.0 672.0,890.0 743.0,985.0"/>
+<rect class="fa-lbg" x="386.0" y="879.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="893.0" text-anchor="middle">to-block-shapes-trigger-firing</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M743.0,965.0 C672.0,855.0 636.5,855.0 600.8,855.0 C565.2,855.0 529.3,855.0 493.5,855.0 C457.7,855.0 421.8,855.0 379.2,855.0 C336.5,855.0 287.0,855.0 188.0,556.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,965.0 C672.0,855.0 636.5,855.0 600.8,855.0 C565.2,855.0 529.3,855.0 493.5,855.0 C457.7,855.0 421.8,855.0 379.2,855.0 C336.5,855.0 287.0,855.0 188.0,556.0"/>
+<rect class="fa-lbg" x="473.0" y="844.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="858.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M188.0,561.0 C287.0,960.0 336.5,960.0 379.2,960.0 C421.8,960.0 457.7,960.0 493.5,960.0 C529.3,960.0 565.2,960.0 600.8,960.0 C636.5,960.0 672.0,960.0 743.0,1077.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,561.0 C287.0,960.0 336.5,960.0 379.2,960.0 C421.8,960.0 457.7,960.0 493.5,960.0 C529.3,960.0 565.2,960.0 600.8,960.0 C636.5,960.0 672.0,960.0 743.0,1077.0"/>
+<rect class="fa-lbg" x="386.0" y="949.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="963.0" text-anchor="middle">to-blocks-damage-upgrade-down…</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M743.0,1057.0 C672.0,925.0 636.5,925.0 600.8,925.0 C565.2,925.0 529.3,925.0 493.5,925.0 C457.7,925.0 421.8,925.0 379.2,925.0 C336.5,925.0 287.0,925.0 188.0,559.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,1057.0 C672.0,925.0 636.5,925.0 600.8,925.0 C565.2,925.0 529.3,925.0 493.5,925.0 C457.7,925.0 421.8,925.0 379.2,925.0 C336.5,925.0 287.0,925.0 188.0,559.0"/>
+<rect class="fa-lbg" x="473.0" y="914.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="928.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M188.0,523.0 C287.0,102.0 336.5,102.0 379.2,102.0 C421.8,102.0 457.7,102.0 493.5,102.0 C529.3,102.0 565.2,102.0 600.8,102.0 C636.5,102.0 672.0,102.0 743.0,65.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,523.0 C287.0,102.0 336.5,102.0 379.2,102.0 C421.8,102.0 457.7,102.0 493.5,102.0 C529.3,102.0 565.2,102.0 600.8,102.0 C636.5,102.0 672.0,102.0 743.0,65.0"/>
+<rect class="fa-lbg" x="393.0" y="91.0" width="201" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="105.0" text-anchor="middle">to-chunk-providers-lifecycle</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M743.0,45.0 C672.0,67.0 636.5,67.0 600.8,67.0 C565.2,67.0 529.3,67.0 493.5,67.0 C457.7,67.0 421.8,67.0 379.2,67.0 C336.5,67.0 287.0,67.0 188.0,521.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,45.0 C672.0,67.0 636.5,67.0 600.8,67.0 C565.2,67.0 529.3,67.0 493.5,67.0 C457.7,67.0 421.8,67.0 379.2,67.0 C336.5,67.0 287.0,67.0 188.0,521.0"/>
+<rect class="fa-lbg" x="473.0" y="56.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="70.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M188.0,537.0 C287.0,448.0 336.5,448.0 379.2,448.0 C421.8,448.0 457.7,448.0 493.5,448.0 C529.3,448.0 565.2,448.0 600.8,448.0 C636.5,448.0 672.0,448.0 743.0,433.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,537.0 C287.0,448.0 336.5,448.0 379.2,448.0 C421.8,448.0 457.7,448.0 493.5,448.0 C529.3,448.0 565.2,448.0 600.8,448.0 C636.5,448.0 672.0,448.0 743.0,433.0"/>
+<rect class="fa-lbg" x="386.0" y="437.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="451.0" text-anchor="middle">to-dynamic-mesh-builder-proce…</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M743.0,413.0 C672.0,413.0 600.5,413.0 540.9,413.0 C481.3,413.0 433.7,413.0 385.1,413.0 C336.5,413.0 287.0,413.0 188.0,535.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,413.0 C672.0,413.0 600.5,413.0 540.9,413.0 C481.3,413.0 433.7,413.0 385.1,413.0 C336.5,413.0 287.0,413.0 188.0,535.0"/>
+<rect class="fa-lbg" x="473.0" y="402.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="416.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M188.0,551.0 C287.0,750.0 336.5,750.0 379.2,750.0 C421.8,750.0 457.7,750.0 493.5,750.0 C529.3,750.0 565.2,750.0 600.8,750.0 C636.5,750.0 672.0,750.0 743.0,801.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,551.0 C287.0,750.0 336.5,750.0 379.2,750.0 C421.8,750.0 457.7,750.0 493.5,750.0 C529.3,750.0 565.2,750.0 600.8,750.0 C636.5,750.0 672.0,750.0 743.0,801.0"/>
+<rect class="fa-lbg" x="386.0" y="739.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="753.0" text-anchor="middle">to-dynamic-mesh-server-send-l…</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M743.0,781.0 C672.0,715.0 636.5,715.0 600.8,715.0 C565.2,715.0 529.3,715.0 493.5,715.0 C457.7,715.0 421.8,715.0 379.2,715.0 C336.5,715.0 287.0,715.0 188.0,549.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,781.0 C672.0,715.0 636.5,715.0 600.8,715.0 C565.2,715.0 529.3,715.0 493.5,715.0 C457.7,715.0 421.8,715.0 379.2,715.0 C336.5,715.0 287.0,715.0 188.0,549.0"/>
+<rect class="fa-lbg" x="473.0" y="704.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="718.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M188.0,554.0 C287.0,820.0 336.5,820.0 379.2,820.0 C421.8,820.0 457.7,820.0 493.5,820.0 C529.3,820.0 565.2,820.0 600.8,820.0 C636.5,820.0 672.0,820.0 743.0,893.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,554.0 C287.0,820.0 336.5,820.0 379.2,820.0 C421.8,820.0 457.7,820.0 493.5,820.0 C529.3,820.0 565.2,820.0 600.8,820.0 C636.5,820.0 672.0,820.0 743.0,893.0"/>
+<rect class="fa-lbg" x="386.0" y="809.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="823.0" text-anchor="middle">to-light-mesh-water-apply-thr…</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M743.0,873.0 C672.0,785.0 636.5,785.0 600.8,785.0 C565.2,785.0 529.3,785.0 493.5,785.0 C457.7,785.0 421.8,785.0 379.2,785.0 C336.5,785.0 287.0,785.0 188.0,552.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,873.0 C672.0,785.0 636.5,785.0 600.8,785.0 C565.2,785.0 529.3,785.0 493.5,785.0 C457.7,785.0 421.8,785.0 379.2,785.0 C336.5,785.0 287.0,785.0 188.0,552.0"/>
+<rect class="fa-lbg" x="473.0" y="774.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="788.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M188.0,547.0 C287.0,680.0 336.5,680.0 379.2,680.0 C421.8,680.0 457.7,680.0 493.5,680.0 C529.3,680.0 565.2,680.0 600.8,680.0 C636.5,680.0 672.0,680.0 743.0,709.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,547.0 C287.0,680.0 336.5,680.0 379.2,680.0 C421.8,680.0 457.7,680.0 493.5,680.0 C529.3,680.0 565.2,680.0 600.8,680.0 C636.5,680.0 672.0,680.0 743.0,709.0"/>
+<rect class="fa-lbg" x="386.0" y="669.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="683.0" text-anchor="middle">to-light-mesh-water-light-pro…</text>
+</g>
+<g class="fa-edge" data-i="13">
+<path class="fa-line" d="M743.0,689.0 C672.0,645.0 636.5,645.0 600.8,645.0 C565.2,645.0 529.3,645.0 493.5,645.0 C457.7,645.0 421.8,645.0 379.2,645.0 C336.5,645.0 287.0,645.0 188.0,545.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,689.0 C672.0,645.0 636.5,645.0 600.8,645.0 C565.2,645.0 529.3,645.0 493.5,645.0 C457.7,645.0 421.8,645.0 379.2,645.0 C336.5,645.0 287.0,645.0 188.0,545.0"/>
+<rect class="fa-lbg" x="473.0" y="634.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="648.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="14">
+<path class="fa-line" d="M188.0,530.0 C287.0,264.0 336.5,264.0 379.2,264.0 C421.8,264.0 457.7,264.0 493.5,264.0 C529.3,264.0 565.2,264.0 600.8,264.0 C636.5,264.0 672.0,264.0 743.0,249.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,530.0 C287.0,264.0 336.5,264.0 379.2,264.0 C421.8,264.0 457.7,264.0 493.5,264.0 C529.3,264.0 565.2,264.0 600.8,264.0 C636.5,264.0 672.0,264.0 743.0,249.0"/>
+<rect class="fa-lbg" x="386.0" y="253.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="267.0" text-anchor="middle">to-save-persistence-savedatau…</text>
+</g>
+<g class="fa-edge" data-i="15">
+<path class="fa-line" d="M743.0,229.0 C672.0,229.0 600.5,229.0 540.9,229.0 C481.3,229.0 433.7,229.0 385.1,229.0 C336.5,229.0 287.0,229.0 188.0,528.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,229.0 C672.0,229.0 600.5,229.0 540.9,229.0 C481.3,229.0 433.7,229.0 385.1,229.0 C336.5,229.0 287.0,229.0 188.0,528.0"/>
+<rect class="fa-lbg" x="473.0" y="218.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="232.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="16">
+<path class="fa-line" d="M188.0,540.0 C287.0,540.0 365.5,540.0 430.9,540.0 C496.3,540.0 548.7,540.0 592.6,540.0 C636.5,540.0 672.0,540.0 743.0,525.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,540.0 C287.0,540.0 365.5,540.0 430.9,540.0 C496.3,540.0 548.7,540.0 592.6,540.0 C636.5,540.0 672.0,540.0 743.0,525.0"/>
+<rect class="fa-lbg" x="386.0" y="529.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="543.0" text-anchor="middle">to-save-region-world-save-lif…</text>
+</g>
+<g class="fa-edge" data-i="17">
+<path class="fa-line" d="M743.0,505.0 C672.0,505.0 600.5,505.0 540.9,505.0 C481.3,505.0 433.7,505.0 385.1,505.0 C336.5,505.0 287.0,505.0 188.0,538.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,505.0 C672.0,505.0 600.5,505.0 540.9,505.0 C481.3,505.0 433.7,505.0 385.1,505.0 C336.5,505.0 287.0,505.0 188.0,538.0"/>
+<rect class="fa-lbg" x="473.0" y="494.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="508.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="18">
+<path class="fa-line" d="M188.0,533.0 C287.0,356.0 336.5,356.0 379.2,356.0 C421.8,356.0 457.7,356.0 493.5,356.0 C529.3,356.0 565.2,356.0 600.8,356.0 C636.5,356.0 672.0,356.0 743.0,341.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,533.0 C287.0,356.0 336.5,356.0 379.2,356.0 C421.8,356.0 457.7,356.0 493.5,356.0 C529.3,356.0 565.2,356.0 600.8,356.0 C636.5,356.0 672.0,356.0 743.0,341.0"/>
+<rect class="fa-lbg" x="386.0" y="345.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="359.0" text-anchor="middle">to-world-chunks-dirty-mesh-cy…</text>
+</g>
+<g class="fa-edge" data-i="19">
+<path class="fa-line" d="M743.0,321.0 C672.0,321.0 600.5,321.0 540.9,321.0 C481.3,321.0 433.7,321.0 385.1,321.0 C336.5,321.0 287.0,321.0 188.0,531.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,321.0 C672.0,321.0 600.5,321.0 540.9,321.0 C481.3,321.0 433.7,321.0 385.1,321.0 C336.5,321.0 287.0,321.0 188.0,531.0"/>
+<rect class="fa-lbg" x="473.0" y="310.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="324.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="20">
+<path class="fa-line" d="M188.0,526.0 C287.0,172.0 336.5,172.0 379.2,172.0 C421.8,172.0 457.7,172.0 493.5,172.0 C529.3,172.0 565.2,172.0 600.8,172.0 C636.5,172.0 672.0,172.0 743.0,157.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,526.0 C287.0,172.0 336.5,172.0 379.2,172.0 C421.8,172.0 457.7,172.0 493.5,172.0 C529.3,172.0 565.2,172.0 600.8,172.0 C636.5,172.0 672.0,172.0 743.0,157.0"/>
+<rect class="fa-lbg" x="386.0" y="161.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="175.0" text-anchor="middle">to-world-chunks-progress-flag…</text>
+</g>
+<g class="fa-edge" data-i="21">
+<path class="fa-line" d="M743.0,137.0 C672.0,137.0 600.5,137.0 540.9,137.0 C481.3,137.0 433.7,137.0 385.1,137.0 C336.5,137.0 287.0,137.0 188.0,524.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,137.0 C672.0,137.0 600.5,137.0 540.9,137.0 C481.3,137.0 433.7,137.0 385.1,137.0 C336.5,137.0 287.0,137.0 188.0,524.0"/>
+<rect class="fa-lbg" x="473.0" y="126.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="140.0" text-anchor="middle">done</text>
+</g>
+<g class="fa-edge" data-i="22">
+<path class="fa-line" d="M188.0,544.0 C287.0,610.0 336.5,610.0 379.2,610.0 C421.8,610.0 457.7,610.0 493.5,610.0 C529.3,610.0 565.2,610.0 600.8,610.0 C636.5,610.0 672.0,610.0 743.0,617.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188.0,544.0 C287.0,610.0 336.5,610.0 379.2,610.0 C421.8,610.0 457.7,610.0 493.5,610.0 C529.3,610.0 565.2,610.0 600.8,610.0 C636.5,610.0 672.0,610.0 743.0,617.0"/>
+<rect class="fa-lbg" x="386.0" y="599.0" width="215" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="613.0" text-anchor="middle">to-world-generation-run-lifec…</text>
+</g>
+<g class="fa-edge" data-i="23">
+<path class="fa-line" d="M743.0,597.0 C672.0,575.0 636.5,575.0 600.8,575.0 C565.2,575.0 529.3,575.0 493.5,575.0 C457.7,575.0 421.8,575.0 379.2,575.0 C336.5,575.0 287.0,575.0 188.0,542.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M743.0,597.0 C672.0,575.0 636.5,575.0 600.8,575.0 C565.2,575.0 529.3,575.0 493.5,575.0 C457.7,575.0 421.8,575.0 379.2,575.0 C336.5,575.0 287.0,575.0 188.0,542.0"/>
+<rect class="fa-lbg" x="473.0" y="564.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="493.5" y="578.0" text-anchor="middle">done</text>
+</g>
+<circle class="fa-dot" cx="32" cy="541" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="84" y="519" width="104" height="44" rx="22"/>
+<text x="136" y="546" text-anchor="middle">Idle</text>
+</g>
+<g class="fa-state fa-sub" data-id="block-shapes-trigger-firing" data-child="block-shapes-trigger-firing">
+<rect x="743" y="944" width="205" height="62" rx="31"/>
+<text x="845.5" y="971" text-anchor="middle">Block trigger firing</text>
+<text class="fa-child" x="845.5" y="989" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="blocks-damage-upgrade-downgrade-lifecycle" data-child="blocks-damage-upgrade-downgrade-lifecycle">
+<rect x="743" y="1036" width="362" height="62" rx="31"/>
+<text x="924" y="1063" text-anchor="middle">Damage, upgrade, and downgrade lifecycle</text>
+<text class="fa-child" x="924" y="1081" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="chunk-providers-lifecycle" data-child="chunk-providers-lifecycle">
+<rect x="743" y="24" width="236" height="62" rx="31"/>
+<text x="861" y="51" text-anchor="middle">Chunk provider lifecycle</text>
+<text class="fa-child" x="861" y="69" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="dynamic-mesh-builder-processor-lifecycle" data-child="dynamic-mesh-builder-processor-lifecycle">
+<rect x="743" y="392" width="260" height="62" rx="31"/>
+<text x="873" y="419" text-anchor="middle">Builder processor lifecycle</text>
+<text class="fa-child" x="873" y="437" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="dynamic-mesh-server-send-loop" data-child="dynamic-mesh-server-send-loop">
+<rect x="743" y="760" width="205" height="62" rx="31"/>
+<text x="845.5" y="787" text-anchor="middle">The server send loop</text>
+<text class="fa-child" x="845.5" y="805" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="light-mesh-water-apply-thread-wire" data-child="light-mesh-water-apply-thread-wire">
+<rect x="743" y="852" width="213" height="62" rx="31"/>
+<text x="849.5" y="879" text-anchor="middle">Apply thread and wire</text>
+<text class="fa-child" x="849.5" y="897" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="light-mesh-water-light-propagation" data-child="light-mesh-water-light-propagation">
+<rect x="743" y="668" width="182" height="62" rx="31"/>
+<text x="834" y="695" text-anchor="middle">Light propagation</text>
+<text class="fa-child" x="834" y="713" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="save-persistence-savedatautils-lifecycle" data-child="save-persistence-savedatautils-lifecycle">
+<rect x="743" y="208" width="362" height="62" rx="31"/>
+<text x="924" y="235" text-anchor="middle">SaveDataUtils lifecycle: manager and pr…</text>
+<text class="fa-child" x="924" y="253" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="save-region-world-save-lifecycle" data-child="save-region-world-save-lifecycle">
+<rect x="743" y="484" width="315" height="62" rx="31"/>
+<text x="900.5" y="511" text-anchor="middle">World save state machine (managed)</text>
+<text class="fa-child" x="900.5" y="529" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="world-chunks-dirty-mesh-cycle" data-child="world-chunks-dirty-mesh-cycle">
+<rect x="743" y="300" width="354" height="62" rx="31"/>
+<text x="920" y="327" text-anchor="middle">Chunk dirty and mesh regeneration cycle</text>
+<text class="fa-child" x="920" y="345" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="world-chunks-progress-flags-lifecycle" data-child="world-chunks-progress-flags-lifecycle">
+<rect x="743" y="116" width="205" height="62" rx="31"/>
+<text x="845.5" y="143" text-anchor="middle">Chunk progress flags</text>
+<text class="fa-child" x="845.5" y="161" text-anchor="middle">▸ sub-machine</text>
+</g>
+<g class="fa-state fa-sub" data-id="world-generation-run-lifecycle" data-child="world-generation-run-lifecycle">
+<rect x="743" y="576" width="299" height="62" rx="31"/>
+<text x="892.5" y="603" text-anchor="middle">Coroutine driver and worker task</text>
+<text class="fa-child" x="892.5" y="621" text-anchor="middle">▸ sub-machine</text>
+</g>
+</g></svg>

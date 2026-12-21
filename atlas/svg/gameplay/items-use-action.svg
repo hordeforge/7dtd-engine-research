@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 521 900" width="521" height="900" role="img" aria-labelledby="t d" data-machine="items-use-action" data-body="0 74 521 826">
+<title id="t">Holding and using an item (primary action)</title><desc id="d">The hand draws a selected toolbelt item, accepts Execute press and release around per-tick updates, resolves the action to hit, fire, or consume, applies cooldown, and returns to ready or holsters on a switch.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="521" height="900" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Sequence · level 2 · gameplay · 8 states · 11 transitions</text>
+<text class="fa-title" x="24" y="53">Holding and using an item (primary action)</text>
+<line class="fa-rule" x1="24" y1="66" x2="497" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M54.0,714.0 C54.0,714.0 54.0,736.0 54.0,758.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M54.0,714.0 C54.0,714.0 54.0,736.0 54.0,758.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M84.0,758.0 C84.0,736.0 84.0,704.0 84.0,680.1 C84.0,656.2 84.0,640.3 84.0,620.5 C84.0,600.8 84.0,577.0 84.0,548.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M84.0,758.0 C84.0,736.0 84.0,704.0 84.0,680.1 C84.0,656.2 84.0,640.3 84.0,620.5 C84.0,600.8 84.0,577.0 84.0,548.0"/>
+<rect class="fa-lbg" x="40.0" y="618.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="84.0" y="632.0" text-anchor="middle">select-slot</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M118.0,548.0 C118.0,548.0 124.1,577.0 179.0,606.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M118.0,548.0 C118.0,548.0 124.1,577.0 179.0,606.0"/>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M200.0,606.0 C175.0,577.0 175.0,562.5 175.0,544.3 C175.0,526.0 175.0,504.0 175.0,485.7 C175.0,467.3 175.0,452.7 175.0,438.0 C175.0,423.3 175.0,408.7 175.0,386.7 C175.0,364.7 175.0,335.3 175.0,315.3 C175.0,295.3 175.0,284.7 175.0,274.0 C175.0,263.3 175.0,252.7 175.0,232.7 C175.0,212.7 175.0,183.3 175.0,165.2 C175.0,147.0 175.0,140.0 175.0,133.0 C175.0,126.0 175.0,119.0 175.0,110.0 C175.0,101.0 175.0,90.0 267.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M200.0,606.0 C175.0,577.0 175.0,562.5 175.0,544.3 C175.0,526.0 175.0,504.0 175.0,485.7 C175.0,467.3 175.0,452.7 175.0,438.0 C175.0,423.3 175.0,408.7 175.0,386.7 C175.0,364.7 175.0,335.3 175.0,315.3 C175.0,295.3 175.0,284.7 175.0,274.0 C175.0,263.3 175.0,252.7 175.0,232.7 C175.0,212.7 175.0,183.3 175.0,165.2 C175.0,147.0 175.0,140.0 175.0,133.0 C175.0,126.0 175.0,119.0 175.0,110.0 C175.0,101.0 175.0,90.0 267.0,68.0"/>
+<rect class="fa-lbg" x="124.0" y="264.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="174.5" y="278.0" text-anchor="middle">execute-press</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M237.0,38.7 C227.0,38.7 224.0,42.3 224.0,46.0 C224.0,49.7 227.0,53.3 237.0,53.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M237.0,38.7 C227.0,38.7 224.0,42.3 224.0,46.0 C224.0,49.7 227.0,53.3 237.0,53.3"/>
+<rect class="fa-lbg" x="113.0" y="36.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="167.0" y="50.0" text-anchor="middle">execute-update</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M297.0,68.0 C297.0,90.0 297.0,106.0 297.0,122.0 C297.0,138.0 297.0,154.0 297.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M297.0,68.0 C297.0,90.0 297.0,106.0 297.0,122.0 C297.0,138.0 297.0,154.0 297.0,176.0"/>
+<rect class="fa-lbg" x="239.0" y="112.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="296.5" y="126.0" text-anchor="middle">execute-release</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M297.0,220.0 C297.0,242.0 297.0,252.5 297.0,261.3 C297.0,270.0 297.0,277.0 297.0,286.0 C297.0,295.0 297.0,306.0 277.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M297.0,220.0 C297.0,242.0 297.0,252.5 297.0,261.3 C297.0,270.0 297.0,277.0 297.0,286.0 C297.0,295.0 297.0,306.0 277.0,328.0"/>
+<rect class="fa-lbg" x="239.0" y="264.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="296.5" y="278.0" text-anchor="middle">action-executed</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M277.0,372.0 C277.0,372.0 265.5,394.0 254.0,416.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M277.0,372.0 C277.0,372.0 265.5,394.0 254.0,416.0"/>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M254.0,460.0 C249.0,482.0 249.0,493.0 249.0,502.2 C249.0,511.3 249.0,518.7 249.0,526.0 C249.0,533.3 249.0,540.7 249.0,551.6 C249.0,562.5 249.0,577.0 220.0,606.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M254.0,460.0 C249.0,482.0 249.0,493.0 249.0,502.2 C249.0,511.3 249.0,518.7 249.0,526.0 C249.0,533.3 249.0,540.7 249.0,551.6 C249.0,562.5 249.0,577.0 220.0,606.0"/>
+<rect class="fa-lbg" x="198.0" y="516.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="248.5" y="530.0" text-anchor="middle">delay-elapsed</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M326.0,68.0 C433.0,90.0 433.0,101.0 433.0,110.0 C433.0,119.0 433.0,126.0 433.0,133.0 C433.0,140.0 433.0,147.0 433.0,165.2 C433.0,183.3 433.0,212.7 433.0,230.8 C433.0,249.0 433.0,256.0 433.0,263.0 C433.0,270.0 433.0,277.0 433.0,286.0 C433.0,295.0 433.0,306.0 442.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M326.0,68.0 C433.0,90.0 433.0,101.0 433.0,110.0 C433.0,119.0 433.0,126.0 433.0,133.0 C433.0,140.0 433.0,147.0 433.0,165.2 C433.0,183.3 433.0,212.7 433.0,230.8 C433.0,249.0 433.0,256.0 433.0,263.0 C433.0,270.0 433.0,277.0 433.0,286.0 C433.0,295.0 433.0,306.0 442.0,328.0"/>
+<rect class="fa-lbg" x="382.0" y="188.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="432.5" y="202.0" text-anchor="middle">cancel-action</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M442.0,372.0 C331.0,394.0 331.0,405.0 331.0,416.0 C331.0,427.0 331.0,438.0 331.0,449.0 C331.0,460.0 331.0,471.0 331.0,487.5 C331.0,504.0 331.0,526.0 331.0,544.3 C331.0,562.5 331.0,577.0 241.0,606.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M442.0,372.0 C331.0,394.0 331.0,405.0 331.0,416.0 C331.0,427.0 331.0,438.0 331.0,449.0 C331.0,460.0 331.0,471.0 331.0,487.5 C331.0,504.0 331.0,526.0 331.0,544.3 C331.0,562.5 331.0,577.0 241.0,606.0"/>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M210.0,650.0 C151.0,672.0 151.0,683.0 151.0,690.2 C151.0,697.3 151.0,700.7 151.0,704.0 C151.0,707.3 151.0,710.7 151.0,717.8 C151.0,725.0 151.0,736.0 113.0,758.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M210.0,650.0 C151.0,672.0 151.0,683.0 151.0,690.2 C151.0,697.3 151.0,700.7 151.0,704.0 C151.0,707.3 151.0,710.7 151.0,717.8 C151.0,725.0 151.0,736.0 113.0,758.0"/>
+<rect class="fa-lbg" x="107.0" y="694.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="151.0" y="708.0" text-anchor="middle">switch-item</text>
+</g>
+<circle class="fa-dot" cx="54" cy="706" r="6"/>
+<g class="fa-state fa-initial" data-id="holstered">
+<rect x="24" y="758" width="119" height="44" rx="22"/>
+<text x="83.5" y="785" text-anchor="middle">Holstered</text>
+</g>
+<g class="fa-state" data-id="drawn">
+<rect x="49" y="504" width="104" height="44" rx="22"/>
+<text x="101" y="531" text-anchor="middle">Drawn</text>
+</g>
+<g class="fa-state" data-id="ready">
+<rect x="158" y="606" width="104" height="44" rx="22"/>
+<text x="210" y="633" text-anchor="middle">Ready</text>
+</g>
+<g class="fa-state" data-id="executing">
+<rect x="237" y="24" width="119" height="44" rx="22"/>
+<text x="296.5" y="51" text-anchor="middle">Executing</text>
+</g>
+<g class="fa-state" data-id="released">
+<rect x="241" y="176" width="111" height="44" rx="22"/>
+<text x="296.5" y="203" text-anchor="middle">Released</text>
+</g>
+<g class="fa-state" data-id="resolve">
+<rect x="198" y="328" width="158" height="44" rx="22"/>
+<text x="277" y="355" text-anchor="middle">Resolve action</text>
+</g>
+<g class="fa-state" data-id="cooldown">
+<rect x="198" y="416" width="111" height="44" rx="22"/>
+<text x="253.5" y="443" text-anchor="middle">Cooldown</text>
+</g>
+<g class="fa-state" data-id="canceled">
+<rect x="386" y="328" width="111" height="44" rx="22"/>
+<text x="441.5" y="355" text-anchor="middle">Canceled</text>
+</g>
+</g></svg>

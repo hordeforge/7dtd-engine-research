@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 543 922" width="543" height="922" role="img" aria-labelledby="t d" data-machine="combat-damage-death" data-body="0 74 543 848">
+<title id="t">Death and kill flow</title><desc id="d">When health reaches zero the entity dies, runs OnEntityDeath to award kill XP, remove death buffs and drop loot, then goes to despawn for zombies and animals or respawn for players.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="543" height="922" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · gameplay · 9 states · 10 transitions</text>
+<text class="fa-title" x="24" y="53">Death and kill flow</text>
+<line class="fa-rule" x1="24" y1="66" x2="519" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M268.0,40.0 C268.0,40.0 268.0,62.0 268.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M268.0,40.0 C268.0,40.0 268.0,62.0 268.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M268.0,128.0 C268.0,150.0 268.0,166.0 268.0,182.0 C268.0,198.0 268.0,214.0 268.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M268.0,128.0 C268.0,150.0 268.0,166.0 268.0,182.0 C268.0,198.0 268.0,214.0 268.0,236.0"/>
+<rect class="fa-lbg" x="210.0" y="172.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="267.5" y="186.0" text-anchor="middle">health-depleted</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M268.0,280.0 C268.0,302.0 268.0,318.0 268.0,334.0 C268.0,350.0 268.0,366.0 268.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M268.0,280.0 C268.0,302.0 268.0,318.0 268.0,334.0 C268.0,350.0 268.0,366.0 268.0,388.0"/>
+<rect class="fa-lbg" x="220.0" y="324.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="267.5" y="338.0" text-anchor="middle">entity-death</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M306.0,432.0 C400.0,454.0 400.0,465.0 400.0,472.2 C400.0,479.3 400.0,482.7 400.0,486.0 C400.0,489.3 400.0,492.7 400.0,499.8 C400.0,507.0 400.0,518.0 456.0,540.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306.0,432.0 C400.0,454.0 400.0,465.0 400.0,472.2 C400.0,479.3 400.0,482.7 400.0,486.0 C400.0,489.3 400.0,492.7 400.0,499.8 C400.0,507.0 400.0,518.0 456.0,540.0"/>
+<rect class="fa-lbg" x="349.0" y="476.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="399.5" y="490.0" text-anchor="middle">award-kill-xp</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M268.0,432.0 C268.0,454.0 268.0,470.0 268.0,486.0 C268.0,502.0 268.0,518.0 268.0,540.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M268.0,432.0 C268.0,454.0 268.0,470.0 268.0,486.0 C268.0,502.0 268.0,518.0 268.0,540.0"/>
+<rect class="fa-lbg" x="200.0" y="476.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="267.5" y="490.0" text-anchor="middle">remove-death-buffs</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M231.0,432.0 C149.0,454.0 149.0,465.0 149.0,472.2 C149.0,479.3 149.0,482.7 149.0,486.0 C149.0,489.3 149.0,492.7 149.0,499.8 C149.0,507.0 149.0,518.0 84.0,540.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M231.0,432.0 C149.0,454.0 149.0,465.0 149.0,472.2 C149.0,479.3 149.0,482.7 149.0,486.0 C149.0,489.3 149.0,492.7 149.0,499.8 C149.0,507.0 149.0,518.0 84.0,540.0"/>
+<rect class="fa-lbg" x="111.0" y="476.0" width="75" height="20" rx="4"/>
+<text class="fa-ev" x="148.5" y="490.0" text-anchor="middle">drop-loot</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M456.0,584.0 C456.0,584.0 439.8,606.0 294.0,628.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M456.0,584.0 C456.0,584.0 439.8,606.0 294.0,628.0"/>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M268.0,584.0 C268.0,584.0 268.0,606.0 268.0,628.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M268.0,584.0 C268.0,584.0 268.0,606.0 268.0,628.0"/>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M84.0,584.0 C84.0,584.0 99.8,606.0 242.0,628.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M84.0,584.0 C84.0,584.0 99.8,606.0 242.0,628.0"/>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M251.0,672.0 C251.0,694.0 251.0,710.0 251.0,726.0 C251.0,742.0 251.0,758.0 251.0,780.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M251.0,672.0 C251.0,694.0 251.0,710.0 251.0,726.0 C251.0,742.0 251.0,758.0 251.0,780.0"/>
+<rect class="fa-lbg" x="190.0" y="716.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="250.5" y="730.0" text-anchor="middle">zombie-or-animal</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M285.0,672.0 C376.0,694.0 376.0,705.0 376.0,712.2 C376.0,719.3 376.0,722.7 376.0,726.0 C376.0,729.3 376.0,732.7 376.0,739.8 C376.0,747.0 376.0,758.0 385.0,780.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M285.0,672.0 C376.0,694.0 376.0,705.0 376.0,712.2 C376.0,719.3 376.0,722.7 376.0,726.0 C376.0,729.3 376.0,732.7 376.0,739.8 C376.0,747.0 376.0,758.0 385.0,780.0"/>
+<rect class="fa-lbg" x="325.0" y="716.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="375.5" y="730.0" text-anchor="middle">player-entity</text>
+</g>
+<circle class="fa-dot" cx="268" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="alive">
+<rect x="216" y="84" width="104" height="44" rx="22"/>
+<text x="268" y="111" text-anchor="middle">Alive</text>
+</g>
+<g class="fa-state" data-id="dying">
+<rect x="216" y="236" width="104" height="44" rx="22"/>
+<text x="268" y="263" text-anchor="middle">Dying</text>
+</g>
+<g class="fa-state" data-id="on-death">
+<rect x="193" y="388" width="150" height="44" rx="22"/>
+<text x="268" y="415" text-anchor="middle">OnEntityDeath</text>
+</g>
+<g class="fa-state" data-id="award-kill">
+<rect x="392" y="540" width="127" height="44" rx="22"/>
+<text x="455.5" y="567" text-anchor="middle">Award kill</text>
+</g>
+<g class="fa-state" data-id="death-buffs">
+<rect x="173" y="540" width="189" height="44" rx="22"/>
+<text x="267.5" y="567" text-anchor="middle">Remove death buffs</text>
+</g>
+<g class="fa-state" data-id="drop-loot">
+<rect x="24" y="540" width="119" height="44" rx="22"/>
+<text x="83.5" y="567" text-anchor="middle">Drop loot</text>
+</g>
+<g class="fa-state" data-id="gone">
+<rect x="216" y="628" width="104" height="44" rx="22"/>
+<text x="268" y="655" text-anchor="middle">Gone</text>
+</g>
+<g class="fa-state fa-final" data-id="despawn">
+<rect x="199" y="780" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="202.5" y="783.5" width="97" height="37" rx="18.5"/>
+<text x="251" y="807" text-anchor="middle">Despawn</text>
+</g>
+<g class="fa-state fa-final" data-id="respawn">
+<rect x="333" y="780" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="336.5" y="783.5" width="97" height="37" rx="18.5"/>
+<text x="385" y="807" text-anchor="middle">Respawn</text>
+</g>
+</g></svg>

@@ -1,0 +1,82 @@
+[
+  {
+    "file": "docs/gameplay/buffs.md",
+    "verdict": "machine",
+    "machine": "buffs-lifecycle",
+    "reason": "Owns state machine buffs-lifecycle, gameplay-overview."
+  },
+  {
+    "file": "docs/gameplay/combat-damage.md",
+    "verdict": "machine",
+    "machine": "combat-damage-application",
+    "reason": "Owns state machine combat-damage-application, combat-damage-death."
+  },
+  {
+    "file": "docs/gameplay/controller-input.md",
+    "verdict": "stateless",
+    "reason": "Client controller input mapping notes; no server state machine."
+  },
+  {
+    "file": "docs/gameplay/crafting-recipes.md",
+    "verdict": "machine",
+    "machine": "crafting-craft-lifecycle",
+    "reason": "Owns state machine crafting-craft-lifecycle, crafting-recipe-unlock."
+  },
+  {
+    "file": "docs/gameplay/items.md",
+    "verdict": "machine",
+    "machine": "items-hand-mode",
+    "reason": "Owns state machine items-hand-mode, items-use-action."
+  },
+  {
+    "file": "docs/gameplay/loot-economy.md",
+    "verdict": "machine",
+    "machine": "loot-economy-loot-container-lifecycle",
+    "reason": "Owns state machine loot-economy-loot-container-lifecycle, loot-economy-trader-inventory-restock, loot-economy-trader-open-hours, loot-economy-vending-machine-rental."
+  },
+  {
+    "file": "docs/gameplay/map-objects.md",
+    "verdict": "stateless",
+    "reason": "Map and nav object format notes; no state machine."
+  },
+  {
+    "file": "docs/gameplay/progression.md",
+    "verdict": "machine",
+    "machine": "progression-perk-purchase",
+    "reason": "Owns state machine progression-perk-purchase, progression-xp-level."
+  },
+  {
+    "file": "docs/gameplay/sandbox-options-page.md",
+    "verdict": "stateless",
+    "reason": "Sandbox options page and preset table; no state machine."
+  },
+  {
+    "file": "docs/gameplay/signs.md",
+    "verdict": "stateless",
+    "reason": "Sign text and library format notes; no state machine."
+  },
+  {
+    "file": "docs/gameplay/spawning.md",
+    "verdict": "machine",
+    "machine": "spawning-chunk-budget",
+    "reason": "Owns state machine spawning-chunk-budget, spawning-chunk-heat-horde, spawning-entity-replication."
+  },
+  {
+    "file": "docs/gameplay/tile-entities-power.md",
+    "verdict": "machine",
+    "machine": "tile-entities-power-powered-trap",
+    "reason": "Owns state machine tile-entities-power-powered-trap, tile-entities-power-recipe-queue, tile-entities-power-source-on-off, tile-entities-power-trigger-lifecycle."
+  },
+  {
+    "file": "docs/gameplay/vehicles-drones-turrets.md",
+    "verdict": "machine",
+    "machine": "vehicles-drones-turrets-autoturret",
+    "reason": "Owns state machine vehicles-drones-turrets-autoturret, vehicles-drones-turrets-drone-state-machine, vehicles-drones-turrets-vehicle-mount-drive."
+  },
+  {
+    "file": "docs/gameplay/weather-environment.md",
+    "verdict": "machine",
+    "machine": "weather-environment-storm-lifecycle",
+    "reason": "Owns state machine weather-environment-storm-lifecycle."
+  }
+]

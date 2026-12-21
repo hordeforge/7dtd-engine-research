@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 552 586" width="552" height="586" role="img" aria-labelledby="t d" data-machine="weather-environment-storm-lifecycle" data-body="0 74 552 512">
+<title id="t">Per-biome storm state machine</title><desc id="d">BiomeWeather.ServerTimeUpdate schedules the next storm off GameRandom, switches to the stormbuild weather during Building, enters Storming when the build window elapses, and resets to Clear after stormWorldTime plus stormDuration; StormFrequency zero disables storms by pinning stormWorldTime to int.MaxValue.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="552" height="586" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · gameplay · 4 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">Per-biome storm state machine</text>
+<line class="fa-rule" x1="24" y1="66" x2="528" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M493.0,312.0 C493.0,312.0 493.0,334.0 493.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M493.0,312.0 C493.0,312.0 493.0,334.0 493.0,356.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M476.0,400.0 C476.0,400.0 350.0,422.0 224.0,444.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M476.0,400.0 C476.0,400.0 350.0,422.0 224.0,444.0"/>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M185.0,444.0 C185.0,422.0 185.0,378.0 185.0,349.5 C185.0,321.0 185.0,308.0 185.0,295.0 C185.0,282.0 185.0,269.0 185.0,247.8 C185.0,226.7 185.0,197.3 185.0,176.2 C185.0,155.0 185.0,142.0 185.0,125.8 C185.0,109.5 185.0,90.0 185.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M185.0,444.0 C185.0,422.0 185.0,378.0 185.0,349.5 C185.0,321.0 185.0,308.0 185.0,295.0 C185.0,282.0 185.0,269.0 185.0,247.8 C185.0,226.7 185.0,197.3 185.0,176.2 C185.0,155.0 185.0,142.0 185.0,125.8 C185.0,109.5 185.0,90.0 185.0,68.0"/>
+<rect class="fa-lbg" x="117.0" y="195.0" width="135" height="34" rx="4"/>
+<text class="fa-ev" x="184.5" y="209.0" text-anchor="middle">storm-time-reached</text>
+<text class="fa-ac" x="184.5" y="223.0" text-anchor="middle">/ stormState = 1</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M148.0,38.7 C138.0,38.7 135.0,42.3 135.0,46.0 C135.0,49.7 138.0,53.3 148.0,53.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M148.0,38.7 C138.0,38.7 135.0,42.3 135.0,46.0 C135.0,49.7 138.0,53.3 148.0,53.3"/>
+<rect class="fa-lbg" x="24.0" y="36.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="78.0" y="50.0" text-anchor="middle">countdown-tick</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M222.0,68.0 C282.0,90.0 282.0,101.0 282.0,109.3 C282.0,117.7 282.0,123.3 282.0,129.0 C282.0,134.7 282.0,140.3 282.0,148.7 C282.0,157.0 282.0,168.0 338.0,190.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M222.0,68.0 C282.0,90.0 282.0,101.0 282.0,109.3 C282.0,117.7 282.0,123.3 282.0,129.0 C282.0,134.7 282.0,140.3 282.0,148.7 C282.0,157.0 282.0,168.0 338.0,190.0"/>
+<rect class="fa-lbg" x="208.0" y="112.0" width="148" height="34" rx="4"/>
+<text class="fa-ev" x="282.0" y="126.0" text-anchor="middle">build-window-elapsed</text>
+<text class="fa-ac" x="282.0" y="140.0" text-anchor="middle">/ stormState = 2</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M338.0,234.0 C338.0,256.0 338.0,270.0 338.0,281.7 C338.0,293.3 338.0,302.7 338.0,312.8 C338.0,323.0 338.0,334.0 459.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M338.0,234.0 C338.0,256.0 338.0,270.0 338.0,281.7 C338.0,293.3 338.0,302.7 338.0,312.8 C338.0,323.0 338.0,334.0 459.0,356.0"/>
+<rect class="fa-lbg" x="257.0" y="278.0" width="161" height="34" rx="4"/>
+<text class="fa-ev" x="337.5" y="292.0" text-anchor="middle">storm-duration-elapsed</text>
+<text class="fa-ac" x="337.5" y="306.0" text-anchor="middle">/ stormState = 0</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M424.0,370.7 C414.0,370.7 411.0,374.3 411.0,378.0 C411.0,381.7 414.0,385.3 424.0,385.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M424.0,370.7 C414.0,370.7 411.0,374.3 411.0,378.0 C411.0,381.7 414.0,385.3 424.0,385.3"/>
+<rect class="fa-lbg" x="208.0" y="361.0" width="200" height="34" rx="4"/>
+<text class="fa-ev" x="308.0" y="375.0" text-anchor="middle">storms-disabled</text>
+<text class="fa-ac" x="308.0" y="389.0" text-anchor="middle">/ stormWorldTime = 2147483647</text>
+</g>
+<circle class="fa-dot" cx="493" cy="304" r="6"/>
+<g class="fa-state fa-initial" data-id="clear">
+<rect x="424" y="356" width="104" height="44" rx="22"/>
+<text x="476" y="383" text-anchor="middle">Clear</text>
+</g>
+<g class="fa-state" data-id="scheduled">
+<rect x="145" y="444" width="119" height="44" rx="22"/>
+<text x="204.5" y="471" text-anchor="middle">Scheduled</text>
+</g>
+<g class="fa-state" data-id="building">
+<rect x="148" y="24" width="111" height="44" rx="22"/>
+<text x="203.5" y="51" text-anchor="middle">Building</text>
+</g>
+<g class="fa-state" data-id="storming">
+<rect x="282" y="190" width="111" height="44" rx="22"/>
+<text x="337.5" y="217" text-anchor="middle">Storming</text>
+</g>
+</g></svg>

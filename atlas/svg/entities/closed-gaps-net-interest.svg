@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1155 455" width="1155" height="455" role="img" aria-labelledby="t d" data-machine="closed-gaps-net-interest" data-body="0 74 1155 381">
+<title id="t">Net interest package selection</title><desc id="d">NetEntityDistributionEntry.updatePlayerList selects one replication package per tracked entity from encoded position and motion deltas, branching from delta evaluation to teleport, absolute pos/rot, relative movement, or velocity.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1155" height="455" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 2 · entities · 7 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">Net interest package selection</text>
+<line class="fa-rule" x1="24" y1="66" x2="1131" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,124.0 C40.0,124.0 62.0,124.0 84.0,124.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,124.0 C40.0,124.0 62.0,124.0 84.0,124.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M242.0,111.0 C271.0,85.0 285.5,85.0 303.4,85.0 C321.3,85.0 342.7,85.0 364.0,85.0 C385.3,85.0 406.7,85.0 422.8,85.0 C439.0,85.0 450.0,85.0 472.0,46.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M242.0,111.0 C271.0,85.0 285.5,85.0 303.4,85.0 C321.3,85.0 342.7,85.0 364.0,85.0 C385.3,85.0 406.7,85.0 422.8,85.0 C439.0,85.0 450.0,85.0 472.0,46.0"/>
+<rect class="fa-lbg" x="300.0" y="74.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="364.0" y="88.0" text-anchor="middle">delta-outside-256</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M242.0,128.0 C271.0,155.0 285.5,155.0 303.4,155.0 C321.3,155.0 342.7,155.0 364.0,155.0 C385.3,155.0 406.7,155.0 422.8,155.0 C439.0,155.0 450.0,155.0 472.0,194.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M242.0,128.0 C271.0,155.0 285.5,155.0 303.4,155.0 C321.3,155.0 342.7,155.0 364.0,155.0 C385.3,155.0 406.7,155.0 422.8,155.0 C439.0,155.0 450.0,155.0 472.0,194.0"/>
+<rect class="fa-lbg" x="300.0" y="144.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="364.0" y="158.0" text-anchor="middle">delta-outside-128</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M242.0,120.0 C271.0,120.0 315.8,120.0 360.5,120.0 C405.3,120.0 450.0,120.0 472.0,120.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M242.0,120.0 C271.0,120.0 315.8,120.0 360.5,120.0 C405.3,120.0 450.0,120.0 472.0,120.0"/>
+<rect class="fa-lbg" x="323.5" y="109.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="364.0" y="123.0" text-anchor="middle">small-move</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M242.0,137.0 C271.0,190.0 285.5,190.0 303.4,190.0 C321.3,190.0 342.7,190.0 364.0,190.0 C385.3,190.0 406.7,190.0 422.8,190.0 C439.0,190.0 450.0,190.0 534.7,268.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M242.0,137.0 C271.0,190.0 285.5,190.0 303.4,190.0 C321.3,190.0 342.7,190.0 364.0,190.0 C385.3,190.0 406.7,190.0 422.8,190.0 C439.0,190.0 450.0,190.0 534.7,268.0"/>
+<rect class="fa-lbg" x="316.5" y="179.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="364.0" y="193.0" text-anchor="middle">check-motion</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M676.7,261.0 C730.0,261.0 781.3,261.0 832.5,261.0 C883.8,261.0 935.0,261.0 957.0,261.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M676.7,261.0 C730.0,261.0 781.3,261.0 832.5,261.0 C883.8,261.0 935.0,261.0 957.0,261.0"/>
+<rect class="fa-lbg" x="752.0" y="250.0" width="161" height="20" rx="4"/>
+<text class="fa-ev" x="832.5" y="264.0" text-anchor="middle">motion-above-threshold</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M676.7,275.0 C730.0,296.0 741.0,296.0 759.9,296.0 C778.8,296.0 805.7,296.0 832.5,296.0 C859.3,296.0 886.2,296.0 905.1,296.0 C924.0,296.0 935.0,296.0 957.0,335.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M676.7,275.0 C730.0,296.0 741.0,296.0 759.9,296.0 C778.8,296.0 805.7,296.0 832.5,296.0 C859.3,296.0 886.2,296.0 905.1,296.0 C924.0,296.0 935.0,296.0 957.0,335.0"/>
+<rect class="fa-lbg" x="808.5" y="285.0" width="48" height="20" rx="4"/>
+<text class="fa-ev" x="832.5" y="299.0" text-anchor="middle">quiet</text>
+</g>
+<circle class="fa-dot" cx="32" cy="124" r="6"/>
+<g class="fa-state fa-initial" data-id="eval-delta">
+<rect x="84" y="102" width="158" height="44" rx="22"/>
+<text x="163" y="129" text-anchor="middle">Evaluate delta</text>
+</g>
+<g class="fa-state fa-final" data-id="teleport">
+<rect x="472" y="24" width="174" height="44" rx="22"/>
+<rect class="fa-inner" x="475.5" y="27.5" width="167" height="37" rx="18.5"/>
+<text x="559" y="51" text-anchor="middle">Teleport package</text>
+</g>
+<g class="fa-state fa-final" data-id="pos-and-rot">
+<rect x="472" y="172" width="205" height="44" rx="22"/>
+<rect class="fa-inner" x="475.5" y="175.5" width="198" height="37" rx="18.5"/>
+<text x="574.5" y="199" text-anchor="middle">Absolute pos and rot</text>
+</g>
+<g class="fa-state fa-final" data-id="rel-or-rot">
+<rect x="472" y="98" width="236" height="44" rx="22"/>
+<rect class="fa-inner" x="475.5" y="101.5" width="229" height="37" rx="18.5"/>
+<text x="590" y="125" text-anchor="middle">Relative pos or rotation</text>
+</g>
+<g class="fa-state" data-id="maybe-velocity">
+<rect x="534.6666666666667" y="246" width="142" height="44" rx="22"/>
+<text x="605.6666666666667" y="273" text-anchor="middle">Check motion</text>
+</g>
+<g class="fa-state fa-final" data-id="velocity">
+<rect x="957" y="239" width="174" height="44" rx="22"/>
+<rect class="fa-inner" x="960.5" y="242.5" width="167" height="37" rx="18.5"/>
+<text x="1044" y="266" text-anchor="middle">Velocity package</text>
+</g>
+<g class="fa-state fa-final" data-id="no-vel">
+<rect x="957" y="313" width="135" height="44" rx="22"/>
+<rect class="fa-inner" x="960.5" y="316.5" width="128" height="37" rx="18.5"/>
+<text x="1024.5" y="340" text-anchor="middle">No velocity</text>
+</g>
+</g></svg>

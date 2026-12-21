@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 622" width="520" height="622" role="img" aria-labelledby="t d" data-machine="server-lifecycle-rounds" data-body="0 74 520 548">
+<title id="t">Game state day and blood moon cycle</title><desc id="d">The GameStateManager world clock alternates day and night, and on a blood moon day enters the blood moon day and night states before returning to day on the next dawn and round advance.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="622" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · admin · 4 states · 5 transitions</text>
+<text class="fa-title" x="24" y="53">Game state day and blood moon cycle</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(61.5,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M281.0,284.0 C281.0,284.0 274.1,306.0 212.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M281.0,284.0 C281.0,284.0 274.1,306.0 212.0,328.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M169.0,372.0 C169.0,394.0 169.0,410.0 169.0,426.0 C169.0,442.0 169.0,458.0 169.0,480.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M169.0,372.0 C169.0,394.0 169.0,410.0 169.0,426.0 C169.0,442.0 169.0,458.0 169.0,480.0"/>
+<rect class="fa-lbg" x="148.0" y="416.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="168.5" y="430.0" text-anchor="middle">dusk</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M203.0,480.0 C224.0,458.0 224.0,447.0 224.0,439.8 C224.0,432.7 224.0,429.3 224.0,426.0 C224.0,422.7 224.0,419.3 224.0,412.2 C224.0,405.0 224.0,394.0 203.0,372.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M203.0,480.0 C224.0,458.0 224.0,447.0 224.0,439.8 C224.0,432.7 224.0,429.3 224.0,426.0 C224.0,422.7 224.0,419.3 224.0,412.2 C224.0,405.0 224.0,394.0 203.0,372.0"/>
+<rect class="fa-lbg" x="203.0" y="416.0" width="41" height="20" rx="4"/>
+<text class="fa-ev" x="223.5" y="430.0" text-anchor="middle">dawn</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M160.0,328.0 C105.0,306.0 105.0,295.0 105.0,286.0 C105.0,277.0 105.0,270.0 105.0,263.0 C105.0,256.0 105.0,249.0 105.0,230.8 C105.0,212.7 105.0,183.3 105.0,163.3 C105.0,143.3 105.0,132.7 105.0,119.3 C105.0,106.0 105.0,90.0 105.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M160.0,328.0 C105.0,306.0 105.0,295.0 105.0,286.0 C105.0,277.0 105.0,270.0 105.0,263.0 C105.0,256.0 105.0,249.0 105.0,230.8 C105.0,212.7 105.0,183.3 105.0,163.3 C105.0,143.3 105.0,132.7 105.0,119.3 C105.0,106.0 105.0,90.0 105.0,68.0"/>
+<rect class="fa-lbg" x="24.0" y="188.0" width="161" height="20" rx="4"/>
+<text class="fa-ev" x="104.5" y="202.0" text-anchor="middle">blood-moon-day-reached</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M153.0,68.0 C186.0,90.0 186.0,101.0 186.0,108.2 C186.0,115.3 186.0,118.7 186.0,122.0 C186.0,125.3 186.0,128.7 186.0,135.8 C186.0,143.0 186.0,154.0 294.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M153.0,68.0 C186.0,90.0 186.0,101.0 186.0,108.2 C186.0,115.3 186.0,118.7 186.0,122.0 C186.0,125.3 186.0,128.7 186.0,135.8 C186.0,143.0 186.0,154.0 294.0,176.0"/>
+<rect class="fa-lbg" x="128.0" y="112.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="185.5" y="126.0" text-anchor="middle">blood-moon-dusk</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M294.0,220.0 C186.0,242.0 186.0,253.0 186.0,262.0 C186.0,271.0 186.0,278.0 186.0,286.7 C186.0,295.5 186.0,306.0 186.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M294.0,220.0 C186.0,242.0 186.0,253.0 186.0,262.0 C186.0,271.0 186.0,278.0 186.0,286.7 C186.0,295.5 186.0,306.0 186.0,328.0"/>
+<rect class="fa-lbg" x="128.0" y="264.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="185.5" y="278.0" text-anchor="middle">blood-moon-dawn</text>
+</g>
+<circle class="fa-dot" cx="281" cy="276" r="6"/>
+<g class="fa-state fa-initial" data-id="day">
+<rect x="134" y="328" width="104" height="44" rx="22"/>
+<text x="186" y="355" text-anchor="middle">Day</text>
+</g>
+<g class="fa-state" data-id="night">
+<rect x="134" y="480" width="104" height="44" rx="22"/>
+<text x="186" y="507" text-anchor="middle">Night</text>
+</g>
+<g class="fa-state" data-id="blood-moon-day">
+<rect x="58" y="24" width="142" height="44" rx="22"/>
+<text x="129" y="51" text-anchor="middle">BloodMoonDay</text>
+</g>
+<g class="fa-state" data-id="blood-moon-night">
+<rect x="215" y="176" width="158" height="44" rx="22"/>
+<text x="294" y="203" text-anchor="middle">BloodMoonNight</text>
+</g>
+</g></svg>

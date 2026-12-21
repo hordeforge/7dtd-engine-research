@@ -1,0 +1,20 @@
+[
+  {
+    "file": "docs/social/chat.md",
+    "verdict": "machine",
+    "machine": "chat-server-routing",
+    "reason": "Owns state machine chat-server-routing, social-overview."
+  },
+  {
+    "file": "docs/social/parties-factions.md",
+    "verdict": "machine",
+    "machine": "parties-factions-ally-handshake",
+    "reason": "Owns state machine parties-factions-ally-handshake, parties-factions-faction-relationship, parties-factions-membership-lifecycle."
+  },
+  {
+    "file": "docs/social/twitch-integration.md",
+    "verdict": "machine",
+    "machine": "twitch-integration-voting",
+    "reason": "Owns state machine twitch-integration-voting."
+  }
+]

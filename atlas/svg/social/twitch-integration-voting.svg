@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 946" width="520" height="946" role="img" aria-labelledby="t d" data-machine="twitch-integration-voting" data-body="0 74 520 872">
+<title id="t">Twitch voting and action execution</title><desc id="d">For voting integrations the server schedules a vote window, viewers vote through the streamer client, the winning TwitchAction is executed through GameEventManager.HandleAction, its effect runs on the server, and a cooldown gate returns to idle. A direct non-vote redemption skips the vote phases and goes straight to execution.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="946" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · social · 7 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Twitch voting and action execution</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(85.5,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M148.0,40.0 C148.0,40.0 148.0,62.0 148.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M148.0,40.0 C148.0,40.0 148.0,62.0 148.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M174.0,128.0 C222.0,150.0 222.0,161.0 222.0,168.2 C222.0,175.3 222.0,178.7 222.0,182.0 C222.0,185.3 222.0,188.7 222.0,195.8 C222.0,203.0 222.0,214.0 231.0,236.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M174.0,128.0 C222.0,150.0 222.0,161.0 222.0,168.2 C222.0,175.3 222.0,178.7 222.0,182.0 C222.0,185.3 222.0,188.7 222.0,195.8 C222.0,203.0 222.0,214.0 231.0,236.0"/>
+<rect class="fa-lbg" x="171.0" y="172.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="221.5" y="186.0" text-anchor="middle">schedule-vote</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M231.0,280.0 C270.0,302.0 270.0,313.0 270.0,322.0 C270.0,331.0 270.0,338.0 270.0,346.7 C270.0,355.5 270.0,366.0 270.0,388.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M231.0,280.0 C270.0,302.0 270.0,313.0 270.0,322.0 C270.0,331.0 270.0,338.0 270.0,346.7 C270.0,355.5 270.0,366.0 270.0,388.0"/>
+<rect class="fa-lbg" x="226.0" y="324.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="270.0" y="338.0" text-anchor="middle">viewer-vote</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M270.0,432.0 C270.0,454.0 270.0,470.0 270.0,486.0 C270.0,502.0 270.0,518.0 270.0,540.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M270.0,432.0 C270.0,454.0 270.0,470.0 270.0,486.0 C270.0,502.0 270.0,518.0 270.0,540.0"/>
+<rect class="fa-lbg" x="219.0" y="476.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="269.5" y="490.0" text-anchor="middle">window-closes</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M270.0,584.0 C270.0,584.0 261.2,606.0 182.0,628.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M270.0,584.0 C270.0,584.0 261.2,606.0 182.0,628.0"/>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M165.0,672.0 C165.0,672.0 150.5,694.0 136.0,716.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M165.0,672.0 C165.0,672.0 150.5,694.0 136.0,716.0"/>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M136.0,760.0 C136.0,760.0 132.2,782.0 98.0,804.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M136.0,760.0 C136.0,760.0 132.2,782.0 98.0,804.0"/>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M61.0,804.0 C61.0,782.0 61.0,738.0 61.0,708.7 C61.0,679.3 61.0,664.7 61.0,650.0 C61.0,635.3 61.0,620.7 61.0,598.7 C61.0,576.7 61.0,547.3 61.0,527.3 C61.0,507.3 61.0,496.7 61.0,486.0 C61.0,475.3 61.0,464.7 61.0,444.7 C61.0,424.7 61.0,395.3 61.0,375.3 C61.0,355.3 61.0,344.7 61.0,334.0 C61.0,323.3 61.0,312.7 61.0,292.7 C61.0,272.7 61.0,243.3 61.0,225.2 C61.0,207.0 61.0,200.0 61.0,193.0 C61.0,186.0 61.0,179.0 61.0,170.0 C61.0,161.0 61.0,150.0 122.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M61.0,804.0 C61.0,782.0 61.0,738.0 61.0,708.7 C61.0,679.3 61.0,664.7 61.0,650.0 C61.0,635.3 61.0,620.7 61.0,598.7 C61.0,576.7 61.0,547.3 61.0,527.3 C61.0,507.3 61.0,496.7 61.0,486.0 C61.0,475.3 61.0,464.7 61.0,444.7 C61.0,424.7 61.0,395.3 61.0,375.3 C61.0,355.3 61.0,344.7 61.0,334.0 C61.0,323.3 61.0,312.7 61.0,292.7 C61.0,272.7 61.0,243.3 61.0,225.2 C61.0,207.0 61.0,200.0 61.0,193.0 C61.0,186.0 61.0,179.0 61.0,170.0 C61.0,161.0 61.0,150.0 122.0,128.0"/>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M148.0,128.0 C148.0,150.0 148.0,166.0 148.0,179.3 C148.0,192.7 148.0,203.3 148.0,223.3 C148.0,243.3 148.0,272.7 148.0,292.7 C148.0,312.7 148.0,323.3 148.0,334.0 C148.0,344.7 148.0,355.3 148.0,375.3 C148.0,395.3 148.0,424.7 148.0,444.7 C148.0,464.7 148.0,475.3 148.0,486.0 C148.0,496.7 148.0,507.3 148.0,534.7 C148.0,562.0 148.0,606.0 148.0,628.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M148.0,128.0 C148.0,150.0 148.0,166.0 148.0,179.3 C148.0,192.7 148.0,203.3 148.0,223.3 C148.0,243.3 148.0,272.7 148.0,292.7 C148.0,312.7 148.0,323.3 148.0,334.0 C148.0,344.7 148.0,355.3 148.0,375.3 C148.0,395.3 148.0,424.7 148.0,444.7 C148.0,464.7 148.0,475.3 148.0,486.0 C148.0,496.7 148.0,507.3 148.0,534.7 C148.0,562.0 148.0,606.0 148.0,628.0"/>
+<rect class="fa-lbg" x="84.0" y="324.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="148.0" y="338.0" text-anchor="middle">direct-redemption</text>
+</g>
+<circle class="fa-dot" cx="148" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="96" y="84" width="104" height="44" rx="22"/>
+<text x="148" y="111" text-anchor="middle">Idle</text>
+</g>
+<g class="fa-state" data-id="scheduled">
+<rect x="171" y="236" width="119" height="44" rx="22"/>
+<text x="230.5" y="263" text-anchor="middle">Scheduled</text>
+</g>
+<g class="fa-state" data-id="voting">
+<rect x="218" y="388" width="104" height="44" rx="22"/>
+<text x="270" y="415" text-anchor="middle">Voting</text>
+</g>
+<g class="fa-state" data-id="resolved">
+<rect x="214" y="540" width="111" height="44" rx="22"/>
+<text x="269.5" y="567" text-anchor="middle">Resolved</text>
+</g>
+<g class="fa-state" data-id="execute">
+<rect x="113" y="628" width="104" height="44" rx="22"/>
+<text x="165" y="655" text-anchor="middle">Execute</text>
+</g>
+<g class="fa-state" data-id="effect">
+<rect x="84" y="716" width="104" height="44" rx="22"/>
+<text x="136" y="743" text-anchor="middle">Effect</text>
+</g>
+<g class="fa-state" data-id="cooldown">
+<rect x="24" y="804" width="111" height="44" rx="22"/>
+<text x="79.5" y="831" text-anchor="middle">Cooldown</text>
+</g>
+</g></svg>

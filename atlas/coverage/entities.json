@@ -1,0 +1,53 @@
+[
+  {
+    "file": "docs/entities/aidirector.md",
+    "verdict": "stateless",
+    "reason": "AIDirector component type catalog; no state diagram machine."
+  },
+  {
+    "file": "docs/entities/closed-gaps.md",
+    "verdict": "machine",
+    "machine": "closed-gaps-net-interest",
+    "reason": "Owns state machine closed-gaps-net-interest, entities-overview."
+  },
+  {
+    "file": "docs/entities/entity-ai.md",
+    "verdict": "machine",
+    "machine": "entity-ai-path-request",
+    "reason": "Owns state machine entity-ai-path-request, entity-ai-update-chain."
+  },
+  {
+    "file": "docs/entities/entity-movement.md",
+    "verdict": "stateless",
+    "reason": "Movement chain and physics surface narrative; no modeled state machine."
+  },
+  {
+    "file": "docs/entities/entity-stats.md",
+    "verdict": "machine",
+    "machine": "entity-stats-survival-loop",
+    "reason": "Owns state machine entity-stats-survival-loop."
+  },
+  {
+    "file": "docs/entities/physics-bodies.md",
+    "verdict": "stateless",
+    "reason": "Ragdoll collider layout file notes; no state machine."
+  },
+  {
+    "file": "docs/entities/raycast-pathing.md",
+    "verdict": "machine",
+    "machine": "raycast-pathing-drone-state",
+    "reason": "Owns state machine raycast-pathing-drone-state."
+  },
+  {
+    "file": "docs/entities/stealth-smell.md",
+    "verdict": "machine",
+    "machine": "stealth-smell-smell-attraction",
+    "reason": "Owns state machine stealth-smell-smell-attraction, stealth-smell-stealth-detection."
+  },
+  {
+    "file": "docs/entities/uai.md",
+    "verdict": "machine",
+    "machine": "uai-choose-action",
+    "reason": "Owns state machine uai-choose-action, uai-task-lifecycle."
+  }
+]

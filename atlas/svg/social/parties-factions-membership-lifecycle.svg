@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1045 540" width="1045" height="540" role="img" aria-labelledby="t d" data-machine="parties-factions-membership-lifecycle" data-body="0 74 1045 466">
+<title id="t">Party membership lifecycle</title><desc id="d">A player moves between no party, invited, member, and leader through PartyActions commands handled on the server. Accepting an invite or auto-joining creates or adds to a party, leaving, kicking, or disconnecting removes the player, and removing the second-to-last member leaves a lone member who triggers the party disband.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1045" height="540" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · social · 5 states · 10 transitions</text>
+<text class="fa-title" x="24" y="53">Party membership lifecycle</text>
+<line class="fa-rule" x1="24" y1="66" x2="1021" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M822.0,174.0 C822.0,174.0 795.2,210.0 554.0,246.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M822.0,174.0 C822.0,174.0 795.2,210.0 554.0,246.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M502.0,290.0 C427.0,312.0 427.0,323.0 427.0,332.0 C427.0,341.0 427.0,348.0 427.0,356.7 C427.0,365.5 427.0,376.0 427.0,398.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M502.0,290.0 C427.0,312.0 427.0,323.0 427.0,332.0 C427.0,341.0 427.0,348.0 427.0,356.7 C427.0,365.5 427.0,376.0 427.0,398.0"/>
+<rect class="fa-lbg" x="383.0" y="334.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="427.0" y="348.0" text-anchor="middle">send-invite</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M401.0,398.0 C75.0,376.0 75.0,365.0 75.0,356.0 C75.0,347.0 75.0,340.0 75.0,333.0 C75.0,326.0 75.0,319.0 75.0,298.5 C75.0,278.0 75.0,244.0 75.0,222.3 C75.0,200.7 75.0,191.3 75.0,182.0 C75.0,172.7 75.0,163.3 75.0,147.9 C75.0,132.5 75.0,111.0 353.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M401.0,398.0 C75.0,376.0 75.0,365.0 75.0,356.0 C75.0,347.0 75.0,340.0 75.0,333.0 C75.0,326.0 75.0,319.0 75.0,298.5 C75.0,278.0 75.0,244.0 75.0,222.3 C75.0,200.7 75.0,191.3 75.0,182.0 C75.0,172.7 75.0,163.3 75.0,147.9 C75.0,132.5 75.0,111.0 353.0,68.0"/>
+<rect class="fa-lbg" x="24.0" y="258.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="74.5" y="272.0" text-anchor="middle">accept-invite</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M484.0,246.0 C387.0,210.0 387.0,192.0 387.0,177.7 C387.0,163.5 387.0,153.0 387.0,139.9 C387.0,126.8 387.0,111.0 387.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M484.0,246.0 C387.0,210.0 387.0,192.0 387.0,177.7 C387.0,163.5 387.0,153.0 387.0,139.9 C387.0,126.8 387.0,111.0 387.0,68.0"/>
+<rect class="fa-lbg" x="329.0" y="154.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="386.5" y="168.0" text-anchor="middle">join-auto-party</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M453.0,398.0 C536.0,376.0 536.0,365.0 536.0,356.0 C536.0,347.0 536.0,340.0 536.0,331.3 C536.0,322.5 536.0,312.0 536.0,290.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453.0,398.0 C536.0,376.0 536.0,365.0 536.0,356.0 C536.0,347.0 536.0,340.0 536.0,331.3 C536.0,322.5 536.0,312.0 536.0,290.0"/>
+<rect class="fa-lbg" x="485.0" y="334.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="535.5" y="348.0" text-anchor="middle">invite-lapsed</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M364.0,68.0 C142.0,111.0 142.0,132.5 142.0,144.9 C142.0,157.3 142.0,160.7 142.0,164.0 C142.0,167.3 142.0,170.7 142.0,181.3 C142.0,192.0 142.0,210.0 224.0,246.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M364.0,68.0 C142.0,111.0 142.0,132.5 142.0,144.9 C142.0,157.3 142.0,160.7 142.0,164.0 C142.0,167.3 142.0,170.7 142.0,181.3 C142.0,192.0 142.0,210.0 224.0,246.0"/>
+<rect class="fa-lbg" x="98.0" y="154.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="142.0" y="168.0" text-anchor="middle">change-lead</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M258.0,246.0 C258.0,210.0 258.0,196.0 258.0,184.3 C258.0,172.7 258.0,163.3 258.0,147.9 C258.0,132.5 258.0,111.0 376.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M258.0,246.0 C258.0,210.0 258.0,196.0 258.0,184.3 C258.0,172.7 258.0,163.3 258.0,147.9 C258.0,132.5 258.0,111.0 376.0,68.0"/>
+<rect class="fa-lbg" x="200.0" y="154.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="257.5" y="168.0" text-anchor="middle">lead-reassigned</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M399.0,68.0 C502.0,111.0 502.0,132.5 502.0,147.9 C502.0,163.3 502.0,172.7 502.0,184.3 C502.0,196.0 502.0,210.0 502.0,246.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M399.0,68.0 C502.0,111.0 502.0,132.5 502.0,147.9 C502.0,163.3 502.0,172.7 502.0,184.3 C502.0,196.0 502.0,210.0 502.0,246.0"/>
+<rect class="fa-lbg" x="458.0" y="154.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="502.0" y="168.0" text-anchor="middle">leave-party</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M410.0,68.0 C618.0,111.0 618.0,132.5 618.0,144.9 C618.0,157.3 618.0,160.7 618.0,164.0 C618.0,167.3 618.0,170.7 618.0,181.3 C618.0,192.0 618.0,210.0 519.0,246.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M410.0,68.0 C618.0,111.0 618.0,132.5 618.0,144.9 C618.0,157.3 618.0,160.7 618.0,164.0 C618.0,167.3 618.0,170.7 618.0,181.3 C618.0,192.0 618.0,210.0 519.0,246.0"/>
+<rect class="fa-lbg" x="560.0" y="154.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="617.5" y="168.0" text-anchor="middle">kick-from-party</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M422.0,68.0 C737.0,111.0 737.0,132.5 737.0,144.9 C737.0,157.3 737.0,160.7 737.0,164.0 C737.0,167.3 737.0,170.7 737.0,181.3 C737.0,192.0 737.0,210.0 536.0,246.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M422.0,68.0 C737.0,111.0 737.0,132.5 737.0,144.9 C737.0,157.3 737.0,160.7 737.0,164.0 C737.0,167.3 737.0,170.7 737.0,181.3 C737.0,192.0 737.0,210.0 536.0,246.0"/>
+<rect class="fa-lbg" x="689.0" y="154.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="736.5" y="168.0" text-anchor="middle">disconnected</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M433.0,68.0 C941.0,111.0 941.0,132.5 941.0,147.9 C941.0,163.3 941.0,172.7 941.0,184.3 C941.0,196.0 941.0,210.0 941.0,246.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M433.0,68.0 C941.0,111.0 941.0,132.5 941.0,147.9 C941.0,163.3 941.0,172.7 941.0,184.3 C941.0,196.0 941.0,210.0 941.0,246.0"/>
+<rect class="fa-lbg" x="860.0" y="154.0" width="161" height="20" rx="4"/>
+<text class="fa-ev" x="940.5" y="168.0" text-anchor="middle">second-to-last-removed</text>
+</g>
+<circle class="fa-dot" cx="822" cy="166" r="6"/>
+<g class="fa-state fa-initial" data-id="no-party">
+<rect x="467" y="246" width="104" height="44" rx="22"/>
+<text x="519" y="273" text-anchor="middle">NoParty</text>
+</g>
+<g class="fa-state" data-id="invited">
+<rect x="375" y="398" width="104" height="44" rx="22"/>
+<text x="427" y="425" text-anchor="middle">Invited</text>
+</g>
+<g class="fa-state" data-id="member">
+<rect x="341" y="24" width="104" height="44" rx="22"/>
+<text x="393" y="51" text-anchor="middle">Member</text>
+</g>
+<g class="fa-state" data-id="leader">
+<rect x="189" y="246" width="104" height="44" rx="22"/>
+<text x="241" y="273" text-anchor="middle">Leader</text>
+</g>
+<g class="fa-state fa-final" data-id="disbanded">
+<rect x="881" y="246" width="119" height="44" rx="22"/>
+<rect class="fa-inner" x="884.5" y="249.5" width="112" height="37" rx="18.5"/>
+<text x="940.5" y="273" text-anchor="middle">Disbanded</text>
+</g>
+</g></svg>

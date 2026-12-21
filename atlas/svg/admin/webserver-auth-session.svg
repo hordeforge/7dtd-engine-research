@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 901 650" width="901" height="650" role="img" aria-labelledby="t d" data-machine="webserver-auth-session" data-body="0 74 901 576">
+<title id="t">Web authentication and session</title><desc id="d">Web requests are handled anonymously or through userpass, Steam OpenID or userId login routes, create an authenticated session with a sid cookie and matching IP, and drop back to anonymous on logout or sid or IP mismatch.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="901" height="650" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Protocol · level 2 · admin · 6 states · 13 transitions</text>
+<text class="fa-title" x="24" y="53">Web authentication and session</text>
+<line class="fa-rule" x1="24" y1="66" x2="877" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M209.0,284.0 C209.0,284.0 236.1,320.0 480.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209.0,284.0 C209.0,284.0 236.1,320.0 480.0,356.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M446.0,370.7 C436.0,370.7 433.0,374.3 433.0,378.0 C433.0,381.7 436.0,385.3 446.0,385.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M446.0,370.7 C436.0,370.7 433.0,374.3 433.0,378.0 C433.0,381.7 436.0,385.3 446.0,385.3"/>
+<rect class="fa-lbg" x="369.0" y="368.0" width="61" height="20" rx="4"/>
+<text class="fa-ev" x="399.5" y="382.0" text-anchor="middle">request</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M463.0,356.0 C110.0,320.0 110.0,302.0 110.0,289.5 C110.0,277.0 110.0,270.0 110.0,263.0 C110.0,256.0 110.0,249.0 110.0,230.8 C110.0,212.7 110.0,183.3 110.0,165.2 C110.0,147.0 110.0,140.0 110.0,133.0 C110.0,126.0 110.0,119.0 110.0,110.0 C110.0,101.0 110.0,90.0 200.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M463.0,356.0 C110.0,320.0 110.0,302.0 110.0,289.5 C110.0,277.0 110.0,270.0 110.0,263.0 C110.0,256.0 110.0,249.0 110.0,230.8 C110.0,212.7 110.0,183.3 110.0,165.2 C110.0,147.0 110.0,140.0 110.0,133.0 C110.0,126.0 110.0,119.0 110.0,110.0 C110.0,101.0 110.0,90.0 200.0,68.0"/>
+<rect class="fa-lbg" x="56.0" y="188.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="110.0" y="202.0" text-anchor="middle">userpass-login</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M525.0,400.0 C525.0,422.0 525.0,438.0 525.0,454.0 C525.0,470.0 525.0,486.0 525.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M525.0,400.0 C525.0,422.0 525.0,438.0 525.0,454.0 C525.0,470.0 525.0,486.0 525.0,508.0"/>
+<rect class="fa-lbg" x="481.0" y="444.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="525.0" y="458.0" text-anchor="middle">steam-login</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M486.0,400.0 C420.0,422.0 420.0,433.0 420.0,440.2 C420.0,447.3 420.0,450.7 420.0,454.0 C420.0,457.3 420.0,460.7 420.0,467.8 C420.0,475.0 420.0,486.0 395.0,508.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M486.0,400.0 C420.0,422.0 420.0,433.0 420.0,440.2 C420.0,447.3 420.0,450.7 420.0,454.0 C420.0,457.3 420.0,460.7 420.0,467.8 C420.0,475.0 420.0,486.0 395.0,508.0"/>
+<rect class="fa-lbg" x="372.0" y="444.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="419.5" y="458.0" text-anchor="middle">userid-login</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M577.0,508.0 C830.0,486.0 830.0,475.0 830.0,466.0 C830.0,457.0 830.0,450.0 830.0,443.0 C830.0,436.0 830.0,429.0 830.0,408.5 C830.0,388.0 830.0,354.0 830.0,330.5 C830.0,307.0 830.0,294.0 830.0,281.0 C830.0,268.0 830.0,255.0 830.0,233.8 C830.0,212.7 830.0,183.3 830.0,165.2 C830.0,147.0 830.0,140.0 830.0,133.0 C830.0,126.0 830.0,119.0 830.0,110.0 C830.0,101.0 830.0,90.0 791.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M577.0,508.0 C830.0,486.0 830.0,475.0 830.0,466.0 C830.0,457.0 830.0,450.0 830.0,443.0 C830.0,436.0 830.0,429.0 830.0,408.5 C830.0,388.0 830.0,354.0 830.0,330.5 C830.0,307.0 830.0,294.0 830.0,281.0 C830.0,268.0 830.0,255.0 830.0,233.8 C830.0,212.7 830.0,183.3 830.0,165.2 C830.0,147.0 830.0,140.0 830.0,133.0 C830.0,126.0 830.0,119.0 830.0,110.0 C830.0,101.0 830.0,90.0 791.0,68.0"/>
+<rect class="fa-lbg" x="782.0" y="264.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="829.5" y="278.0" text-anchor="middle">steam-return</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M279.0,68.0 C316.0,90.0 316.0,101.0 316.0,108.2 C316.0,115.3 316.0,118.7 316.0,122.0 C316.0,125.3 316.0,128.7 316.0,135.8 C316.0,143.0 316.0,154.0 550.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M279.0,68.0 C316.0,90.0 316.0,101.0 316.0,108.2 C316.0,115.3 316.0,118.7 316.0,122.0 C316.0,125.3 316.0,128.7 316.0,135.8 C316.0,143.0 316.0,154.0 550.0,176.0"/>
+<rect class="fa-lbg" x="262.0" y="112.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="316.0" y="126.0" text-anchor="middle">credentials-ok</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M696.0,68.0 C675.0,90.0 675.0,101.0 675.0,108.2 C675.0,115.3 675.0,118.7 675.0,122.0 C675.0,125.3 675.0,128.7 675.0,135.8 C675.0,143.0 675.0,154.0 600.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M696.0,68.0 C675.0,90.0 675.0,101.0 675.0,108.2 C675.0,115.3 675.0,118.7 675.0,122.0 C675.0,125.3 675.0,128.7 675.0,135.8 C675.0,143.0 675.0,154.0 600.0,176.0"/>
+<rect class="fa-lbg" x="627.0" y="112.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="674.5" y="126.0" text-anchor="middle">openid-valid</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M347.0,508.0 C95.0,486.0 95.0,475.0 95.0,466.0 C95.0,457.0 95.0,450.0 95.0,443.0 C95.0,436.0 95.0,429.0 95.0,408.5 C95.0,388.0 95.0,354.0 95.0,332.3 C95.0,310.7 95.0,301.3 95.0,292.0 C95.0,282.7 95.0,273.3 95.0,263.2 C95.0,253.0 95.0,242.0 538.0,220.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M347.0,508.0 C95.0,486.0 95.0,475.0 95.0,466.0 C95.0,457.0 95.0,450.0 95.0,443.0 C95.0,436.0 95.0,429.0 95.0,408.5 C95.0,388.0 95.0,354.0 95.0,332.3 C95.0,310.7 95.0,301.3 95.0,292.0 C95.0,282.7 95.0,273.3 95.0,263.2 C95.0,253.0 95.0,242.0 538.0,220.0"/>
+<rect class="fa-lbg" x="24.0" y="368.0" width="141" height="20" rx="4"/>
+<text class="fa-ev" x="94.5" y="382.0" text-anchor="middle">identifier-accepted</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M239.0,68.0 C239.0,90.0 239.0,106.0 239.0,119.3 C239.0,132.7 239.0,143.3 239.0,163.3 C239.0,183.3 239.0,212.7 239.0,230.8 C239.0,249.0 239.0,256.0 239.0,263.0 C239.0,270.0 239.0,277.0 239.0,289.5 C239.0,302.0 239.0,320.0 497.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M239.0,68.0 C239.0,90.0 239.0,106.0 239.0,119.3 C239.0,132.7 239.0,143.3 239.0,163.3 C239.0,183.3 239.0,212.7 239.0,230.8 C239.0,249.0 239.0,256.0 239.0,263.0 C239.0,270.0 239.0,277.0 239.0,289.5 C239.0,302.0 239.0,320.0 497.0,356.0"/>
+<rect class="fa-lbg" x="178.0" y="188.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="238.5" y="202.0" text-anchor="middle">credentials-fail</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M744.0,68.0 C744.0,90.0 744.0,106.0 744.0,119.3 C744.0,132.7 744.0,143.3 744.0,163.3 C744.0,183.3 744.0,212.7 744.0,230.8 C744.0,249.0 744.0,256.0 744.0,263.0 C744.0,270.0 744.0,277.0 744.0,289.5 C744.0,302.0 744.0,320.0 548.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744.0,68.0 C744.0,90.0 744.0,106.0 744.0,119.3 C744.0,132.7 744.0,143.3 744.0,163.3 C744.0,183.3 744.0,212.7 744.0,230.8 C744.0,249.0 744.0,256.0 744.0,263.0 C744.0,270.0 744.0,277.0 744.0,289.5 C744.0,302.0 744.0,320.0 548.0,356.0"/>
+<rect class="fa-lbg" x="680.0" y="188.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="744.0" y="202.0" text-anchor="middle">assertion-invalid</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M500.0,190.7 C490.0,190.7 487.0,194.3 487.0,198.0 C487.0,201.7 490.0,205.3 500.0,205.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M500.0,190.7 C490.0,190.7 487.0,194.3 487.0,198.0 C487.0,201.7 490.0,205.3 500.0,205.3"/>
+<rect class="fa-lbg" x="329.0" y="188.0" width="155" height="20" rx="4"/>
+<text class="fa-ev" x="406.5" y="202.0" text-anchor="middle">valid-session-request</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M575.0,220.0 C514.0,242.0 514.0,253.0 514.0,263.2 C514.0,273.3 514.0,282.7 514.0,294.3 C514.0,306.0 514.0,320.0 514.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M575.0,220.0 C514.0,242.0 514.0,253.0 514.0,263.2 C514.0,273.3 514.0,282.7 514.0,294.3 C514.0,306.0 514.0,320.0 514.0,356.0"/>
+<rect class="fa-lbg" x="456.0" y="264.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="513.5" y="278.0" text-anchor="middle">sid-ip-mismatch</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M613.0,220.0 C613.0,242.0 613.0,252.5 613.0,261.3 C613.0,270.0 613.0,277.0 613.0,289.5 C613.0,302.0 613.0,320.0 531.0,356.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M613.0,220.0 C613.0,242.0 613.0,252.5 613.0,261.3 C613.0,270.0 613.0,277.0 613.0,289.5 C613.0,302.0 613.0,320.0 531.0,356.0"/>
+<rect class="fa-lbg" x="585.0" y="264.0" width="55" height="20" rx="4"/>
+<text class="fa-ev" x="612.5" y="278.0" text-anchor="middle">logout</text>
+</g>
+<circle class="fa-dot" cx="209" cy="276" r="6"/>
+<g class="fa-state fa-initial" data-id="anonymous">
+<rect x="446" y="356" width="119" height="44" rx="22"/>
+<text x="505.5" y="383" text-anchor="middle">Anonymous</text>
+</g>
+<g class="fa-state" data-id="user-pass">
+<rect x="160" y="24" width="158" height="44" rx="22"/>
+<text x="239" y="51" text-anchor="middle">UserPass login</text>
+</g>
+<g class="fa-state" data-id="steam-redirect">
+<rect x="472" y="508" width="158" height="44" rx="22"/>
+<text x="551" y="535" text-anchor="middle">Steam redirect</text>
+</g>
+<g class="fa-state" data-id="user-id">
+<rect x="300" y="508" width="142" height="44" rx="22"/>
+<text x="371" y="535" text-anchor="middle">UserId login</text>
+</g>
+<g class="fa-state" data-id="steam-verify">
+<rect x="649" y="24" width="189" height="44" rx="22"/>
+<text x="743.5" y="51" text-anchor="middle">Steam verification</text>
+</g>
+<g class="fa-state" data-id="authenticated">
+<rect x="500" y="176" width="150" height="44" rx="22"/>
+<text x="575" y="203" text-anchor="middle">Authenticated</text>
+</g>
+</g></svg>

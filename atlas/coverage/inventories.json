@@ -1,0 +1,127 @@
+[
+  {
+    "file": "docs/inventories/block-behaviors.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/challenge-objectives.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/console-command-list.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/coverage-report.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/dedicated-leaves.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/deeper.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/entityclass-props.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/frame-entries.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/gamestats-gameprefs.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/gaps.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/gmupdate-calls.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/item-actions.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/loop-complete.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/manager-updates.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/minevent-actions.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/netpackage-bodies.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/netpackages.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/opt-scan.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/quest-objectives.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/sequence-actions.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/sequence-requirements.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/state-machines.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/te-features.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/v3.5.0-delta-ledger.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  },
+  {
+    "file": "docs/inventories/xmlsToLoad.md",
+    "verdict": "lookup",
+    "reason": "Generated inventory catalog with no state machine."
+  }
+]

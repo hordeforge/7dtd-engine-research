@@ -1,0 +1,52 @@
+[
+  {
+    "file": "docs/releases/changelog-3.0.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/changelog-3.1.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/changelog-3.2.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/changelog-3.3.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/changelog-3.4.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/changelog-3.5.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/release-contract.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/release-v3.3.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/release-v3.4.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  },
+  {
+    "file": "docs/releases/release-v3.5.0.md",
+    "verdict": "stateless",
+    "reason": "Release changelog record with no state machine."
+  }
+]

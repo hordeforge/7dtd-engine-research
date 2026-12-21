@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 544" width="824" height="544" role="img" aria-labelledby="t d" data-machine="items-hand-mode" data-body="0 74 824 470">
+<title id="t">Holding and using an item (equip and switch)</title><desc id="d">The Hand holding mode selects which inventory instance is held: no slot, Current toolbelt slot, Bare hand, or Transient external item, and a slot switch runs Unequip and TransitionRoutine before reconciling and equipping.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="824" height="544" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · gameplay · 5 states · 8 transitions</text>
+<text class="fa-title" x="24" y="53">Holding and using an item (equip and switch)</text>
+<line class="fa-rule" x1="24" y1="66" x2="800" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M736.0,40.0 C736.0,40.0 736.0,62.0 736.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M736.0,40.0 C736.0,40.0 736.0,62.0 736.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M736.0,128.0 C736.0,150.0 736.0,160.5 736.0,169.3 C736.0,178.0 736.0,185.0 736.0,195.7 C736.0,206.5 736.0,221.0 496.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M736.0,128.0 C736.0,150.0 736.0,160.5 736.0,169.3 C736.0,178.0 736.0,185.0 736.0,195.7 C736.0,206.5 736.0,221.0 496.0,250.0"/>
+<rect class="fa-lbg" x="672.0" y="172.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="736.0" y="186.0" text-anchor="middle">select-first-slot</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M318.0,264.7 C308.0,264.7 305.0,268.3 305.0,272.0 C305.0,275.7 308.0,279.3 318.0,279.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M318.0,264.7 C308.0,264.7 305.0,268.3 305.0,272.0 C305.0,275.7 308.0,279.3 318.0,279.3"/>
+<rect class="fa-lbg" x="227.0" y="262.0" width="75" height="20" rx="4"/>
+<text class="fa-ev" x="264.5" y="276.0" text-anchor="middle">same-slot</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M425.0,250.0 C425.0,221.0 425.0,203.3 425.0,185.5 C425.0,167.8 425.0,150.0 425.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M425.0,250.0 C425.0,221.0 425.0,203.3 425.0,185.5 C425.0,167.8 425.0,150.0 425.0,128.0"/>
+<rect class="fa-lbg" x="381.0" y="172.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="425.0" y="186.0" text-anchor="middle">select-bare</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M354.0,250.0 C85.0,221.0 85.0,206.5 85.0,195.7 C85.0,185.0 85.0,178.0 85.0,169.3 C85.0,160.5 85.0,150.0 85.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M354.0,250.0 C85.0,221.0 85.0,206.5 85.0,195.7 C85.0,185.0 85.0,178.0 85.0,169.3 C85.0,160.5 85.0,150.0 85.0,128.0"/>
+<rect class="fa-lbg" x="24.0" y="172.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="84.5" y="186.0" text-anchor="middle">select-transient</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M464.0,128.0 C571.0,150.0 571.0,161.0 571.0,168.2 C571.0,175.3 571.0,178.7 571.0,182.0 C571.0,185.3 571.0,188.7 571.0,197.6 C571.0,206.5 571.0,221.0 460.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M464.0,128.0 C571.0,150.0 571.0,161.0 571.0,168.2 C571.0,175.3 571.0,178.7 571.0,182.0 C571.0,185.3 571.0,188.7 571.0,197.6 C571.0,206.5 571.0,221.0 460.0,250.0"/>
+<rect class="fa-lbg" x="483.0" y="172.0" width="175" height="20" rx="4"/>
+<text class="fa-ev" x="570.5" y="186.0" text-anchor="middle">select-current-from-bare</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M137.0,128.0 C263.0,150.0 263.0,161.0 263.0,168.2 C263.0,175.3 263.0,178.7 263.0,182.0 C263.0,185.3 263.0,188.7 263.0,197.6 C263.0,206.5 263.0,221.0 389.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M137.0,128.0 C263.0,150.0 263.0,161.0 263.0,168.2 C263.0,175.3 263.0,178.7 263.0,182.0 C263.0,185.3 263.0,188.7 263.0,197.6 C263.0,206.5 263.0,221.0 389.0,250.0"/>
+<rect class="fa-lbg" x="159.0" y="172.0" width="208" height="20" rx="4"/>
+<text class="fa-ev" x="263.0" y="186.0" text-anchor="middle">select-current-from-transient</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M389.0,294.0 C389.0,316.0 389.0,332.0 389.0,348.0 C389.0,364.0 389.0,380.0 389.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M389.0,294.0 C389.0,316.0 389.0,332.0 389.0,348.0 C389.0,364.0 389.0,380.0 389.0,402.0"/>
+<rect class="fa-lbg" x="341.0" y="338.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="388.5" y="352.0" text-anchor="middle">select-other</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M428.0,402.0 C521.0,380.0 521.0,369.0 521.0,361.8 C521.0,354.7 521.0,351.3 521.0,348.0 C521.0,344.7 521.0,341.3 521.0,334.2 C521.0,327.0 521.0,316.0 460.0,294.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428.0,402.0 C521.0,380.0 521.0,369.0 521.0,361.8 C521.0,354.7 521.0,351.3 521.0,348.0 C521.0,344.7 521.0,341.3 521.0,334.2 C521.0,327.0 521.0,316.0 460.0,294.0"/>
+<rect class="fa-lbg" x="450.0" y="338.0" width="141" height="20" rx="4"/>
+<text class="fa-ev" x="520.5" y="352.0" text-anchor="middle">transition-complete</text>
+</g>
+<circle class="fa-dot" cx="736" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="no-slot">
+<rect x="684" y="84" width="104" height="44" rx="22"/>
+<text x="736" y="111" text-anchor="middle">No slot</text>
+</g>
+<g class="fa-state" data-id="current">
+<rect x="318" y="250" width="213" height="44" rx="22"/>
+<text x="424.5" y="277" text-anchor="middle">Current toolbelt item</text>
+</g>
+<g class="fa-state" data-id="bare">
+<rect x="385" y="84" width="119" height="44" rx="22"/>
+<text x="444.5" y="111" text-anchor="middle">Bare hand</text>
+</g>
+<g class="fa-state" data-id="transient">
+<rect x="32" y="84" width="158" height="44" rx="22"/>
+<text x="111" y="111" text-anchor="middle">Transient item</text>
+</g>
+<g class="fa-state" data-id="switching">
+<rect x="349" y="402" width="119" height="44" rx="22"/>
+<text x="408.5" y="429" text-anchor="middle">Switching</text>
+</g>
+</g></svg>

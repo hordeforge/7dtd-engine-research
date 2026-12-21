@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 862" width="520" height="862" role="img" aria-labelledby="t d" data-machine="entity-stats-survival-loop" data-body="0 74 520 788">
+<title id="t">Survival over-time loop</title><desc id="d">PlayerEntityStats tick methods drain food and water over time, move through starving and health damage, and recover through eating, drinking, and well-fed health regeneration until death.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="862" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · entities · 7 states · 9 transitions</text>
+<text class="fa-title" x="24" y="53">Survival over-time loop</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(13.5,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M293.0,676.0 C293.0,676.0 294.0,698.0 303.0,720.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M293.0,676.0 C293.0,676.0 294.0,698.0 303.0,720.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M344.0,720.0 C412.0,698.0 412.0,687.0 412.0,670.5 C412.0,654.0 412.0,632.0 412.0,615.7 C412.0,599.3 412.0,588.7 412.0,578.0 C412.0,567.3 412.0,556.7 412.0,536.7 C412.0,516.7 412.0,487.3 412.0,467.3 C412.0,447.3 412.0,436.7 412.0,426.0 C412.0,415.3 412.0,404.7 412.0,384.7 C412.0,364.7 412.0,335.3 412.0,315.3 C412.0,295.3 412.0,284.7 412.0,274.0 C412.0,263.3 412.0,252.7 412.0,232.7 C412.0,212.7 412.0,183.3 412.0,165.2 C412.0,147.0 412.0,140.0 412.0,133.0 C412.0,126.0 412.0,119.0 412.0,110.0 C412.0,101.0 412.0,90.0 360.0,68.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M344.0,720.0 C412.0,698.0 412.0,687.0 412.0,670.5 C412.0,654.0 412.0,632.0 412.0,615.7 C412.0,599.3 412.0,588.7 412.0,578.0 C412.0,567.3 412.0,556.7 412.0,536.7 C412.0,516.7 412.0,487.3 412.0,467.3 C412.0,447.3 412.0,436.7 412.0,426.0 C412.0,415.3 412.0,404.7 412.0,384.7 C412.0,364.7 412.0,335.3 412.0,315.3 C412.0,295.3 412.0,284.7 412.0,274.0 C412.0,263.3 412.0,252.7 412.0,232.7 C412.0,212.7 412.0,183.3 412.0,165.2 C412.0,147.0 412.0,140.0 412.0,133.0 C412.0,126.0 412.0,119.0 412.0,110.0 C412.0,101.0 412.0,90.0 360.0,68.0"/>
+<rect class="fa-lbg" x="354.0" y="340.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="411.5" y="354.0" text-anchor="middle">drain-over-time</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M331.0,68.0 C331.0,90.0 331.0,106.0 331.0,119.3 C331.0,132.7 331.0,143.3 331.0,163.3 C331.0,183.3 331.0,212.7 331.0,232.7 C331.0,252.7 331.0,263.3 331.0,274.0 C331.0,284.7 331.0,295.3 331.0,315.3 C331.0,335.3 331.0,364.7 331.0,382.8 C331.0,401.0 331.0,408.0 331.0,415.0 C331.0,422.0 331.0,429.0 331.0,438.0 C331.0,447.0 331.0,458.0 256.0,480.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M331.0,68.0 C331.0,90.0 331.0,106.0 331.0,119.3 C331.0,132.7 331.0,143.3 331.0,163.3 C331.0,183.3 331.0,212.7 331.0,232.7 C331.0,252.7 331.0,263.3 331.0,274.0 C331.0,284.7 331.0,295.3 331.0,315.3 C331.0,335.3 331.0,364.7 331.0,382.8 C331.0,401.0 331.0,408.0 331.0,415.0 C331.0,422.0 331.0,429.0 331.0,438.0 C331.0,447.0 331.0,458.0 256.0,480.0"/>
+<rect class="fa-lbg" x="283.0" y="264.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="330.5" y="278.0" text-anchor="middle">eat-or-drink</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M256.0,524.0 C323.0,546.0 323.0,557.0 323.0,566.0 C323.0,575.0 323.0,582.0 323.0,589.0 C323.0,596.0 323.0,603.0 323.0,628.5 C323.0,654.0 323.0,698.0 323.0,720.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M256.0,524.0 C323.0,546.0 323.0,557.0 323.0,566.0 C323.0,575.0 323.0,582.0 323.0,589.0 C323.0,596.0 323.0,603.0 323.0,628.5 C323.0,654.0 323.0,698.0 323.0,720.0"/>
+<rect class="fa-lbg" x="255.0" y="568.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="322.5" y="582.0" text-anchor="middle">threshold-restored</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M301.0,68.0 C239.0,90.0 239.0,101.0 239.0,108.2 C239.0,115.3 239.0,118.7 239.0,122.0 C239.0,125.3 239.0,128.7 239.0,135.8 C239.0,143.0 239.0,154.0 209.0,176.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301.0,68.0 C239.0,90.0 239.0,101.0 239.0,108.2 C239.0,115.3 239.0,118.7 239.0,122.0 C239.0,125.3 239.0,128.7 239.0,135.8 C239.0,143.0 239.0,154.0 209.0,176.0"/>
+<rect class="fa-lbg" x="168.0" y="112.0" width="141" height="20" rx="4"/>
+<text class="fa-ev" x="238.5" y="126.0" text-anchor="middle">food-or-water-empty</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M209.0,220.0 C209.0,242.0 209.0,252.5 209.0,261.3 C209.0,270.0 209.0,277.0 209.0,286.0 C209.0,295.0 209.0,306.0 197.0,328.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209.0,220.0 C209.0,242.0 209.0,252.5 209.0,261.3 C209.0,270.0 209.0,277.0 209.0,286.0 C209.0,295.0 209.0,306.0 197.0,328.0"/>
+<rect class="fa-lbg" x="148.0" y="264.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="208.5" y="278.0" text-anchor="middle">over-time-damage</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M222.0,372.0 C222.0,394.0 222.0,410.0 222.0,426.0 C222.0,442.0 222.0,458.0 222.0,480.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M222.0,372.0 C222.0,394.0 222.0,410.0 222.0,426.0 C222.0,442.0 222.0,458.0 222.0,480.0"/>
+<rect class="fa-lbg" x="134.0" y="416.0" width="175" height="20" rx="4"/>
+<text class="fa-ev" x="221.5" y="430.0" text-anchor="middle">eat-or-drink-stop-damage</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M172.0,372.0 C76.0,394.0 76.0,405.0 76.0,414.0 C76.0,423.0 76.0,430.0 76.0,438.7 C76.0,447.5 76.0,458.0 76.0,480.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M172.0,372.0 C76.0,394.0 76.0,405.0 76.0,414.0 C76.0,423.0 76.0,430.0 76.0,438.7 C76.0,447.5 76.0,458.0 76.0,480.0"/>
+<rect class="fa-lbg" x="32.0" y="416.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="76.0" y="430.0" text-anchor="middle">health-zero</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M222.0,524.0 C187.0,546.0 187.0,557.0 187.0,566.0 C187.0,575.0 187.0,582.0 187.0,590.7 C187.0,599.5 187.0,610.0 187.0,632.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M222.0,524.0 C187.0,546.0 187.0,557.0 187.0,566.0 C187.0,575.0 187.0,582.0 187.0,590.7 C187.0,599.5 187.0,610.0 187.0,632.0"/>
+<rect class="fa-lbg" x="133.0" y="568.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="187.0" y="582.0" text-anchor="middle">well-fed-regen</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M187.0,676.0 C187.0,676.0 196.5,698.0 282.0,720.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M187.0,676.0 C187.0,676.0 196.5,698.0 282.0,720.0"/>
+</g>
+<circle class="fa-dot" cx="293" cy="668" r="6"/>
+<g class="fa-state fa-initial" data-id="healthy">
+<rect x="261" y="720" width="104" height="44" rx="22"/>
+<text x="313" y="747" text-anchor="middle">Healthy</text>
+</g>
+<g class="fa-state" data-id="depleting">
+<rect x="271" y="24" width="119" height="44" rx="22"/>
+<text x="330.5" y="51" text-anchor="middle">Depleting</text>
+</g>
+<g class="fa-state" data-id="fed">
+<rect x="187" y="480" width="104" height="44" rx="22"/>
+<text x="239" y="507" text-anchor="middle">Fed</text>
+</g>
+<g class="fa-state" data-id="starving">
+<rect x="153" y="176" width="111" height="44" rx="22"/>
+<text x="208.5" y="203" text-anchor="middle">Starving</text>
+</g>
+<g class="fa-state" data-id="health-damage">
+<rect x="122" y="328" width="150" height="44" rx="22"/>
+<text x="197" y="355" text-anchor="middle">Health damage</text>
+</g>
+<g class="fa-state" data-id="regen">
+<rect x="135" y="632" width="104" height="44" rx="22"/>
+<text x="187" y="659" text-anchor="middle">Regen</text>
+</g>
+<g class="fa-state fa-final" data-id="dead">
+<rect x="24" y="480" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="27.5" y="483.5" width="97" height="37" rx="18.5"/>
+<text x="76" y="507" text-anchor="middle">Dead</text>
+</g>
+</g></svg>

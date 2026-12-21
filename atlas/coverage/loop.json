@@ -1,0 +1,19 @@
+[
+  {
+    "file": "docs/loop/loop-gmupdate.md",
+    "verdict": "stateless",
+    "reason": "gmUpdate structure notes with no state diagram of their own."
+  },
+  {
+    "file": "docs/loop/loop.md",
+    "verdict": "machine",
+    "machine": "loop-gmupdate-phases",
+    "reason": "Owns state machine loop-gmupdate-phases, loop-overview, loop-updatetick."
+  },
+  {
+    "file": "docs/loop/managers.md",
+    "verdict": "machine",
+    "machine": "managers-modevents",
+    "reason": "Owns state machine managers-modevents."
+  }
+]

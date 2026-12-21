@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 809 650" width="809" height="650" role="img" aria-labelledby="t d" data-machine="server-lifecycle-boot" data-body="0 74 809 576">
+<title id="t">Dedicated server boot sequence</title><desc id="d">The dedicated process boots through StartGame and startGameCo, reads the EAC advisory without a managed abort, creates or loads the world, initializes the game state and enters the running frame loop until shutdown saves and cleans up.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="809" height="650" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Lifecycle · level 2 · admin · 10 states · 10 transitions</text>
+<text class="fa-title" x="24" y="53">Dedicated server boot sequence</text>
+<line class="fa-rule" x1="24" y1="66" x2="785" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M99.0,134.0 L99.0,178.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M99.0,134.0 L99.0,178.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M99.0,222.0 L99.0,266.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M99.0,222.0 L99.0,266.0"/>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M99.0,310.0 L99.0,354.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M99.0,310.0 L99.0,354.0"/>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M99.0,398.0 L99.0,442.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M99.0,398.0 L99.0,442.0"/>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M99.0,486.0 L99.0,526.0 Q99.0,552.0 125.0,552.0 L188.0,552.0 Q214.0,552.0 214.0,526.0 L214.0,50.0 Q214.0,24.0 240.0,24.0 L418.0,24.0 Q444.0,24.0 444.0,50.0 L444.0,90.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M99.0,486.0 L99.0,526.0 Q99.0,552.0 125.0,552.0 L188.0,552.0 Q214.0,552.0 214.0,526.0 L214.0,50.0 Q214.0,24.0 240.0,24.0 L418.0,24.0 Q444.0,24.0 444.0,50.0 L444.0,90.0"/>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M444.0,134.0 L444.0,178.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M444.0,134.0 L444.0,178.0"/>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M444.0,222.0 L444.0,266.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M444.0,222.0 L444.0,266.0"/>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M444.0,310.0 L444.0,354.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M444.0,310.0 L444.0,354.0"/>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M392.0,368.7 L387.0,368.7 Q382.0,368.7 382.0,373.7 L382.0,378.3 Q382.0,383.3 387.0,383.3 L392.0,383.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M392.0,368.7 L387.0,368.7 Q382.0,368.7 382.0,373.7 L382.0,378.3 Q382.0,383.3 387.0,383.3 L392.0,383.3"/>
+<rect class="fa-lbg" x="255.0" y="366.0" width="121" height="20" rx="4"/>
+<text class="fa-ev" x="315.5" y="380.0" text-anchor="middle">players-or-ticks</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M444.0,398.0 L444.0,482.0 Q444.0,508.0 470.0,508.0 L529.0,508.0 Q555.0,508.0 555.0,482.0 L555.0,50.0 Q555.0,24.0 581.0,24.0 L665.0,24.0 Q691.0,24.0 691.0,50.0 L691.0,178.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M444.0,398.0 L444.0,482.0 Q444.0,508.0 470.0,508.0 L529.0,508.0 Q555.0,508.0 555.0,482.0 L555.0,50.0 Q555.0,24.0 581.0,24.0 L665.0,24.0 Q691.0,24.0 691.0,50.0 L691.0,178.0"/>
+<rect class="fa-lbg" x="623.0" y="102.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="690.5" y="116.0" text-anchor="middle">shutdown-requested</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M691.0,222.0 L691.0,266.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M691.0,222.0 L691.0,266.0"/>
+</g>
+<circle class="fa-dot" cx="99" cy="126" r="6"/>
+<g class="fa-state fa-initial" data-id="booting">
+<rect x="47" y="178" width="104" height="44" rx="22"/>
+<text x="99" y="205" text-anchor="middle">Booting</text>
+</g>
+<g class="fa-state" data-id="start-game">
+<rect x="39" y="266" width="119" height="44" rx="22"/>
+<text x="98.5" y="293" text-anchor="middle">StartGame</text>
+</g>
+<g class="fa-state" data-id="eac-advisory">
+<rect x="28" y="354" width="142" height="44" rx="22"/>
+<text x="99" y="381" text-anchor="middle">EAC advisory</text>
+</g>
+<g class="fa-state" data-id="start-as-server">
+<rect x="24" y="442" width="150" height="44" rx="22"/>
+<text x="99" y="469" text-anchor="middle">StartAsServer</text>
+</g>
+<g class="fa-state" data-id="create-world">
+<rect x="376" y="90" width="135" height="44" rx="22"/>
+<text x="443.5" y="117" text-anchor="middle">CreateWorld</text>
+</g>
+<g class="fa-state" data-id="world-loaded">
+<rect x="373" y="178" width="142" height="44" rx="22"/>
+<text x="444" y="205" text-anchor="middle">World loaded</text>
+</g>
+<g class="fa-state" data-id="game-started">
+<rect x="373" y="266" width="142" height="44" rx="22"/>
+<text x="444" y="293" text-anchor="middle">Game started</text>
+</g>
+<g class="fa-state" data-id="running">
+<rect x="392" y="354" width="104" height="44" rx="22"/>
+<text x="444" y="381" text-anchor="middle">Running</text>
+</g>
+<g class="fa-state" data-id="saving">
+<rect x="596" y="178" width="189" height="44" rx="22"/>
+<text x="690.5" y="205" text-anchor="middle">Saving and cleanup</text>
+</g>
+<g class="fa-state fa-final" data-id="boot-complete">
+<rect x="604" y="266" width="174" height="44" rx="22"/>
+<rect class="fa-inner" x="607.5" y="269.5" width="167" height="37" rx="18.5"/>
+<text x="691" y="293" text-anchor="middle">Process complete</text>
+</g>
+</g></svg>

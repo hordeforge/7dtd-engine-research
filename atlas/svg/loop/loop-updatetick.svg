@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1082 719" width="1082" height="719" role="img" aria-labelledby="t d" data-machine="loop-updatetick" data-body="0 74 1082 645">
+<title id="t">UpdateTick branch and pipeline</title><desc id="d">GameManager.UpdateTick branches between a slice-only entity tick when the game timer is not ready and players are present, and the full tick pipeline that flushes, ticks entities and distributes network updates.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1082" height="719" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 2 · loop · 12 states · 12 transitions</text>
+<text class="fa-title" x="24" y="53">UpdateTick branch and pipeline</text>
+<line class="fa-rule" x1="24" y1="66" x2="1058" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M317.0,113.0 L376.3,113.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M317.0,113.0 L376.3,113.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M550.3,120.0 L796.0,120.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M550.3,120.0 L796.0,120.0"/>
+<rect class="fa-lbg" x="603.0" y="109.0" width="148" height="20" rx="4"/>
+<text class="fa-ev" x="677.0" y="123.0" text-anchor="middle">slice-only-condition</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M550.3,106.0 L565.2,106.0 Q580.0,106.0 580.0,91.2 L580.0,72.0 Q580.0,46.0 606.0,46.0 L800.0,46.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M550.3,106.0 L565.2,106.0 Q580.0,106.0 580.0,91.2 L580.0,72.0 Q580.0,46.0 606.0,46.0 L800.0,46.0"/>
+<rect class="fa-lbg" x="606.5" y="35.0" width="141" height="20" rx="4"/>
+<text class="fa-ev" x="677.0" y="49.0" text-anchor="middle">full-tick-condition</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M978.0,120.0 L1018.0,120.0 Q1044.0,120.0 1044.0,146.0 L1044.0,156.0 Q1044.0,182.0 1018.0,182.0 L50.0,182.0 Q24.0,182.0 24.0,208.0 L24.0,308.0 Q24.0,334.0 50.0,334.0 L368.5,334.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M978.0,120.0 L1018.0,120.0 Q1044.0,120.0 1044.0,146.0 L1044.0,156.0 Q1044.0,182.0 1018.0,182.0 L50.0,182.0 Q24.0,182.0 24.0,208.0 L24.0,308.0 Q24.0,334.0 50.0,334.0 L368.5,334.0"/>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M550.5,334.0 L748.0,334.0 Q774.0,334.0 774.0,360.0 L774.0,370.0 Q774.0,396.0 748.0,396.0 L50.0,396.0 Q24.0,396.0 24.0,422.0 L24.0,580.0 Q24.0,606.0 50.0,606.0 L104.0,606.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M550.5,334.0 L748.0,334.0 Q774.0,334.0 774.0,360.0 L774.0,370.0 Q774.0,396.0 748.0,396.0 L50.0,396.0 Q24.0,396.0 24.0,422.0 L24.0,580.0 Q24.0,606.0 50.0,606.0 L104.0,606.0"/>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M974.0,46.0 L1032.0,46.0 Q1058.0,46.0 1058.0,72.0 L1058.0,171.0 Q1058.0,197.0 1032.0,197.0 L64.0,197.0 Q38.0,197.0 38.0,223.0 L38.0,234.0 Q38.0,260.0 64.0,260.0 L158.5,260.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M974.0,46.0 L1032.0,46.0 Q1058.0,46.0 1058.0,72.0 L1058.0,171.0 Q1058.0,197.0 1032.0,197.0 L64.0,197.0 Q38.0,197.0 38.0,223.0 L38.0,234.0 Q38.0,260.0 64.0,260.0 L158.5,260.0"/>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M262.5,260.0 L388.5,260.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M262.5,260.0 L388.5,260.0"/>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M530.5,260.0 L606.0,260.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M530.5,260.0 L606.0,260.0"/>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M748.0,260.0 L812.0,260.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M748.0,260.0 L812.0,260.0"/>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M962.0,260.0 L1018.0,260.0 Q1044.0,260.0 1044.0,286.0 L1044.0,385.0 Q1044.0,411.0 1018.0,411.0 L64.0,411.0 Q38.0,411.0 38.0,437.0 L38.0,448.0 Q38.0,474.0 64.0,474.0 L104.0,474.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M962.0,260.0 L1018.0,260.0 Q1044.0,260.0 1044.0,286.0 L1044.0,385.0 Q1044.0,411.0 1018.0,411.0 L64.0,411.0 Q38.0,411.0 38.0,437.0 L38.0,448.0 Q38.0,474.0 64.0,474.0 L104.0,474.0"/>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M317.0,474.0 L361.0,474.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M317.0,474.0 L361.0,474.0"/>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M558.0,474.0 L602.0,474.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M558.0,474.0 L602.0,474.0"/>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M752.0,474.0 L974.0,474.0 Q1000.0,474.0 1000.0,500.0 L1000.0,510.0 Q1000.0,536.0 974.0,536.0 L64.0,536.0 Q38.0,536.0 38.0,562.0 L38.0,566.0 Q38.0,592.0 64.0,592.0 L104.0,592.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M752.0,474.0 L974.0,474.0 Q1000.0,474.0 1000.0,500.0 L1000.0,510.0 Q1000.0,536.0 974.0,536.0 L64.0,536.0 Q38.0,536.0 38.0,562.0 L38.0,566.0 Q38.0,592.0 64.0,592.0 L104.0,592.0"/>
+</g>
+<circle class="fa-dot" cx="309" cy="113" r="6"/>
+<g class="fa-state fa-initial" data-id="enter-update-tick">
+<rect x="376.3333333333333" y="91" width="174" height="44" rx="22"/>
+<text x="463.3333333333333" y="118" text-anchor="middle">Enter UpdateTick</text>
+</g>
+<g class="fa-state" data-id="slice-only">
+<rect x="796" y="98" width="182" height="44" rx="22"/>
+<text x="887" y="125" text-anchor="middle">Slice-only branch</text>
+</g>
+<g class="fa-state" data-id="tick-entities-slice">
+<rect x="368.5" y="312" width="182" height="44" rx="22"/>
+<text x="459.5" y="339" text-anchor="middle">TickEntitiesSlice</text>
+</g>
+<g class="fa-state" data-id="full-tick">
+<rect x="800" y="24" width="174" height="44" rx="22"/>
+<text x="887" y="51" text-anchor="middle">Full tick branch</text>
+</g>
+<g class="fa-state" data-id="flush">
+<rect x="158.5" y="238" width="104" height="44" rx="22"/>
+<text x="210.5" y="265" text-anchor="middle">Flush</text>
+</g>
+<g class="fa-state" data-id="on-update-tick">
+<rect x="388.5" y="238" width="142" height="44" rx="22"/>
+<text x="459.5" y="265" text-anchor="middle">OnUpdateTick</text>
+</g>
+<g class="fa-state" data-id="tick-entities">
+<rect x="606" y="238" width="142" height="44" rx="22"/>
+<text x="677" y="265" text-anchor="middle">TickEntities</text>
+</g>
+<g class="fa-state" data-id="let-blocks-fall">
+<rect x="812" y="238" width="150" height="44" rx="22"/>
+<text x="887" y="265" text-anchor="middle">LetBlocksFall</text>
+</g>
+<g class="fa-state" data-id="net-entity-distribution">
+<rect x="104" y="452" width="213" height="44" rx="22"/>
+<text x="210.5" y="479" text-anchor="middle">NetEntityDistribution</text>
+</g>
+<g class="fa-state" data-id="send-chunks-to-clients">
+<rect x="361" y="452" width="197" height="44" rx="22"/>
+<text x="459.5" y="479" text-anchor="middle">SendChunksToClients</text>
+</g>
+<g class="fa-state" data-id="optional-save">
+<rect x="602" y="452" width="150" height="44" rx="22"/>
+<text x="677" y="479" text-anchor="middle">Optional save</text>
+</g>
+<g class="fa-state fa-final" data-id="tick-complete">
+<rect x="104" y="577" width="150" height="44" rx="22"/>
+<rect class="fa-inner" x="107.5" y="580.5" width="143" height="37" rx="18.5"/>
+<text x="179" y="604" text-anchor="middle">Tick complete</text>
+</g>
+</g></svg>

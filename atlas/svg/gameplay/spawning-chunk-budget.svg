@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1234 346" width="1234" height="346" role="img" aria-labelledby="t d" data-machine="spawning-chunk-budget" data-body="0 74 1234 272">
+<title id="t">Per-chunk spawn budget accounting</title><desc id="d">When a biome-sourced entity unloads, OnEntityUnloaded classifies the removal reason: unloaded keeps the reserved slot, despawn frees only count, and kill or capture decrements both count and maxCount for attrition until respawn restores it.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1234" height="346" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">Dispatcher · level 2 · gameplay · 5 states · 6 transitions</text>
+<text class="fa-title" x="24" y="53">Per-chunk spawn budget accounting</text>
+<line class="fa-rule" x1="24" y1="66" x2="1210" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40.0,105.0 C40.0,105.0 62.0,105.0 84.0,105.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40.0,105.0 C40.0,105.0 62.0,105.0 84.0,105.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M313.0,109.0 C342.0,175.0 356.5,175.0 376.3,175.0 C396.0,175.0 421.0,175.0 452.2,175.0 C483.5,175.0 521.0,175.0 543.0,175.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M313.0,109.0 C342.0,175.0 356.5,175.0 376.3,175.0 C396.0,175.0 421.0,175.0 452.2,175.0 C483.5,175.0 521.0,175.0 543.0,175.0"/>
+<rect class="fa-lbg" x="371.0" y="164.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="435.0" y="178.0" text-anchor="middle">unloaded-or-undef</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M313.0,118.0 C342.0,238.0 356.5,238.0 376.3,238.0 C396.0,238.0 421.0,238.0 446.0,238.0 C471.0,238.0 496.0,238.0 548.3,238.0 C600.7,238.0 680.3,238.0 730.4,238.0 C780.5,238.0 801.0,238.0 821.5,238.0 C842.0,238.0 862.5,238.0 878.3,238.0 C894.0,238.0 905.0,238.0 927.0,127.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M313.0,118.0 C342.0,238.0 356.5,238.0 376.3,238.0 C396.0,238.0 421.0,238.0 446.0,238.0 C471.0,238.0 496.0,238.0 548.3,238.0 C600.7,238.0 680.3,238.0 730.4,238.0 C780.5,238.0 801.0,238.0 821.5,238.0 C842.0,238.0 862.5,238.0 878.3,238.0 C894.0,238.0 905.0,238.0 927.0,127.0"/>
+<rect class="fa-lbg" x="603.0" y="227.0" width="75" height="20" rx="4"/>
+<text class="fa-ev" x="640.5" y="241.0" text-anchor="middle">despawned</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M313.0,101.0 C342.0,101.0 386.8,101.0 431.5,101.0 C476.3,101.0 521.0,101.0 578.3,101.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M313.0,101.0 C342.0,101.0 386.8,101.0 431.5,101.0 C476.3,101.0 521.0,101.0 578.3,101.0"/>
+<rect class="fa-lbg" x="387.5" y="90.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="435.0" y="104.0" text-anchor="middle">killed-human</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M313.0,92.0 C342.0,39.0 356.5,39.0 376.3,39.0 C396.0,39.0 421.0,39.0 446.0,39.0 C471.0,39.0 496.0,39.0 548.3,39.0 C600.7,39.0 680.3,39.0 732.3,39.0 C784.2,39.0 808.3,39.0 838.5,39.0 C868.8,39.0 905.0,39.0 927.0,39.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M313.0,92.0 C342.0,39.0 356.5,39.0 376.3,39.0 C396.0,39.0 421.0,39.0 446.0,39.0 C471.0,39.0 496.0,39.0 548.3,39.0 C600.7,39.0 680.3,39.0 732.3,39.0 C784.2,39.0 808.3,39.0 838.5,39.0 C868.8,39.0 905.0,39.0 927.0,39.0"/>
+<rect class="fa-lbg" x="543.0" y="28.0" width="195" height="20" rx="4"/>
+<text class="fa-ev" x="640.5" y="42.0" text-anchor="middle">killed-nonhuman-or-captured</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M720.3,108.0 C760.0,108.0 790.8,108.0 816.4,108.0 C842.0,108.0 862.5,108.0 878.2,108.0 C894.0,108.0 905.0,108.0 927.0,113.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M720.3,108.0 C760.0,108.0 790.8,108.0 816.4,108.0 C842.0,108.0 862.5,108.0 878.2,108.0 C894.0,108.0 905.0,108.0 927.0,113.0"/>
+<rect class="fa-lbg" x="802.0" y="97.0" width="61" height="20" rx="4"/>
+<text class="fa-ev" x="832.5" y="111.0" text-anchor="middle">old-age</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M720.3,94.0 C760.0,73.0 771.0,73.0 784.9,73.0 C798.8,73.0 815.7,73.0 832.5,73.0 C849.3,73.0 866.2,73.0 880.1,73.0 C894.0,73.0 905.0,73.0 927.0,53.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M720.3,94.0 C760.0,73.0 771.0,73.0 784.9,73.0 C798.8,73.0 815.7,73.0 832.5,73.0 C849.3,73.0 866.2,73.0 880.1,73.0 C894.0,73.0 905.0,73.0 927.0,53.0"/>
+<rect class="fa-lbg" x="782.0" y="62.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="832.5" y="76.0" text-anchor="middle">violent-death</text>
+</g>
+<circle class="fa-dot" cx="32" cy="105" r="6"/>
+<g class="fa-state fa-initial" data-id="reason">
+<rect x="84" y="83" width="229" height="44" rx="22"/>
+<text x="198.5" y="110" text-anchor="middle">Removal reason received</text>
+</g>
+<g class="fa-state fa-final" data-id="ignore">
+<rect x="543" y="153" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="546.5" y="156.5" width="97" height="37" rx="18.5"/>
+<text x="595" y="180" text-anchor="middle">Ignored</text>
+</g>
+<g class="fa-state fa-final" data-id="dec-only">
+<rect x="927" y="98" width="205" height="44" rx="22"/>
+<rect class="fa-inner" x="930.5" y="101.5" width="198" height="37" rx="18.5"/>
+<text x="1029.5" y="125" text-anchor="middle">Decrement count only</text>
+</g>
+<g class="fa-state" data-id="human">
+<rect x="578.3333333333334" y="79" width="142" height="44" rx="22"/>
+<text x="649.3333333333334" y="106" text-anchor="middle">Human killed</text>
+</g>
+<g class="fa-state fa-final" data-id="attrition">
+<rect x="927" y="24" width="283" height="44" rx="22"/>
+<rect class="fa-inner" x="930.5" y="27.5" width="276" height="37" rx="18.5"/>
+<text x="1068.5" y="51" text-anchor="middle">Count and maxCount decremented</text>
+</g>
+</g></svg>

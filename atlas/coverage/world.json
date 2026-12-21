@@ -1,0 +1,91 @@
+[
+  {
+    "file": "docs/world/block-shapes.md",
+    "verdict": "machine",
+    "machine": "block-shapes-trigger-firing",
+    "reason": "Owns state machine block-shapes-trigger-firing, world-overview."
+  },
+  {
+    "file": "docs/world/blocks.md",
+    "verdict": "machine",
+    "machine": "blocks-damage-upgrade-downgrade-lifecycle",
+    "reason": "Owns state machine blocks-damage-upgrade-downgrade-lifecycle."
+  },
+  {
+    "file": "docs/world/chunk-providers.md",
+    "verdict": "machine",
+    "machine": "chunk-providers-lifecycle",
+    "reason": "Owns state machine chunk-providers-lifecycle."
+  },
+  {
+    "file": "docs/world/dynamic-mesh.md",
+    "verdict": "machine",
+    "machine": "dynamic-mesh-builder-processor-lifecycle",
+    "reason": "Owns state machine dynamic-mesh-builder-processor-lifecycle, dynamic-mesh-server-send-loop."
+  },
+  {
+    "file": "docs/world/hot-patch-height.md",
+    "verdict": "stateless",
+    "reason": "Runtime hot-patch feasibility notes; no state machine."
+  },
+  {
+    "file": "docs/world/light-mesh-water.md",
+    "verdict": "machine",
+    "machine": "light-mesh-water-apply-thread-wire",
+    "reason": "Owns state machine light-mesh-water-apply-thread-wire, light-mesh-water-light-propagation."
+  },
+  {
+    "file": "docs/world/rwg-stamps.md",
+    "verdict": "stateless",
+    "reason": "RWG stamp file format and rasterizer notes; no state machine."
+  },
+  {
+    "file": "docs/world/save-persistence.md",
+    "verdict": "machine",
+    "machine": "save-persistence-savedatautils-lifecycle",
+    "reason": "Owns state machine save-persistence-savedatautils-lifecycle."
+  },
+  {
+    "file": "docs/world/save-region.md",
+    "verdict": "machine",
+    "machine": "save-region-world-save-lifecycle",
+    "reason": "Owns state machine save-region-world-save-lifecycle."
+  },
+  {
+    "file": "docs/world/shader-subprogram-blob.md",
+    "verdict": "stateless",
+    "reason": "Shader sub-program blob layout notes; no state machine."
+  },
+  {
+    "file": "docs/world/stability.md",
+    "verdict": "stateless",
+    "reason": "Block stability and falling block rules narrative; no state machine."
+  },
+  {
+    "file": "docs/world/terrain-height.md",
+    "verdict": "stateless",
+    "reason": "Terrain and height engine map; no state machine."
+  },
+  {
+    "file": "docs/world/texture-atlas-unityfs.md",
+    "verdict": "stateless",
+    "reason": "UnityFS bundle layout notes; no state machine."
+  },
+  {
+    "file": "docs/world/texture-atlas.md",
+    "verdict": "stateless",
+    "reason": "Texture atlas and minimap color notes; no state machine."
+  },
+  {
+    "file": "docs/world/world-chunks.md",
+    "verdict": "machine",
+    "machine": "world-chunks-dirty-mesh-cycle",
+    "reason": "Owns state machine world-chunks-dirty-mesh-cycle, world-chunks-progress-flags-lifecycle."
+  },
+  {
+    "file": "docs/world/world-generation.md",
+    "verdict": "machine",
+    "machine": "world-generation-run-lifecycle",
+    "reason": "Owns state machine world-generation-run-lifecycle."
+  }
+]

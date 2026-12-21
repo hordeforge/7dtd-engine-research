@@ -1,0 +1,24 @@
+[
+  {
+    "file": "docs/network/network.md",
+    "verdict": "machine",
+    "machine": "network-entity-replication",
+    "reason": "Owns state machine network-entity-replication, network-overview."
+  },
+  {
+    "file": "docs/network/protocol-frames.md",
+    "verdict": "stateless",
+    "reason": "Visual wire frame reference; no state machine."
+  },
+  {
+    "file": "docs/network/protocol-packages.md",
+    "verdict": "lookup",
+    "reason": "Wire package body catalog with no state machine."
+  },
+  {
+    "file": "docs/network/protocol.md",
+    "verdict": "machine",
+    "machine": "protocol-join-sequence",
+    "reason": "Owns state machine protocol-join-sequence."
+  }
+]

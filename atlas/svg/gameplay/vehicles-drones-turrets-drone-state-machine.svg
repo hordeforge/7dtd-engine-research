@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1006 854" width="1006" height="854" role="img" aria-labelledby="t d" data-machine="vehicles-drones-turrets-drone-state-machine" data-body="0 74 1006 780">
+<title id="t">Drone follow, sentry, attack and heal state machine</title><desc id="d">EntityDrone.updateState dispatches on a staged State value among Idle, Follow, Sentry, Heal and Attack based on owner distance, sensor enemies, ally medical need and player orders, and moves to Shutdown when unowned or powered off before performShutdown ends it.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="1006" height="854" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · gameplay · 7 states · 16 transitions</text>
+<text class="fa-title" x="24" y="53">Drone follow, sentry, attack and heal state machine</text>
+<line class="fa-rule" x1="24" y1="66" x2="982" y2="66"/></g>
+<g class="fa-body" transform="translate(0.0,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M623.0,40.0 C623.0,40.0 623.0,62.0 623.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M623.0,40.0 C623.0,40.0 623.0,62.0 623.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M601.0,128.0 C488.0,164.0 488.0,182.0 488.0,194.5 C488.0,207.0 488.0,214.0 488.0,222.7 C488.0,231.5 488.0,242.0 488.0,264.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M601.0,128.0 C488.0,164.0 488.0,182.0 488.0,194.5 C488.0,207.0 488.0,214.0 488.0,222.7 C488.0,231.5 488.0,242.0 488.0,264.0"/>
+<rect class="fa-lbg" x="437.0" y="200.0" width="101" height="20" rx="4"/>
+<text class="fa-ev" x="487.5" y="214.0" text-anchor="middle">follow-needed</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M586.0,128.0 C78.0,164.0 78.0,182.0 78.0,194.5 C78.0,207.0 78.0,214.0 78.0,221.0 C78.0,228.0 78.0,235.0 78.0,255.5 C78.0,276.0 78.0,310.0 78.0,331.7 C78.0,353.3 78.0,362.7 78.0,372.0 C78.0,381.3 78.0,390.7 78.0,404.3 C78.0,418.0 78.0,436.0 129.0,472.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M586.0,128.0 C78.0,164.0 78.0,182.0 78.0,194.5 C78.0,207.0 78.0,214.0 78.0,221.0 C78.0,228.0 78.0,235.0 78.0,255.5 C78.0,276.0 78.0,310.0 78.0,331.7 C78.0,353.3 78.0,362.7 78.0,372.0 C78.0,381.3 78.0,390.7 78.0,404.3 C78.0,418.0 78.0,436.0 129.0,472.0"/>
+<rect class="fa-lbg" x="24.0" y="276.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="78.0" y="290.0" text-anchor="middle">enemy-detected</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M522.0,264.0 C616.0,242.0 616.0,231.0 616.0,220.8 C616.0,210.7 616.0,201.3 616.0,189.7 C616.0,178.0 616.0,164.0 616.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M522.0,264.0 C616.0,242.0 616.0,231.0 616.0,220.8 C616.0,210.7 616.0,201.3 616.0,189.7 C616.0,178.0 616.0,164.0 616.0,128.0"/>
+<rect class="fa-lbg" x="552.0" y="200.0" width="128" height="20" rx="4"/>
+<text class="fa-ev" x="616.0" y="214.0" text-anchor="middle">in-range-no-enemy</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M468.0,308.0 C155.0,344.0 155.0,362.0 155.0,375.7 C155.0,389.3 155.0,398.7 155.0,410.3 C155.0,422.0 155.0,436.0 155.0,472.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M468.0,308.0 C155.0,344.0 155.0,362.0 155.0,375.7 C155.0,389.3 155.0,398.7 155.0,410.3 C155.0,422.0 155.0,436.0 155.0,472.0"/>
+<rect class="fa-lbg" x="101.0" y="380.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="155.0" y="394.0" text-anchor="middle">enemy-acquired</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M181.0,472.0 C267.0,436.0 267.0,418.0 267.0,407.3 C267.0,396.7 267.0,393.3 267.0,390.0 C267.0,386.7 267.0,383.3 267.0,372.7 C267.0,362.0 267.0,344.0 483.0,308.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M181.0,472.0 C267.0,436.0 267.0,418.0 267.0,407.3 C267.0,396.7 267.0,393.3 267.0,390.0 C267.0,386.7 267.0,383.3 267.0,372.7 C267.0,362.0 267.0,344.0 483.0,308.0"/>
+<rect class="fa-lbg" x="223.0" y="380.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="267.0" y="394.0" text-anchor="middle">target-lost</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M630.0,128.0 C702.0,164.0 702.0,182.0 702.0,194.5 C702.0,207.0 702.0,214.0 702.0,221.0 C702.0,228.0 702.0,235.0 702.0,249.5 C702.0,264.0 702.0,286.0 702.0,300.7 C702.0,315.3 702.0,322.7 714.2,326.3 C726.3,330.0 750.7,330.0 762.8,338.3 C775.0,346.7 775.0,363.3 775.0,373.3 C775.0,383.3 775.0,386.7 775.0,390.0 C775.0,393.3 775.0,396.7 775.0,407.3 C775.0,418.0 775.0,436.0 538.0,472.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M630.0,128.0 C702.0,164.0 702.0,182.0 702.0,194.5 C702.0,207.0 702.0,214.0 702.0,221.0 C702.0,228.0 702.0,235.0 702.0,249.5 C702.0,264.0 702.0,286.0 702.0,300.7 C702.0,315.3 702.0,322.7 714.2,326.3 C726.3,330.0 750.7,330.0 762.8,338.3 C775.0,346.7 775.0,363.3 775.0,373.3 C775.0,383.3 775.0,386.7 775.0,390.0 C775.0,393.3 775.0,396.7 775.0,407.3 C775.0,418.0 775.0,436.0 538.0,472.0"/>
+<rect class="fa-lbg" x="634.0" y="276.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="701.5" y="290.0" text-anchor="middle">ally-needs-medical</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M498.0,308.0 C393.0,344.0 393.0,362.0 393.0,372.7 C393.0,383.3 393.0,386.7 393.0,390.0 C393.0,393.3 393.0,396.7 393.0,407.3 C393.0,418.0 393.0,436.0 486.0,472.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M498.0,308.0 C393.0,344.0 393.0,362.0 393.0,372.7 C393.0,383.3 393.0,386.7 393.0,390.0 C393.0,393.3 393.0,396.7 393.0,407.3 C393.0,418.0 393.0,436.0 486.0,472.0"/>
+<rect class="fa-lbg" x="325.0" y="380.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="392.5" y="394.0" text-anchor="middle">ally-needs-medical</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M512.0,472.0 C512.0,436.0 512.0,413.0 512.0,390.0 C512.0,367.0 512.0,344.0 512.0,308.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512.0,472.0 C512.0,436.0 512.0,413.0 512.0,390.0 C512.0,367.0 512.0,344.0 512.0,308.0"/>
+<rect class="fa-lbg" x="474.0" y="380.0" width="75" height="20" rx="4"/>
+<text class="fa-ev" x="511.5" y="394.0" text-anchor="middle">heal-done</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M645.0,128.0 C824.0,164.0 824.0,182.0 824.0,194.5 C824.0,207.0 824.0,214.0 824.0,221.0 C824.0,228.0 824.0,235.0 824.0,255.5 C824.0,276.0 824.0,310.0 824.0,331.7 C824.0,353.3 824.0,362.7 824.0,372.0 C824.0,381.3 824.0,390.7 824.0,404.3 C824.0,418.0 824.0,436.0 776.0,472.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M645.0,128.0 C824.0,164.0 824.0,182.0 824.0,194.5 C824.0,207.0 824.0,214.0 824.0,221.0 C824.0,228.0 824.0,235.0 824.0,255.5 C824.0,276.0 824.0,310.0 824.0,331.7 C824.0,353.3 824.0,362.7 824.0,372.0 C824.0,381.3 824.0,390.7 824.0,404.3 C824.0,418.0 824.0,436.0 776.0,472.0"/>
+<rect class="fa-lbg" x="783.0" y="276.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="823.5" y="290.0" text-anchor="middle">order-stay</text>
+</g>
+<g class="fa-edge" data-i="9">
+<path class="fa-line" d="M527.0,308.0 C604.0,344.0 604.0,362.0 604.0,372.7 C604.0,383.3 604.0,386.7 604.0,390.0 C604.0,393.3 604.0,396.7 604.0,407.3 C604.0,418.0 604.0,436.0 724.0,472.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M527.0,308.0 C604.0,344.0 604.0,362.0 604.0,372.7 C604.0,383.3 604.0,386.7 604.0,390.0 C604.0,393.3 604.0,396.7 604.0,407.3 C604.0,418.0 604.0,436.0 724.0,472.0"/>
+<rect class="fa-lbg" x="563.0" y="380.0" width="81" height="20" rx="4"/>
+<text class="fa-ev" x="603.5" y="394.0" text-anchor="middle">order-stay</text>
+</g>
+<g class="fa-edge" data-i="10">
+<path class="fa-line" d="M750.0,472.0 C706.0,436.0 706.0,418.0 706.0,407.3 C706.0,396.7 706.0,393.3 706.0,390.0 C706.0,386.7 706.0,383.3 706.0,372.7 C706.0,362.0 706.0,344.0 542.0,308.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M750.0,472.0 C706.0,436.0 706.0,418.0 706.0,407.3 C706.0,396.7 706.0,393.3 706.0,390.0 C706.0,386.7 706.0,383.3 706.0,372.7 C706.0,362.0 706.0,344.0 542.0,308.0"/>
+<rect class="fa-lbg" x="658.0" y="380.0" width="95" height="20" rx="4"/>
+<text class="fa-ev" x="705.5" y="394.0" text-anchor="middle">order-follow</text>
+</g>
+<g class="fa-edge" data-i="11">
+<path class="fa-line" d="M698.0,486.7 C688.0,486.7 685.0,490.3 685.0,494.0 C685.0,497.7 688.0,501.3 698.0,501.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M698.0,486.7 C688.0,486.7 685.0,490.3 685.0,494.0 C685.0,497.7 688.0,501.3 698.0,501.3"/>
+<rect class="fa-lbg" x="594.0" y="484.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="638.0" y="498.0" text-anchor="middle">pushed-away</text>
+</g>
+<g class="fa-edge" data-i="12">
+<path class="fa-line" d="M453.0,278.7 C443.0,278.7 440.0,282.3 440.0,286.0 C440.0,289.7 443.0,293.3 453.0,293.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453.0,278.7 C443.0,278.7 440.0,282.3 440.0,286.0 C440.0,289.7 443.0,293.3 453.0,293.3"/>
+<rect class="fa-lbg" x="322.0" y="276.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="379.5" y="290.0" text-anchor="middle">owner-teleports</text>
+</g>
+<g class="fa-edge" data-i="13">
+<path class="fa-line" d="M660.0,128.0 C915.0,164.0 915.0,182.0 915.0,194.5 C915.0,207.0 915.0,214.0 915.0,221.0 C915.0,228.0 915.0,235.0 915.0,255.5 C915.0,276.0 915.0,310.0 915.0,334.7 C915.0,359.3 915.0,374.7 915.0,390.0 C915.0,405.3 915.0,420.7 915.0,445.3 C915.0,470.0 915.0,504.0 915.0,524.5 C915.0,545.0 915.0,552.0 915.0,559.0 C915.0,566.0 915.0,573.0 915.0,582.0 C915.0,591.0 915.0,602.0 863.0,624.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M660.0,128.0 C915.0,164.0 915.0,182.0 915.0,194.5 C915.0,207.0 915.0,214.0 915.0,221.0 C915.0,228.0 915.0,235.0 915.0,255.5 C915.0,276.0 915.0,310.0 915.0,334.7 C915.0,359.3 915.0,374.7 915.0,390.0 C915.0,405.3 915.0,420.7 915.0,445.3 C915.0,470.0 915.0,504.0 915.0,524.5 C915.0,545.0 915.0,552.0 915.0,559.0 C915.0,566.0 915.0,573.0 915.0,582.0 C915.0,591.0 915.0,602.0 863.0,624.0"/>
+<rect class="fa-lbg" x="847.0" y="380.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="914.5" y="394.0" text-anchor="middle">shutdown-requested</text>
+</g>
+<g class="fa-edge" data-i="14">
+<path class="fa-line" d="M750.0,516.0 C826.0,538.0 826.0,549.0 826.0,558.0 C826.0,567.0 826.0,574.0 826.0,582.7 C826.0,591.5 826.0,602.0 826.0,624.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M750.0,516.0 C826.0,538.0 826.0,549.0 826.0,558.0 C826.0,567.0 826.0,574.0 826.0,582.7 C826.0,591.5 826.0,602.0 826.0,624.0"/>
+<rect class="fa-lbg" x="758.0" y="560.0" width="135" height="20" rx="4"/>
+<text class="fa-ev" x="825.5" y="574.0" text-anchor="middle">shutdown-requested</text>
+</g>
+<g class="fa-edge" data-i="15">
+<path class="fa-line" d="M845.0,668.0 C845.0,668.0 845.0,690.0 845.0,712.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M845.0,668.0 C845.0,668.0 845.0,690.0 845.0,712.0"/>
+</g>
+<circle class="fa-dot" cx="623" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="idle">
+<rect x="571" y="84" width="104" height="44" rx="22"/>
+<text x="623" y="111" text-anchor="middle">Idle</text>
+</g>
+<g class="fa-state" data-id="follow">
+<rect x="453" y="264" width="104" height="44" rx="22"/>
+<text x="505" y="291" text-anchor="middle">Follow</text>
+</g>
+<g class="fa-state" data-id="attack">
+<rect x="103" y="472" width="104" height="44" rx="22"/>
+<text x="155" y="499" text-anchor="middle">Attack</text>
+</g>
+<g class="fa-state" data-id="heal">
+<rect x="460" y="472" width="104" height="44" rx="22"/>
+<text x="512" y="499" text-anchor="middle">Heal</text>
+</g>
+<g class="fa-state" data-id="sentry">
+<rect x="698" y="472" width="104" height="44" rx="22"/>
+<text x="750" y="499" text-anchor="middle">Sentry</text>
+</g>
+<g class="fa-state" data-id="shutdown">
+<rect x="789" y="624" width="111" height="44" rx="22"/>
+<text x="844.5" y="651" text-anchor="middle">Shutdown</text>
+</g>
+<g class="fa-state fa-final" data-id="stopped">
+<rect x="793" y="712" width="104" height="44" rx="22"/>
+<rect class="fa-inner" x="796.5" y="715.5" width="97" height="37" rx="18.5"/>
+<text x="845" y="739" text-anchor="middle">Stopped</text>
+</g>
+</g></svg>

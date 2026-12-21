@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 696" width="520" height="696" role="img" aria-labelledby="t d" data-machine="parties-factions-faction-relationship" data-body="0 74 520 622">
+<title id="t">Faction standing and relationship tiers</title><desc id="d">Each faction stores a continuous 0 to 1000 float standing toward every other faction, initialized to 400 Neutral. Relationship tiers are named thresholds on that value, and ModifyRelationship or SetAlly moves a cell up or down across Hate, Dislike, Neutral, Like, Love, and Leader.</desc>
+<style>
+.fa-bg{fill:#fff7e7}
+.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
+.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
+.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
+.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
+.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
+.fa-state.fa-initial rect{stroke:#08746b}
+.fa-state.fa-final rect{stroke:#a74536}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-state.fa-choice rect{stroke-dasharray:5 3}
+.fa-state.fa-sub rect{fill:#ddf2ed}
+.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
+.fa-dot{fill:#08746b}
+.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
+.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
+.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
+.fa-head{fill:#547f79}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="fa-bg" width="520" height="696" rx="10"/>
+<g class="fa-header"><text class="fa-sub" x="24" y="27">State machine · level 2 · social · 6 states · 9 transitions</text>
+<text class="fa-title" x="24" y="53">Faction standing and relationship tiers</text>
+<line class="fa-rule" x1="24" y1="66" x2="496" y2="66"/></g>
+<g class="fa-body" transform="translate(3.5,74)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M194.0,40.0 C194.0,40.0 194.0,62.0 194.0,84.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M194.0,40.0 C194.0,40.0 194.0,62.0 194.0,84.0"/>
+</g>
+<g class="fa-edge" data-i="0">
+<path class="fa-line" d="M306.0,402.0 C306.0,380.0 306.0,364.0 306.0,348.0 C306.0,332.0 306.0,316.0 306.0,294.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306.0,402.0 C306.0,380.0 306.0,364.0 306.0,348.0 C306.0,332.0 306.0,316.0 306.0,294.0"/>
+<rect class="fa-lbg" x="252.0" y="338.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="306.0" y="352.0" text-anchor="middle">standing-rises</text>
+</g>
+<g class="fa-edge" data-i="1">
+<path class="fa-line" d="M306.0,250.0 C299.0,228.0 299.0,217.0 299.0,209.8 C299.0,202.7 299.0,199.3 299.0,196.0 C299.0,192.7 299.0,189.3 299.0,180.4 C299.0,171.5 299.0,157.0 204.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306.0,250.0 C299.0,228.0 299.0,217.0 299.0,209.8 C299.0,202.7 299.0,199.3 299.0,196.0 C299.0,192.7 299.0,189.3 299.0,180.4 C299.0,171.5 299.0,157.0 204.0,128.0"/>
+<rect class="fa-lbg" x="255.0" y="186.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="299.0" y="200.0" text-anchor="middle">crosses-400</text>
+</g>
+<g class="fa-edge" data-i="2">
+<path class="fa-line" d="M163.0,128.0 C68.0,157.0 68.0,171.5 68.0,180.4 C68.0,189.3 68.0,192.7 68.0,196.0 C68.0,199.3 68.0,202.7 68.0,209.8 C68.0,217.0 68.0,228.0 150.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M163.0,128.0 C68.0,157.0 68.0,171.5 68.0,180.4 C68.0,189.3 68.0,192.7 68.0,196.0 C68.0,199.3 68.0,202.7 68.0,209.8 C68.0,217.0 68.0,228.0 150.0,250.0"/>
+<rect class="fa-lbg" x="24.0" y="186.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="68.0" y="200.0" text-anchor="middle">crosses-600</text>
+</g>
+<g class="fa-edge" data-i="3">
+<path class="fa-line" d="M150.0,294.0 C72.0,316.0 72.0,327.0 72.0,334.2 C72.0,341.3 72.0,344.7 72.0,348.0 C72.0,351.3 72.0,354.7 72.0,361.8 C72.0,369.0 72.0,380.0 150.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M150.0,294.0 C72.0,316.0 72.0,327.0 72.0,334.2 C72.0,341.3 72.0,344.7 72.0,348.0 C72.0,351.3 72.0,354.7 72.0,361.8 C72.0,369.0 72.0,380.0 150.0,402.0"/>
+<rect class="fa-lbg" x="28.0" y="338.0" width="88" height="20" rx="4"/>
+<text class="fa-ev" x="72.0" y="352.0" text-anchor="middle">crosses-800</text>
+</g>
+<g class="fa-edge" data-i="4">
+<path class="fa-line" d="M167.0,446.0 C167.0,468.0 167.0,484.0 167.0,500.0 C167.0,516.0 167.0,532.0 167.0,554.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M167.0,446.0 C167.0,468.0 167.0,484.0 167.0,500.0 C167.0,516.0 167.0,532.0 167.0,554.0"/>
+<rect class="fa-lbg" x="133.0" y="490.0" width="68" height="20" rx="4"/>
+<text class="fa-ev" x="167.0" y="504.0" text-anchor="middle">set-ally</text>
+</g>
+<g class="fa-edge" data-i="5">
+<path class="fa-line" d="M184.0,402.0 C184.0,380.0 184.0,364.0 184.0,348.0 C184.0,332.0 184.0,316.0 184.0,294.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M184.0,402.0 C184.0,380.0 184.0,364.0 184.0,348.0 C184.0,332.0 184.0,316.0 184.0,294.0"/>
+<rect class="fa-lbg" x="130.0" y="338.0" width="108" height="20" rx="4"/>
+<text class="fa-ev" x="184.0" y="352.0" text-anchor="middle">standing-falls</text>
+</g>
+<g class="fa-edge" data-i="6">
+<path class="fa-line" d="M184.0,250.0 C184.0,228.0 184.0,210.3 184.0,192.5 C184.0,174.8 184.0,157.0 184.0,128.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M184.0,250.0 C184.0,228.0 184.0,210.3 184.0,192.5 C184.0,174.8 184.0,157.0 184.0,128.0"/>
+<rect class="fa-lbg" x="126.0" y="186.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="183.5" y="200.0" text-anchor="middle">drops-below-600</text>
+</g>
+<g class="fa-edge" data-i="7">
+<path class="fa-line" d="M225.0,128.0 C415.0,157.0 415.0,171.5 415.0,180.4 C415.0,189.3 415.0,192.7 415.0,196.0 C415.0,199.3 415.0,202.7 415.0,209.8 C415.0,217.0 415.0,228.0 340.0,250.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M225.0,128.0 C415.0,157.0 415.0,171.5 415.0,180.4 C415.0,189.3 415.0,192.7 415.0,196.0 C415.0,199.3 415.0,202.7 415.0,209.8 C415.0,217.0 415.0,228.0 340.0,250.0"/>
+<rect class="fa-lbg" x="357.0" y="186.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="414.5" y="200.0" text-anchor="middle">drops-below-400</text>
+</g>
+<g class="fa-edge" data-i="8">
+<path class="fa-line" d="M340.0,294.0 C432.0,316.0 432.0,327.0 432.0,334.2 C432.0,341.3 432.0,344.7 432.0,348.0 C432.0,351.3 432.0,354.7 432.0,361.8 C432.0,369.0 432.0,380.0 340.0,402.0" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M340.0,294.0 C432.0,316.0 432.0,327.0 432.0,334.2 C432.0,341.3 432.0,344.7 432.0,348.0 C432.0,351.3 432.0,354.7 432.0,361.8 C432.0,369.0 432.0,380.0 340.0,402.0"/>
+<rect class="fa-lbg" x="374.0" y="338.0" width="115" height="20" rx="4"/>
+<text class="fa-ev" x="431.5" y="352.0" text-anchor="middle">drops-below-200</text>
+</g>
+<circle class="fa-dot" cx="194" cy="32" r="6"/>
+<g class="fa-state fa-initial" data-id="neutral">
+<rect x="142" y="84" width="104" height="44" rx="22"/>
+<text x="194" y="111" text-anchor="middle">Neutral</text>
+</g>
+<g class="fa-state" data-id="like">
+<rect x="115" y="250" width="104" height="44" rx="22"/>
+<text x="167" y="277" text-anchor="middle">Like</text>
+</g>
+<g class="fa-state" data-id="love">
+<rect x="115" y="402" width="104" height="44" rx="22"/>
+<text x="167" y="429" text-anchor="middle">Love</text>
+</g>
+<g class="fa-state" data-id="leader">
+<rect x="115" y="554" width="104" height="44" rx="22"/>
+<text x="167" y="581" text-anchor="middle">Leader</text>
+</g>
+<g class="fa-state" data-id="dislike">
+<rect x="271" y="250" width="104" height="44" rx="22"/>
+<text x="323" y="277" text-anchor="middle">Dislike</text>
+</g>
+<g class="fa-state" data-id="hate">
+<rect x="271" y="402" width="104" height="44" rx="22"/>
+<text x="323" y="429" text-anchor="middle">Hate</text>
+</g>
+</g></svg>

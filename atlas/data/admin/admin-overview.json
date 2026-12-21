@@ -1,0 +1,259 @@
+{
+  "id": "admin-overview",
+  "title": "Admin slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "admin",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for admin: routes from idle into each admin state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "SdtdConsole::executeCommand",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-console-commands-dispatch",
+      "label": "Start Console command dispatch",
+      "doc": "The dispatcher routes into the console-commands-dispatch state machine."
+    },
+    {
+      "id": "to-console-commands-telnet",
+      "label": "Start Telnet connection lifecycle",
+      "doc": "The dispatcher routes into the console-commands-telnet state machine."
+    },
+    {
+      "id": "to-mod-loading-load-state",
+      "label": "Start Mod load pipeline",
+      "doc": "The dispatcher routes into the mod-loading-load-state state machine."
+    },
+    {
+      "id": "to-platform-auth-authorizer-chain",
+      "label": "Start Server join authorizer chain",
+      "doc": "The dispatcher routes into the platform-auth-authorizer-chain state machine."
+    },
+    {
+      "id": "to-server-lifecycle-boot",
+      "label": "Start Dedicated server boot sequence",
+      "doc": "The dispatcher routes into the server-lifecycle-boot state machine."
+    },
+    {
+      "id": "to-server-lifecycle-player-join",
+      "label": "Start Player join and persistence",
+      "doc": "The dispatcher routes into the server-lifecycle-player-join state machine."
+    },
+    {
+      "id": "to-server-lifecycle-rounds",
+      "label": "Start Game state day and blood moon cycle",
+      "doc": "The dispatcher routes into the server-lifecycle-rounds state machine."
+    },
+    {
+      "id": "to-webserver-auth-session",
+      "label": "Start Web authentication and session",
+      "doc": "The dispatcher routes into the webserver-auth-session state machine."
+    },
+    {
+      "id": "to-webserver-sse-lifecycle",
+      "label": "Start Server-Sent Events lifecycle",
+      "doc": "The dispatcher routes into the webserver-sse-lifecycle state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "console-commands-dispatch",
+      "label": "Console command dispatch",
+      "doc": "Console input from networked clients, the web API, telnet, stdin or the local console is checked for permission when remote, tokenized, looked up, gated by device and menu rules, and executed or rejected with an outcome.",
+      "machine": "console-commands-dispatch"
+    },
+    {
+      "id": "console-commands-telnet",
+      "label": "Telnet connection lifecycle",
+      "doc": "Each accepted telnet client moves from connected through optional password authentication into the command loop, executes command lines asynchronously, and closes on exit, socket loss or too many failed logins.",
+      "machine": "console-commands-telnet"
+    },
+    {
+      "id": "mod-loading-load-state",
+      "label": "Mod load pipeline",
+      "doc": "Mod discovery parses ModInfo.xml, then either skips EAC-incompatible code mods, loads assemblies, initializes IModApi code and patches content to reach loaded, or records a failure terminal state.",
+      "machine": "mod-loading-load-state"
+    },
+    {
+      "id": "platform-auth-authorizer-chain",
+      "label": "Server join authorizer chain",
+      "doc": "AuthorizationManager.Authorize walks ordered authorizers for a joining player, skipping inactive or platform-mismatched ones, waiting on async results, advancing on accepts and kicking on denials until the chain.",
+      "machine": "platform-auth-authorizer-chain"
+    },
+    {
+      "id": "server-lifecycle-boot",
+      "label": "Dedicated server boot sequence",
+      "doc": "The dedicated process boots through StartGame and startGameCo, reads the EAC advisory without a managed abort, creates or loads the world, initializes the game state and enters the running frame loop until shutdown.",
+      "machine": "server-lifecycle-boot"
+    },
+    {
+      "id": "server-lifecycle-player-join",
+      "label": "Player join and persistence",
+      "doc": "A joining client authenticates, loads or creates player data, gets an entity spawned and enters active ticking, with periodic saves and a final save plus persistent list update on disconnect.",
+      "machine": "server-lifecycle-player-join"
+    },
+    {
+      "id": "server-lifecycle-rounds",
+      "label": "Game state day and blood moon cycle",
+      "doc": "The GameStateManager world clock alternates day and night, and on a blood moon day enters the blood moon day and night states before returning to day on the next dawn and round advance.",
+      "machine": "server-lifecycle-rounds"
+    },
+    {
+      "id": "webserver-auth-session",
+      "label": "Web authentication and session",
+      "doc": "Web requests are handled anonymously or through userpass, Steam OpenID or userId login routes, create an authenticated session with a sid cookie and matching IP, and drop back to anonymous on logout or sid or IP.",
+      "machine": "webserver-auth-session"
+    },
+    {
+      "id": "webserver-sse-lifecycle",
+      "label": "Server-Sent Events lifecycle",
+      "doc": "An SSE request validates the events query parameter and event name, subscribes an SseClient, streams enqueued events through the queue thread, and closes on client disconnect, handler failure or shutdown.",
+      "machine": "webserver-sse-lifecycle"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "console-commands-dispatch",
+      "event": "to-console-commands-dispatch",
+      "doc": "Route from idle into the console-commands-dispatch machine.",
+      "src": "docs/admin/console-commands.md:132"
+    },
+    {
+      "from": "console-commands-dispatch",
+      "to": "idle",
+      "event": "done",
+      "doc": "The console-commands-dispatch machine completes and returns control to idle.",
+      "src": "docs/admin/console-commands.md:132"
+    },
+    {
+      "from": "idle",
+      "to": "console-commands-telnet",
+      "event": "to-console-commands-telnet",
+      "doc": "Route from idle into the console-commands-telnet machine.",
+      "src": "docs/admin/console-commands.md:223"
+    },
+    {
+      "from": "console-commands-telnet",
+      "to": "idle",
+      "event": "done",
+      "doc": "The console-commands-telnet machine completes and returns control to idle.",
+      "src": "docs/admin/console-commands.md:223"
+    },
+    {
+      "from": "idle",
+      "to": "mod-loading-load-state",
+      "event": "to-mod-loading-load-state",
+      "doc": "Route from idle into the mod-loading-load-state machine.",
+      "src": "docs/admin/mod-loading.md:101"
+    },
+    {
+      "from": "mod-loading-load-state",
+      "to": "idle",
+      "event": "done",
+      "doc": "The mod-loading-load-state machine completes and returns control to idle.",
+      "src": "docs/admin/mod-loading.md:101"
+    },
+    {
+      "from": "idle",
+      "to": "platform-auth-authorizer-chain",
+      "event": "to-platform-auth-authorizer-chain",
+      "doc": "Route from idle into the platform-auth-authorizer-chain machine.",
+      "src": "docs/admin/platform-auth.md:179"
+    },
+    {
+      "from": "platform-auth-authorizer-chain",
+      "to": "idle",
+      "event": "done",
+      "doc": "The platform-auth-authorizer-chain machine completes and returns control to idle.",
+      "src": "docs/admin/platform-auth.md:179"
+    },
+    {
+      "from": "idle",
+      "to": "server-lifecycle-boot",
+      "event": "to-server-lifecycle-boot",
+      "doc": "Route from idle into the server-lifecycle-boot machine.",
+      "src": "docs/admin/server-lifecycle.md:56"
+    },
+    {
+      "from": "server-lifecycle-boot",
+      "to": "idle",
+      "event": "done",
+      "doc": "The server-lifecycle-boot machine completes and returns control to idle.",
+      "src": "docs/admin/server-lifecycle.md:56"
+    },
+    {
+      "from": "idle",
+      "to": "server-lifecycle-player-join",
+      "event": "to-server-lifecycle-player-join",
+      "doc": "Route from idle into the server-lifecycle-player-join machine.",
+      "src": "docs/admin/server-lifecycle.md:311"
+    },
+    {
+      "from": "server-lifecycle-player-join",
+      "to": "idle",
+      "event": "done",
+      "doc": "The server-lifecycle-player-join machine completes and returns control to idle.",
+      "src": "docs/admin/server-lifecycle.md:311"
+    },
+    {
+      "from": "idle",
+      "to": "server-lifecycle-rounds",
+      "event": "to-server-lifecycle-rounds",
+      "doc": "Route from idle into the server-lifecycle-rounds machine.",
+      "src": "docs/admin/server-lifecycle.md:103"
+    },
+    {
+      "from": "server-lifecycle-rounds",
+      "to": "idle",
+      "event": "done",
+      "doc": "The server-lifecycle-rounds machine completes and returns control to idle.",
+      "src": "docs/admin/server-lifecycle.md:103"
+    },
+    {
+      "from": "idle",
+      "to": "webserver-auth-session",
+      "event": "to-webserver-auth-session",
+      "doc": "Route from idle into the webserver-auth-session machine.",
+      "src": "docs/admin/webserver.md:106"
+    },
+    {
+      "from": "webserver-auth-session",
+      "to": "idle",
+      "event": "done",
+      "doc": "The webserver-auth-session machine completes and returns control to idle.",
+      "src": "docs/admin/webserver.md:106"
+    },
+    {
+      "from": "idle",
+      "to": "webserver-sse-lifecycle",
+      "event": "to-webserver-sse-lifecycle",
+      "doc": "Route from idle into the webserver-sse-lifecycle machine.",
+      "src": "docs/admin/webserver.md:248"
+    },
+    {
+      "from": "webserver-sse-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The webserver-sse-lifecycle machine completes and returns control to idle.",
+      "src": "docs/admin/webserver.md:248"
+    }
+  ]
+}

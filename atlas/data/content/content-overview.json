@@ -1,0 +1,234 @@
+{
+  "id": "content-overview",
+  "title": "Content slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "content",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for content: routes from idle into each content state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "GameEvent.SequenceActions.BaseAction::PerformAction",
+      "file": "docs/content/game-events.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-game-events-action-lifecycle",
+      "label": "Start GameEvent action node lifecycle",
+      "doc": "The dispatcher routes into the game-events-action-lifecycle state machine."
+    },
+    {
+      "id": "to-game-events-decisions-loops",
+      "label": "Start GameEvent decisions and loops control flow",
+      "doc": "The dispatcher routes into the game-events-decisions-loops state machine."
+    },
+    {
+      "id": "to-game-events-sequence-lifecycle",
+      "label": "Start GameEvent sequence lifecycle",
+      "doc": "The dispatcher routes into the game-events-sequence-lifecycle state machine."
+    },
+    {
+      "id": "to-game-events-spawn-action",
+      "label": "Start ActionBaseSpawn three-state spawn machine",
+      "doc": "The dispatcher routes into the game-events-spawn-action state machine."
+    },
+    {
+      "id": "to-quests-challenges-challenge-lifecycle",
+      "label": "Start Challenge lifecycle",
+      "doc": "The dispatcher routes into the quests-challenges-challenge-lifecycle state machine."
+    },
+    {
+      "id": "to-quests-challenges-challenge-stages",
+      "label": "Start Challenge stages, groups, and daily rotation",
+      "doc": "The dispatcher routes into the quests-challenges-challenge-stages state machine."
+    },
+    {
+      "id": "to-quests-challenges-objective-progress",
+      "label": "Start Quest objective progress model",
+      "doc": "The dispatcher routes into the quests-challenges-objective-progress state machine."
+    },
+    {
+      "id": "to-quests-challenges-quest-lifecycle",
+      "label": "Start Quest lifecycle",
+      "doc": "The dispatcher routes into the quests-challenges-quest-lifecycle state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "game-events-action-lifecycle",
+      "label": "GameEvent action node lifecycle",
+      "doc": "BaseAction is the single action node contract inside a sequence. Each tick an armed action in the current phase is gated by its requirements, runs OnPerformAction, and returns one of four ActionCompleteStates values.",
+      "machine": "game-events-action-lifecycle"
+    },
+    {
+      "id": "game-events-decisions-loops",
+      "label": "GameEvent decisions and loops control flow",
+      "doc": "BaseDecision and BaseLoop are BaseActions that contain a child action phase machine, giving the event interpreter nested control flow. DecisionIf runs its child once when the latched condition is true, LoopWhile.",
+      "machine": "game-events-decisions-loops"
+    },
+    {
+      "id": "game-events-sequence-lifecycle",
+      "label": "GameEvent sequence lifecycle",
+      "doc": "One GameEventActionSequence instance runs from XML template to a result: HandleAction approves or denies it, a tick clones and queues it, StartSequence stamps its start time, and Update walks its phase machine until.",
+      "machine": "game-events-sequence-lifecycle"
+    },
+    {
+      "id": "game-events-spawn-action",
+      "label": "ActionBaseSpawn three-state spawn machine",
+      "doc": "ActionBaseSpawn picks entity entries, finds a valid spawn position with raycast and ground checks, then spawns one entity per tick into the world and tracking groups until the requested count is reached. Its CanPerform.",
+      "machine": "game-events-spawn-action"
+    },
+    {
+      "id": "quests-challenges-challenge-lifecycle",
+      "label": "Challenge lifecycle",
+      "doc": "A challenge clones from its ChallengeClass into a journal, tracks objective counts while Active, and completes when every objective is complete. Completed challenges redeem their reward through.",
+      "machine": "quests-challenges-challenge-lifecycle"
+    },
+    {
+      "id": "quests-challenges-challenge-stages",
+      "label": "Challenge stages, groups, and daily rotation",
+      "doc": "A staged challenge holds a BaseRequirementObjectiveGroup with an ordered PhaseList and currentIndex. HandleCheckStatus advances currentIndex as each phase's objectives complete, so earlier phases are marked IsComplete.",
+      "machine": "quests-challenges-challenge-stages"
+    },
+    {
+      "id": "quests-challenges-objective-progress",
+      "label": "Quest objective progress model",
+      "doc": "Update-loop quest objectives switch on currentValue as a mini state machine throttled to 1 Hz: they need setup, wait for server confirmation on authoritative objectives, update distance or timer conditions, and.",
+      "machine": "quests-challenges-objective-progress"
+    },
+    {
+      "id": "quests-challenges-quest-lifecycle",
+      "label": "Quest lifecycle",
+      "doc": "A quest clones from its QuestClass into a QuestJournal with state NotStarted, starts when requirements pass, advances phase by phase as objectives complete, and ends Completed or Failed. TurnIn completion waits in.",
+      "machine": "quests-challenges-quest-lifecycle"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "game-events-action-lifecycle",
+      "event": "to-game-events-action-lifecycle",
+      "doc": "Route from idle into the game-events-action-lifecycle machine.",
+      "src": "docs/content/game-events.md:203"
+    },
+    {
+      "from": "game-events-action-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The game-events-action-lifecycle machine completes and returns control to idle.",
+      "src": "docs/content/game-events.md:203"
+    },
+    {
+      "from": "idle",
+      "to": "game-events-decisions-loops",
+      "event": "to-game-events-decisions-loops",
+      "doc": "Route from idle into the game-events-decisions-loops machine.",
+      "src": "docs/content/game-events.md:297"
+    },
+    {
+      "from": "game-events-decisions-loops",
+      "to": "idle",
+      "event": "done",
+      "doc": "The game-events-decisions-loops machine completes and returns control to idle.",
+      "src": "docs/content/game-events.md:297"
+    },
+    {
+      "from": "idle",
+      "to": "game-events-sequence-lifecycle",
+      "event": "to-game-events-sequence-lifecycle",
+      "doc": "Route from idle into the game-events-sequence-lifecycle machine.",
+      "src": "docs/content/game-events.md:129"
+    },
+    {
+      "from": "game-events-sequence-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The game-events-sequence-lifecycle machine completes and returns control to idle.",
+      "src": "docs/content/game-events.md:129"
+    },
+    {
+      "from": "idle",
+      "to": "game-events-spawn-action",
+      "event": "to-game-events-spawn-action",
+      "doc": "Route from idle into the game-events-spawn-action machine.",
+      "src": "docs/content/game-events.md:382"
+    },
+    {
+      "from": "game-events-spawn-action",
+      "to": "idle",
+      "event": "done",
+      "doc": "The game-events-spawn-action machine completes and returns control to idle.",
+      "src": "docs/content/game-events.md:382"
+    },
+    {
+      "from": "idle",
+      "to": "quests-challenges-challenge-lifecycle",
+      "event": "to-quests-challenges-challenge-lifecycle",
+      "doc": "Route from idle into the quests-challenges-challenge-lifecycle machine.",
+      "src": "docs/content/quests-challenges.md:546"
+    },
+    {
+      "from": "quests-challenges-challenge-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The quests-challenges-challenge-lifecycle machine completes and returns control to idle.",
+      "src": "docs/content/quests-challenges.md:546"
+    },
+    {
+      "from": "idle",
+      "to": "quests-challenges-challenge-stages",
+      "event": "to-quests-challenges-challenge-stages",
+      "doc": "Route from idle into the quests-challenges-challenge-stages machine.",
+      "src": "docs/content/quests-challenges.md:578"
+    },
+    {
+      "from": "quests-challenges-challenge-stages",
+      "to": "idle",
+      "event": "done",
+      "doc": "The quests-challenges-challenge-stages machine completes and returns control to idle.",
+      "src": "docs/content/quests-challenges.md:578"
+    },
+    {
+      "from": "idle",
+      "to": "quests-challenges-objective-progress",
+      "event": "to-quests-challenges-objective-progress",
+      "doc": "Route from idle into the quests-challenges-objective-progress machine.",
+      "src": "docs/content/quests-challenges.md:210"
+    },
+    {
+      "from": "quests-challenges-objective-progress",
+      "to": "idle",
+      "event": "done",
+      "doc": "The quests-challenges-objective-progress machine completes and returns control to idle.",
+      "src": "docs/content/quests-challenges.md:210"
+    },
+    {
+      "from": "idle",
+      "to": "quests-challenges-quest-lifecycle",
+      "event": "to-quests-challenges-quest-lifecycle",
+      "doc": "Route from idle into the quests-challenges-quest-lifecycle machine.",
+      "src": "docs/content/quests-challenges.md:171"
+    },
+    {
+      "from": "quests-challenges-quest-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The quests-challenges-quest-lifecycle machine completes and returns control to idle.",
+      "src": "docs/content/quests-challenges.md:171"
+    }
+  ]
+}

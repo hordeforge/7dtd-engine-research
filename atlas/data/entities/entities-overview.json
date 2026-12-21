@@ -1,0 +1,259 @@
+{
+  "id": "entities-overview",
+  "title": "Entities slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "entities",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for entities: routes from idle into each entities state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "NetEntityDistributionEntry::updatePlayerList",
+      "file": "docs/entities/closed-gaps.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-closed-gaps-net-interest",
+      "label": "Start Net interest package selection",
+      "doc": "The dispatcher routes into the closed-gaps-net-interest state machine."
+    },
+    {
+      "id": "to-entity-ai-path-request",
+      "label": "Start Path request lifecycle",
+      "doc": "The dispatcher routes into the entity-ai-path-request state machine."
+    },
+    {
+      "id": "to-entity-ai-update-chain",
+      "label": "Start OnUpdateEntity then OnUpdateLive AI gate",
+      "doc": "The dispatcher routes into the entity-ai-update-chain state machine."
+    },
+    {
+      "id": "to-entity-stats-survival-loop",
+      "label": "Start Survival over-time loop",
+      "doc": "The dispatcher routes into the entity-stats-survival-loop state machine."
+    },
+    {
+      "id": "to-raycast-pathing-drone-state",
+      "label": "Start The drone state machine",
+      "doc": "The dispatcher routes into the raycast-pathing-drone-state state machine."
+    },
+    {
+      "id": "to-stealth-smell-smell-attraction",
+      "label": "Start Smell and attraction",
+      "doc": "The dispatcher routes into the stealth-smell-smell-attraction state machine."
+    },
+    {
+      "id": "to-stealth-smell-stealth-detection",
+      "label": "Start Stealth and detection",
+      "doc": "The dispatcher routes into the stealth-smell-stealth-detection state machine."
+    },
+    {
+      "id": "to-uai-choose-action",
+      "label": "Start Cross-package selection in chooseAction",
+      "doc": "The dispatcher routes into the uai-choose-action state machine."
+    },
+    {
+      "id": "to-uai-task-lifecycle",
+      "label": "Start updateAction and the ActionData flags",
+      "doc": "The dispatcher routes into the uai-task-lifecycle state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "closed-gaps-net-interest",
+      "label": "Net interest package selection",
+      "doc": "NetEntityDistributionEntry.updatePlayerList selects one replication package per tracked entity from encoded position and motion deltas, branching from delta evaluation to teleport, absolute pos/rot, relative movement,.",
+      "machine": "closed-gaps-net-interest"
+    },
+    {
+      "id": "entity-ai-path-request",
+      "label": "Path request lifecycle",
+      "doc": "An entity path request moves from NoPath through the ASPPathFinderThread queue to a computed path, or fails, then PathNavigate installs it and pathFollow advances the entity until arrival or noPath.",
+      "machine": "entity-ai-path-request"
+    },
+    {
+      "id": "entity-ai-update-chain",
+      "label": "OnUpdateEntity then OnUpdateLive AI gate",
+      "doc": "EntityAlive.OnUpdateLive applies the AI gates before updateTasks; passing gates enters the LOD decision subgraph, where distance picks FullAI, MidAI, or FarAI and path follow runs every update.",
+      "machine": "entity-ai-update-chain"
+    },
+    {
+      "id": "entity-stats-survival-loop",
+      "label": "Survival over-time loop",
+      "doc": "PlayerEntityStats tick methods drain food and water over time, move through starving and health damage, and recover through eating, drinking, and well-fed health regeneration until death.",
+      "machine": "entity-stats-survival-loop"
+    },
+    {
+      "id": "raycast-pathing-drone-state",
+      "label": "The drone state machine",
+      "doc": "EntityDrone.SetState drives the junk drone through Idle, Follow, Sentry, Heal, Attack, Teleport, NoClip, and Shutdown on the updateState cadence, with Idle as the hub for orders and interrupts.",
+      "machine": "raycast-pathing-drone-state"
+    },
+    {
+      "id": "stealth-smell-smell-attraction",
+      "label": "Smell and attraction",
+      "doc": "PlayerStealth.SmellTickServer grows a smell radius from carried items, bleeding, eating, and wetness, eases it toward a target, attracts nearby zombies, and fades the scent away when dropped or sheltered.",
+      "machine": "stealth-smell-smell-attraction"
+    },
+    {
+      "id": "stealth-smell-stealth-detection",
+      "label": "Stealth and detection",
+      "doc": "PlayerStealth.TickServer turns light level and decaying noise events into a stealth value, moving the player from Hidden through Noticeable and Detected to Alert as sleeper and zombie sensing reacts.",
+      "machine": "stealth-smell-stealth-detection"
+    },
+    {
+      "id": "uai-choose-action",
+      "label": "Cross-package selection in chooseAction",
+      "doc": "UAIBase.Update gates action choice behind the 0.2 second updateTimer, gathers entity and waypoint candidates, scores every package and action, then keeps or switches the running action before driving the current task.",
+      "machine": "uai-choose-action"
+    },
+    {
+      "id": "uai-task-lifecycle",
+      "label": "updateAction and the ActionData flags",
+      "doc": "UAIBase.updateAction drives an action task list through Init, Start, per-pulse Update, Stop, and Reset, advancing TaskIndex one task per finished step until the last task clears Action or chooseAction preempts it.",
+      "machine": "uai-task-lifecycle"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "closed-gaps-net-interest",
+      "event": "to-closed-gaps-net-interest",
+      "doc": "Route from idle into the closed-gaps-net-interest machine.",
+      "src": "docs/entities/closed-gaps.md:92"
+    },
+    {
+      "from": "closed-gaps-net-interest",
+      "to": "idle",
+      "event": "done",
+      "doc": "The closed-gaps-net-interest machine completes and returns control to idle.",
+      "src": "docs/entities/closed-gaps.md:92"
+    },
+    {
+      "from": "idle",
+      "to": "entity-ai-path-request",
+      "event": "to-entity-ai-path-request",
+      "doc": "Route from idle into the entity-ai-path-request machine.",
+      "src": "docs/entities/entity-ai.md:47"
+    },
+    {
+      "from": "entity-ai-path-request",
+      "to": "idle",
+      "event": "done",
+      "doc": "The entity-ai-path-request machine completes and returns control to idle.",
+      "src": "docs/entities/entity-ai.md:47"
+    },
+    {
+      "from": "idle",
+      "to": "entity-ai-update-chain",
+      "event": "to-entity-ai-update-chain",
+      "doc": "Route from idle into the entity-ai-update-chain machine.",
+      "src": "docs/entities/entity-ai.md:263"
+    },
+    {
+      "from": "entity-ai-update-chain",
+      "to": "idle",
+      "event": "done",
+      "doc": "The entity-ai-update-chain machine completes and returns control to idle.",
+      "src": "docs/entities/entity-ai.md:263"
+    },
+    {
+      "from": "idle",
+      "to": "entity-stats-survival-loop",
+      "event": "to-entity-stats-survival-loop",
+      "doc": "Route from idle into the entity-stats-survival-loop machine.",
+      "src": "docs/entities/entity-stats.md:123"
+    },
+    {
+      "from": "entity-stats-survival-loop",
+      "to": "idle",
+      "event": "done",
+      "doc": "The entity-stats-survival-loop machine completes and returns control to idle.",
+      "src": "docs/entities/entity-stats.md:123"
+    },
+    {
+      "from": "idle",
+      "to": "raycast-pathing-drone-state",
+      "event": "to-raycast-pathing-drone-state",
+      "doc": "Route from idle into the raycast-pathing-drone-state machine.",
+      "src": "docs/entities/raycast-pathing.md:484"
+    },
+    {
+      "from": "raycast-pathing-drone-state",
+      "to": "idle",
+      "event": "done",
+      "doc": "The raycast-pathing-drone-state machine completes and returns control to idle.",
+      "src": "docs/entities/raycast-pathing.md:484"
+    },
+    {
+      "from": "idle",
+      "to": "stealth-smell-smell-attraction",
+      "event": "to-stealth-smell-smell-attraction",
+      "doc": "Route from idle into the stealth-smell-smell-attraction machine.",
+      "src": "docs/entities/stealth-smell.md:146"
+    },
+    {
+      "from": "stealth-smell-smell-attraction",
+      "to": "idle",
+      "event": "done",
+      "doc": "The stealth-smell-smell-attraction machine completes and returns control to idle.",
+      "src": "docs/entities/stealth-smell.md:146"
+    },
+    {
+      "from": "idle",
+      "to": "stealth-smell-stealth-detection",
+      "event": "to-stealth-smell-stealth-detection",
+      "doc": "Route from idle into the stealth-smell-stealth-detection machine.",
+      "src": "docs/entities/stealth-smell.md:53"
+    },
+    {
+      "from": "stealth-smell-stealth-detection",
+      "to": "idle",
+      "event": "done",
+      "doc": "The stealth-smell-stealth-detection machine completes and returns control to idle.",
+      "src": "docs/entities/stealth-smell.md:53"
+    },
+    {
+      "from": "idle",
+      "to": "uai-choose-action",
+      "event": "to-uai-choose-action",
+      "doc": "Route from idle into the uai-choose-action machine.",
+      "src": "docs/entities/uai.md:168"
+    },
+    {
+      "from": "uai-choose-action",
+      "to": "idle",
+      "event": "done",
+      "doc": "The uai-choose-action machine completes and returns control to idle.",
+      "src": "docs/entities/uai.md:168"
+    },
+    {
+      "from": "idle",
+      "to": "uai-task-lifecycle",
+      "event": "to-uai-task-lifecycle",
+      "doc": "Route from idle into the uai-task-lifecycle machine.",
+      "src": "docs/entities/uai.md:235"
+    },
+    {
+      "from": "uai-task-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The uai-task-lifecycle machine completes and returns control to idle.",
+      "src": "docs/entities/uai.md:235"
+    }
+  ]
+}

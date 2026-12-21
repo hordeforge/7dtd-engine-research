@@ -1,0 +1,68 @@
+[
+  {
+    "file": "docs/INDEX.md",
+    "verdict": "stateless",
+    "reason": "Documentation hub linking corpus docs; models no state machine."
+  },
+  {
+    "file": "docs/meta/architecture-map.md",
+    "verdict": "machine",
+    "machine": "architecture-map-boot",
+    "reason": "Owns state machine architecture-map-boot, dedicated-server, meta-overview."
+  },
+  {
+    "file": "docs/meta/client-side-surface.md",
+    "verdict": "stateless",
+    "reason": "Client-side surface census narrative; no state machine."
+  },
+  {
+    "file": "docs/meta/completion-bar.md",
+    "verdict": "stateless",
+    "reason": "Corpus completeness criteria narrative; no state machine."
+  },
+  {
+    "file": "docs/meta/coverage.md",
+    "verdict": "stateless",
+    "reason": "Diagram convention example only; no modeled state machine."
+  },
+  {
+    "file": "docs/meta/dedicated-leftovers.md",
+    "verdict": "stateless",
+    "reason": "Dedicated leftovers notes; no state machine."
+  },
+  {
+    "file": "docs/meta/dedicated-misc-systems.md",
+    "verdict": "stateless",
+    "reason": "Miscellaneous dedicated systems narrative; no state machine."
+  },
+  {
+    "file": "docs/meta/engine-limitations.md",
+    "verdict": "stateless",
+    "reason": "Stock engine limitation narrative; no state machine."
+  },
+  {
+    "file": "docs/meta/full-surface.md",
+    "verdict": "stateless",
+    "reason": "Assembly surface map and coverage ledger; no state machine."
+  },
+  {
+    "file": "docs/meta/out-of-scope-surface.md",
+    "verdict": "stateless",
+    "reason": "Out-of-scope reached surface notes; no state machine."
+  },
+  {
+    "file": "docs/meta/re-methodology.md",
+    "verdict": "stateless",
+    "reason": "Reverse-engineering methodology guide; no state machine."
+  },
+  {
+    "file": "docs/meta/residuals.md",
+    "verdict": "stateless",
+    "reason": "Permanent open residual table; no state machine."
+  },
+  {
+    "file": "docs/meta/threat-model.md",
+    "verdict": "stateless",
+    "reason": "Repository tooling threat model; no state machine."
+  }
+]

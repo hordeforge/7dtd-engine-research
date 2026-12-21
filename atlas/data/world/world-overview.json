@@ -1,0 +1,334 @@
+{
+  "id": "world-overview",
+  "title": "World slice dispatcher",
+  "level": 1,
+  "parent": "dedicated-server",
+  "subsystem": "world",
+  "kind": "dispatcher",
+  "summary": "Slice dispatcher for world: routes from idle into each world state machine and returns to idle when that machine completes.",
+  "sources": [
+    {
+      "function": "BlockTrigger::OnTriggered",
+      "file": "docs/world/block-shapes.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "to-block-shapes-trigger-firing",
+      "label": "Start Block trigger firing",
+      "doc": "The dispatcher routes into the block-shapes-trigger-firing state machine."
+    },
+    {
+      "id": "to-blocks-damage-upgrade-downgrade-lifecycle",
+      "label": "Start Damage, upgrade, and downgrade lifecycle",
+      "doc": "The dispatcher routes into the blocks-damage-upgrade-downgrade-lifecycle state machine."
+    },
+    {
+      "id": "to-chunk-providers-lifecycle",
+      "label": "Start Chunk provider lifecycle",
+      "doc": "The dispatcher routes into the chunk-providers-lifecycle state machine."
+    },
+    {
+      "id": "to-dynamic-mesh-builder-processor-lifecycle",
+      "label": "Start Builder processor lifecycle",
+      "doc": "The dispatcher routes into the dynamic-mesh-builder-processor-lifecycle state machine."
+    },
+    {
+      "id": "to-dynamic-mesh-server-send-loop",
+      "label": "Start The server send loop",
+      "doc": "The dispatcher routes into the dynamic-mesh-server-send-loop state machine."
+    },
+    {
+      "id": "to-light-mesh-water-apply-thread-wire",
+      "label": "Start Apply thread and wire",
+      "doc": "The dispatcher routes into the light-mesh-water-apply-thread-wire state machine."
+    },
+    {
+      "id": "to-light-mesh-water-light-propagation",
+      "label": "Start Light propagation",
+      "doc": "The dispatcher routes into the light-mesh-water-light-propagation state machine."
+    },
+    {
+      "id": "to-save-persistence-savedatautils-lifecycle",
+      "label": "Start SaveDataUtils lifecycle: manager and prefs selection",
+      "doc": "The dispatcher routes into the save-persistence-savedatautils-lifecycle state machine."
+    },
+    {
+      "id": "to-save-region-world-save-lifecycle",
+      "label": "Start World save state machine (managed)",
+      "doc": "The dispatcher routes into the save-region-world-save-lifecycle state machine."
+    },
+    {
+      "id": "to-world-chunks-dirty-mesh-cycle",
+      "label": "Start Chunk dirty and mesh regeneration cycle",
+      "doc": "The dispatcher routes into the world-chunks-dirty-mesh-cycle state machine."
+    },
+    {
+      "id": "to-world-chunks-progress-flags-lifecycle",
+      "label": "Start Chunk progress flags",
+      "doc": "The dispatcher routes into the world-chunks-progress-flags-lifecycle state machine."
+    },
+    {
+      "id": "to-world-generation-run-lifecycle",
+      "label": "Start Coroutine driver and worker task",
+      "doc": "The dispatcher routes into the world-generation-run-lifecycle state machine."
+    },
+    {
+      "id": "done",
+      "label": "Machine done",
+      "doc": "The active child machine completes and returns control to the dispatcher."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "The dispatcher waits for a request to start one of the slice state machines."
+    },
+    {
+      "id": "block-shapes-trigger-firing",
+      "label": "Block trigger firing",
+      "doc": "BlockTrigger.OnTriggered latches the pulsed channel, evaluates the OR or AND channel combination, and fires the block callback when the combination is satisfied.",
+      "machine": "block-shapes-trigger-firing"
+    },
+    {
+      "id": "blocks-damage-upgrade-downgrade-lifecycle",
+      "label": "Damage, upgrade, and downgrade lifecycle",
+      "doc": "OnBlockDamaged applies damage or repair to a block voxel and branches on the new damage total, upgrading, keeping, downgrading, or destroying the block.",
+      "machine": "blocks-damage-upgrade-downgrade-lifecycle"
+    },
+    {
+      "id": "chunk-providers-lifecycle",
+      "label": "Chunk provider lifecycle",
+      "doc": "A chunk moves from queue or region load through generation, decoration, and live use, then saves, parks in RegionFileManager, and is eventually culled.",
+      "machine": "chunk-providers-lifecycle"
+    },
+    {
+      "id": "dynamic-mesh-builder-processor-lifecycle",
+      "label": "Builder processor lifecycle",
+      "doc": "A DynamicMeshChunkProcessor starts from Ready into one of four jobs, runs the build on its thread, and completes, previews, errors, or stops.",
+      "machine": "dynamic-mesh-builder-processor-lifecycle"
+    },
+    {
+      "id": "dynamic-mesh-server-send-loop",
+      "label": "The server send loop",
+      "doc": "A changed dynamic mesh item is queued, built by the processor pool, collected on the main thread, and streamed to clients through acked sync requests.",
+      "machine": "dynamic-mesh-server-send-loop"
+    },
+    {
+      "id": "light-mesh-water-apply-thread-wire",
+      "label": "Apply thread and wire",
+      "doc": "The water apply worker thread waits for changes, writes changed voxels into chunks, sends NetPackageWaterSimChunkUpdate, and clears InProgressWaterSim.",
+      "machine": "light-mesh-water-apply-thread-wire"
+    },
+    {
+      "id": "light-mesh-water-light-propagation",
+      "label": "Light propagation",
+      "doc": "A chunk needing light runs light spreading and the stock 255 downward sunlight walk, then becomes ready until a block change dirties it again.",
+      "machine": "light-mesh-water-light-propagation"
+    },
+    {
+      "id": "save-persistence-savedatautils-lifecycle",
+      "label": "SaveDataUtils lifecycle: manager and prefs selection",
+      "doc": "The SaveDataUtils InitStatic coroutine selects the save manager from the platform provider and then picks the file or Unity prefs implementation.",
+      "machine": "save-persistence-savedatautils-lifecycle"
+    },
+    {
+      "id": "save-region-world-save-lifecycle",
+      "label": "World save state machine (managed)",
+      "doc": "WorldState save and load run through SetFrom or load setup, a locked SaveLoad stream, and a running or failed outcome on the dedicated server.",
+      "machine": "save-region-world-save-lifecycle"
+    },
+    {
+      "id": "world-chunks-dirty-mesh-cycle",
+      "label": "Chunk dirty and mesh regeneration cycle",
+      "doc": "A clean chunk becomes dirty on SetBlock, branches through lighting or stability into mesh regeneration, or returns clean on a raw write.",
+      "machine": "world-chunks-dirty-mesh-cycle"
+    },
+    {
+      "id": "world-chunks-progress-flags-lifecycle",
+      "label": "Chunk progress flags",
+      "doc": "A conceptual chunk lifecycle walks queue to ready, dirty relight or restab, save, network send, and unload across stock InProgress progress flags.",
+      "machine": "world-chunks-progress-flags-lifecycle"
+    },
+    {
+      "id": "world-generation-run-lifecycle",
+      "label": "Coroutine driver and worker task",
+      "doc": "WorldBuilder.GenerateFromServer drives RWG init, the worker GenerateTask poll loop, serialization, save writing, cleanup, and the faulted or canceled paths.",
+      "machine": "world-generation-run-lifecycle"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "block-shapes-trigger-firing",
+      "event": "to-block-shapes-trigger-firing",
+      "doc": "Route from idle into the block-shapes-trigger-firing machine.",
+      "src": "docs/world/block-shapes.md:874"
+    },
+    {
+      "from": "block-shapes-trigger-firing",
+      "to": "idle",
+      "event": "done",
+      "doc": "The block-shapes-trigger-firing machine completes and returns control to idle.",
+      "src": "docs/world/block-shapes.md:874"
+    },
+    {
+      "from": "idle",
+      "to": "blocks-damage-upgrade-downgrade-lifecycle",
+      "event": "to-blocks-damage-upgrade-downgrade-lifecycle",
+      "doc": "Route from idle into the blocks-damage-upgrade-downgrade-lifecycle machine.",
+      "src": "docs/world/blocks.md:765"
+    },
+    {
+      "from": "blocks-damage-upgrade-downgrade-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The blocks-damage-upgrade-downgrade-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/blocks.md:765"
+    },
+    {
+      "from": "idle",
+      "to": "chunk-providers-lifecycle",
+      "event": "to-chunk-providers-lifecycle",
+      "doc": "Route from idle into the chunk-providers-lifecycle machine.",
+      "src": "docs/world/chunk-providers.md:596"
+    },
+    {
+      "from": "chunk-providers-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The chunk-providers-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/chunk-providers.md:596"
+    },
+    {
+      "from": "idle",
+      "to": "dynamic-mesh-builder-processor-lifecycle",
+      "event": "to-dynamic-mesh-builder-processor-lifecycle",
+      "doc": "Route from idle into the dynamic-mesh-builder-processor-lifecycle machine.",
+      "src": "docs/world/dynamic-mesh.md:198"
+    },
+    {
+      "from": "dynamic-mesh-builder-processor-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The dynamic-mesh-builder-processor-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/dynamic-mesh.md:198"
+    },
+    {
+      "from": "idle",
+      "to": "dynamic-mesh-server-send-loop",
+      "event": "to-dynamic-mesh-server-send-loop",
+      "doc": "Route from idle into the dynamic-mesh-server-send-loop machine.",
+      "src": "docs/world/dynamic-mesh.md:410"
+    },
+    {
+      "from": "dynamic-mesh-server-send-loop",
+      "to": "idle",
+      "event": "done",
+      "doc": "The dynamic-mesh-server-send-loop machine completes and returns control to idle.",
+      "src": "docs/world/dynamic-mesh.md:410"
+    },
+    {
+      "from": "idle",
+      "to": "light-mesh-water-apply-thread-wire",
+      "event": "to-light-mesh-water-apply-thread-wire",
+      "doc": "Route from idle into the light-mesh-water-apply-thread-wire machine.",
+      "src": "docs/world/light-mesh-water.md:334"
+    },
+    {
+      "from": "light-mesh-water-apply-thread-wire",
+      "to": "idle",
+      "event": "done",
+      "doc": "The light-mesh-water-apply-thread-wire machine completes and returns control to idle.",
+      "src": "docs/world/light-mesh-water.md:334"
+    },
+    {
+      "from": "idle",
+      "to": "light-mesh-water-light-propagation",
+      "event": "to-light-mesh-water-light-propagation",
+      "doc": "Route from idle into the light-mesh-water-light-propagation machine.",
+      "src": "docs/world/light-mesh-water.md:24"
+    },
+    {
+      "from": "light-mesh-water-light-propagation",
+      "to": "idle",
+      "event": "done",
+      "doc": "The light-mesh-water-light-propagation machine completes and returns control to idle.",
+      "src": "docs/world/light-mesh-water.md:24"
+    },
+    {
+      "from": "idle",
+      "to": "save-persistence-savedatautils-lifecycle",
+      "event": "to-save-persistence-savedatautils-lifecycle",
+      "doc": "Route from idle into the save-persistence-savedatautils-lifecycle machine.",
+      "src": "docs/world/save-persistence.md:222"
+    },
+    {
+      "from": "save-persistence-savedatautils-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The save-persistence-savedatautils-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/save-persistence.md:222"
+    },
+    {
+      "from": "idle",
+      "to": "save-region-world-save-lifecycle",
+      "event": "to-save-region-world-save-lifecycle",
+      "doc": "Route from idle into the save-region-world-save-lifecycle machine.",
+      "src": "docs/world/save-region.md:89"
+    },
+    {
+      "from": "save-region-world-save-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The save-region-world-save-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/save-region.md:89"
+    },
+    {
+      "from": "idle",
+      "to": "world-chunks-dirty-mesh-cycle",
+      "event": "to-world-chunks-dirty-mesh-cycle",
+      "doc": "Route from idle into the world-chunks-dirty-mesh-cycle machine.",
+      "src": "docs/world/world-chunks.md:1048"
+    },
+    {
+      "from": "world-chunks-dirty-mesh-cycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The world-chunks-dirty-mesh-cycle machine completes and returns control to idle.",
+      "src": "docs/world/world-chunks.md:1048"
+    },
+    {
+      "from": "idle",
+      "to": "world-chunks-progress-flags-lifecycle",
+      "event": "to-world-chunks-progress-flags-lifecycle",
+      "doc": "Route from idle into the world-chunks-progress-flags-lifecycle machine.",
+      "src": "docs/world/world-chunks.md:663"
+    },
+    {
+      "from": "world-chunks-progress-flags-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The world-chunks-progress-flags-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/world-chunks.md:663"
+    },
+    {
+      "from": "idle",
+      "to": "world-generation-run-lifecycle",
+      "event": "to-world-generation-run-lifecycle",
+      "doc": "Route from idle into the world-generation-run-lifecycle machine.",
+      "src": "docs/world/world-generation.md:1601"
+    },
+    {
+      "from": "world-generation-run-lifecycle",
+      "to": "idle",
+      "event": "done",
+      "doc": "The world-generation-run-lifecycle machine completes and returns control to idle.",
+      "src": "docs/world/world-generation.md:1601"
+    }
+  ]
+}
