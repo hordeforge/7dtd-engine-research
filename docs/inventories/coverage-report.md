@@ -72,10 +72,10 @@ as an upper bound; this table is its actual depth.
 | Narrative mentions | Types | Share of base |
 |---|---:|---:|
 | 0 (catalogued, classified, or unaccounted) | 45 | 1.2% |
-| exactly 1 | 2242 | 59.8% |
-| 2-4 | 805 | 21.5% |
+| exactly 1 | 2232 | 59.6% |
+| 2-4 | 814 | 21.7% |
 | 5-19 | 545 | 14.5% |
-| 20+ | 111 | 3.0% |
+| 20+ | 112 | 3.0% |
 
 ## Whole-assembly accounting (all types and methods)
 

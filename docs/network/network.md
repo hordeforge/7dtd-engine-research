@@ -1,6 +1,6 @@
 # Dedicated networking (V3.5.0 pin)
 
-**Current pin:** V **3.5.0 (b16)** (Major=3 Minor=50 Build=16, from [`tools/data/stock_facts.json`](../../tools/data/stock_facts.json)). Managed net architecture was first RE'd on V3.0.1, re-checked on the V3.1.0 b14 assembly, re-pinned to V3.2.0, re-checked for V3.3.0 and V3.4.0, and re-pinned to V3.5.0 (wire deltas in [protocol-packages.md](../network/protocol-packages.md) §1.5); the live join captures are the V3.1.0 b14 one (189 ids), the V3.3.0 b18 one (188 ids), and the latest V3.4.0 b10 one (190 ids; table in [protocol-packages.md](../network/protocol-packages.md) §1.6.1 and §3 below). The Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0, so there is no V3.5.0 live join. Topic docs: TE outer wire in [protocol-packages.md](../network/protocol-packages.md) §6.12; PackageIds version triple in [protocol.md](../network/protocol.md) / loadgen fixtures (live triples: V3.4.0 minor=40 build=10, b18 minor=30 build=18, b14 minor=10 build=14); GSI / sandbox browser fields in [server-browser-prefabs.md](../admin/server-browser-prefabs.md). Prior-pinned delta map: [changelog-3.1.0.md](../releases/changelog-3.1.0.md) § Per-fact homes. **Hub:** [`INDEX.md`](../INDEX.md).
+**Current pin:** V **3.5.0 (b16)** (Major=3 Minor=50 Build=16, from [`tools/data/stock_facts.json`](../../tools/data/stock_facts.json)). Managed net architecture was first RE'd on V3.0.1, re-checked on the V3.1.0 b14 assembly, re-pinned to V3.2.0, re-checked for V3.3.0 and V3.4.0, and re-pinned to V3.5.0 (wire deltas in [protocol-packages.md](../network/protocol-packages.md) §1.5); the live join captures are the V3.1.0 b14 one (189 ids), the V3.3.0 b18 one (188 ids), and the latest V3.4.0 b10 one (190 ids; table in [protocol-packages.md](../network/protocol-packages.md) §1.6.1 and §3 below). The Steam client remains V3.4.0 b10 and was not re-extracted for V3.5.0, so there is no V3.5.0 live join; the V3.5.0 registered id map is inferred unchanged at 190 ids and the V3.4.0 measured table still describes it. Topic docs: TE outer wire in [protocol-packages.md](../network/protocol-packages.md) §6.12; PackageIds version triple in [protocol.md](../network/protocol.md) / loadgen fixtures (V3.5.0 triple `1 3.50.16`; live triples were V3.4.0 minor=40 build=10, b18 minor=30 build=18, b14 minor=10 build=14); GSI / sandbox browser fields in [server-browser-prefabs.md](../admin/server-browser-prefabs.md). Prior-pinned delta map: [changelog-3.1.0.md](../releases/changelog-3.1.0.md) § Per-fact homes. **Hub:** [`INDEX.md`](../INDEX.md).
 
 
 **Owns:** ConnectionManager peer pump, per-connection reader/writer threads, encrypt/compress framing, NetEntity package bands, NetPackage census.  
@@ -365,6 +365,13 @@ would play the wrong client teardown.
 ## 3. NetPackage type inventory
 
 Live census (tools/bin/Census.exe): **194** top-level types with the `NetPackage*` name prefix (the census excludes `NetPackageManager` and does not descend into nested types). The latest live V3.4.0 b10 join advertised **190** ids, 0..189; the V3.3.0 b18 join advertised **188** ids, 0..187. `NetPackagePackageIds` is fixed at id 0 by `SetupBaseMapping`, and `StartServer` assigns 1.. in the order `knownPackageTypes` was filled, which is `Assembly.GetTypes()` order over the concrete classes assignable to `NetPackage`. That order is not the metadata/alphabetical order the earlier table was inferred from: three nested subclasses enter it before most top-level packages, so the first inference was wrong by 3 across the range it published. The remaining **8** prefix types never register: the abstract base `NetPackage`, the abstract intermediate `NetPackageEntityTargeted`, the abstract helper `NetPackageLogger`, the `NetPackageDirection` enum, and the plain helper classes `NetPackageEntry`, `NetPackageInfo`, `NetPackageMeasure`, `NetPackageMetrics`. Four further registered packages are nested (`NetPackageDroneParticleEffect` at 10, `NetPackageDroneDataSync` at 11, `NetPackageTreeFade` at 12, `NetPackageLight` at 187), which is why the census count alone understates the map: 194 - 8 + 4 = 190 at V3.5.0, unchanged from V3.4.0 (b18: 192 - 8 + 4 = 188; `NetPackageLight` was 185 before the two V3.4.0 insertions). The numeric table is derived at runtime, not stored: the id is `NetPackageManager.GetPackageId(GetType())` over the dictionary filled at `StartServer`. Captured ids and provenance: [protocol-packages.md](../network/protocol-packages.md) §1.6.1; the other live captures are V3.3.0 b18 at 188 and V3.1.0 b14 at 189. The V3.2.0 187 and the pre-capture V3.3.0 184 figures were inferred, not captured ([protocol-packages.md](../network/protocol-packages.md) §1.5).
+
+At V3.5.0 the registration walk and dictionary files are byte-identical to
+V3.4.0, the type metadata order is identical, and a reflection probe reproduces
+the measured V3.4.0 190-id table exactly. The V3.5.0 table is **inferred**, not
+wire-measured, because the Steam client is still V3.4.0 b10; the V3.4.0
+measured table still describes V3.5.0 ([protocol-packages.md](../network/protocol-packages.md)
+§1.5.0, §1.6.1).
 
 Representative dedi-relevant packages (from inventory dump):
 
@@ -738,7 +745,8 @@ because `ReflectionHelpers.FindTypesImplementingBase` defaults `_allowAbstract` 
 false (2133289-2133345, `.param [3] = bool(false)`). The concrete count on V3.1.0
 b14 was exactly **189**, on V3.3.0 b18 exactly **188**, and on the latest live
 V3.4.0 b10 capture exactly **190** (the client was not re-extracted for V3.5.0; §3 and
-[protocol-packages.md](../network/protocol-packages.md) §1.6.1). V3.2.0's 187 was
+[protocol-packages.md](../network/protocol-packages.md) §1.6.1); the V3.5.0
+count is inferred unchanged at 190 (§3). V3.2.0's 187 was
 never captured. Nested packages register under their **short** name, so
 `Audio.NetPackageAudio` and `DroneWeapons/NetPackageDroneParticleEffect` are
 valid map entries; the census counts top-level types only, which is why four
@@ -852,7 +860,11 @@ then `WriteCustomData` when `inclCustomData` is set. `GetToStreamLength` mirrors
 to exactly that (795818-795822). For V3.5.0 b16 the correct GSI value is
 **`V.3.50.16`** (Constants `cReleaseType=1`/'V', `cVersionMajor=3`,
 `cVersionMinor=50`, `cVersionBuild=16`; `Constants..cctor` builds
-`VersionInformation(1, 3, 50, 16)` at IL_0013-IL_001E). The V3.4.0 pair was `V.3.40.10`; the b18 pair was
+`VersionInformation(1, 3, 50, 16)` at
+`il/full-v3.5.0/_global/Constants.il.txt:13-22`;
+`BuildGameServerInfo` sets key 9 from
+`Constants.cVersionInformation.SerializableString` at
+`il/full-v3.5.0/_global/GameServerInfo.il.txt:1809-1813`). The V3.4.0 pair was `V.3.40.10`; the b18 pair was
 `V.3.30.18`, the V3.2.0 b10 pair `V.3.20.10` and the V3.1.0 b14 pair
 `V.3.10.14` (`cVersionMinor=0xA`, `cVersionBuild=0xE`); the minor is the
 unsplit value, not the displayed one.
@@ -872,32 +884,47 @@ A malformed version string is not fatal: `GameServerInfo`'s ctor seeds
 `get_IsCompatibleVersion` returns true whenever `Major < 0` (793930-793950). The
 browser row simply shows no version.
 
+`GameInfoString` has **21** named values 0..20
+(`il/full-v3.5.0/_global/GameInfoString.il.txt:3`). `SessionId = 20` was added
+in V3.5.0, but no reference to `GameInfoString.SessionId` appears in the dumped
+IL and `BuildGameServerInfo` does not set it; it is not part of the local stock
+GSI field set in this dump. `BuildGameServerInfo`'s body is unchanged from
+V3.4.0. The `GameServerInfo` field list gained `SessionCount` and
+`HasServerKey` (`il/full-v3.5.0/_global/GameServerInfo.il.txt:3`).
+
 ### Login version gate: LongStringNoBuild vs compatibilityVersion
 
 The **client** sends the same value for both `version` and `compVersion` in
 `NetPackagePlayerLogin`: `Constants.cVersionInformation.LongStringNoBuild`
-(ConnectionManager 190595-ish: two `ldfld VersionInformation::LongStringNoBuild`
-immediately before `NetPackagePlayerLogin::Setup`). `LongStringNoBuild` is
-`String.Format("{0} {1}.{2}", ReleaseType, Major, Minor)` with the **raw**
-`Minor` (VersionInformation `ldstr {0} {1}.{2}` at IL_00BE), so the
-IL-only reading for V3.2.0 b9 (Minor=20) is **`V 3.20`**, NOT the display
-form "V 3.2.0" (Minor/10-Minor%10 split is only the display path).
+(two `ldfld VersionInformation::LongStringNoBuild` immediately before
+`NetPackagePlayerLogin::Setup` at
+`il/full-v3.5.0/_global/ConnectionManager.il.txt:1955-1965`). `LongStringNoBuild`
+is `String.Format("{0} {1}.{2}.{3}", ReleaseType, Major, Minor/10, Minor%10)`
+(the split at `il/full-v3.5.0/_global/VersionInformation.il.txt:128-135`, the
+format at `:178`, stored at `:206`), so for V3.5.0 b16 it is **`V 3.5.0`**, with
+no build field. `LongString` is `{0} {1}.{2}.{3} (b{4})` (`V 3.5.0 (b16)`, line
+212), and `SerializableString` is `{0}.{1}.{2}.{3}` with the raw Minor and
+Build (`V.3.50.16`, lines 248-276). The earlier corpus reading that
+`LongStringNoBuild` used the raw Minor with a two-part display does not match
+this IL; the V3.5.0 and V3.4.0 dumps both split `Minor` as above.
 
 The **server** compares the client's `compVersion` (stored as
 `ClientInfo.compatibilityVersion`) against its own `LongStringNoBuild` with
 `String.Equals(..., OrdinalIgnoreCase)` in `VersionAuthorizer`; a mismatch
 returns `KickPlayerData(EKickReason.VersionMismatch=4, ...)` which becomes a
-`NetPackagePlayerDenied`. zdtd mirrors the empirically-accepted gate
-(`version.zig` `stock_wire_comp`).
+`NetPackagePlayerDenied`
+(`il/full-v3.5.0/_global/VersionAuthorizer.il.txt:17-36`).
+`NetPackagePackageIds.ProcessPackage` separately requires `EqualsMinor` and
+disconnects on mismatch
+(`il/full-v3.5.0/_global/NetPackagePackageIds.il.txt:189-212`), so a V3.4.0
+peer with minor 40 is rejected by both gates. zdtd mirrors the
+empirically-accepted gate (`version.zig` `stock_wire_comp`).
 
 EMPIRICAL CORRECTION (2026-08-22, live stock V3.1.0 b14 dedicated): the
 authorizer in the shipped binary **accepts the display form and kicks the
-raw-Minor form** with VersionMismatch=4 - the opposite of the IL-only
-reading above. A loadgen login switched to the raw-Minor form (commit
+raw-Minor form** with VersionMismatch=4. A loadgen login switched to the raw-Minor form (commit
 b5c3069, "V 3.10" for the V3.1.0 pin) failed every join; reverting to the
-display form restored 16/16 PASS. The stock
-`cVersionInformation.LongStringNoBuild` evidently evaluates to the display
-form in practice (the IL shows the format, not the runtime constant value).
+display form restored 16/16 PASS.
 Re-verified 2026-08-23 with a live V3.1.0 b14 client: it sends compVersion
 "V 3.1.0" (zdtd server logged it verbatim); zdtd previously expected the
 IL-reading "V 3.10" and kicked the real client with VersionMismatch=4. The
@@ -921,7 +948,7 @@ the raw-Minor form would be "V 3.50"). The wire triple in `PackageIds` is
 `release=1, major=3, minor=50, build=16` (`Constants..cctor` IL_0013-IL_001E).
 The latest captured V3.4.0 join passed the server's `VersionCheck authorization`.
 That capture does not show the exact `compVersion` string the client sent, so
-the display-string form itself is inferred from the b14/b18 behaviour rather
+the live V3.5.0 gate is inferred from the IL and the b14/b18 behaviour rather
 than re-probed here. Every hardcoded version string in a clone, load generator or
 fixture has to move with it: `zdtd-server` `version.zig` (`stock_wire`,
 `stock_wire_announce`, `stock_wire_comp`, `stock_wire_gsi_version`) and
@@ -933,8 +960,8 @@ V3.3.0 b18 (history): the same gate took the display form **"V 3.3.0"**
 is `release=1, major=3, minor=30, build=18` (`Constants..cctor`
 IL_0013-IL_001E).
 
-`GameInfoString` has 20 members (796457-796476), including `SandboxPreset = 0x12`
-and `SandboxCode = 0x13`, which is where V3.2.0 keeps the difficulty/loot/XP
+`GameInfoString` also carries `SandboxPreset = 0x12` and `SandboxCode = 0x13`
+(values 18 and 19), which is where V3.2.0 keeps the difficulty/loot/XP
 preset that used to be individual serverconfig properties. The shipped V3.2.0
 `serverconfig.xml` has 69 `<property>` names and no longer contains
 `GameDifficulty`, `BloodMoonFrequency`, `DayNightLength`, `XPMultiplier`,
@@ -947,8 +974,12 @@ preset that used to be individual serverconfig properties. The shipped V3.2.0
 `Constants.cDefaultUserPermissionLevel = 0x3E8` (1000) and
 `cMaxMPPlayers = cMaxCrossplayMPPlayers = 8` (1865697-1865701).
 `ConsoleCmdAbstract` exposes `get_DefaultPermissionLevel`, `get_IsExecuteOnClient`,
-`get_AllowedInMainMenu` and `get_AllowedDeviceTypes` (204226-204320); there are
-**191** concrete `getCommands()` overrides exposing **283** command aliases.
+`get_AllowedInMainMenu` and `get_AllowedDeviceTypes`; there are **190**
+concrete command classes in V3.4.0 and V3.5.0 (`CmdMap.exe`), with no
+permission-level change at V3.5.0. `lcg` (`ConsoleCmdLogChunkGenerationDebugInfo`)
+replaces `ftw` (`ConsoleCmdLogFellThroughWorldDebugInfo`) and remains
+client-executable, so a remote admin invocation routes to the admin's client
+([console-commands.md](../admin/console-commands.md) §2).
 
 ---
 
@@ -1026,6 +1057,7 @@ discovery loop from 1024 up to 1432 minus the layer overhead.
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16 retarget: top-level `NetPackage*` census stays 194, registered id map stays **190** (inferred from the unchanged registration walk and a probe that reproduces the V3.4.0 measured table; the Steam client is still V3.4.0 b10, so the V3.4.0 measured table still describes V3.5.0). GSI version `V.3.50.16`; `GameInfoString.SessionId = 20` added but not set by `BuildGameServerInfo`; login long strings `V 3.5.0` and VersionAuthorizer rejects minor 40. `NetPackageAddRemoveBuff` gains a trailing `instigatorItemName:string`. Console registry stays 190 commands; `lcg` replaces `ftw`.
 - **2026-11-05:** V3.4.0 b10 retarget: top-level `NetPackage*` census 192 -> 194, live id map 188 -> **190** (adds `NetPackageDroneRecoveryRequest` 45, `NetPackageDroneRecoveryResponse` 46; every later id +2; `NetPackageLight` 185 -> 187). Registry arithmetic now 194 - 8 + 4 = 190 (b18 192 - 8 + 4 = 188 kept as history). GSI version `V.3.40.10`; display form "V 3.4.0".
 - **2026-09-11:** IL citations refreshed against the V3.2.0 b10 assembly: `ConnectionManager.Update` 228 -> 231 (exact). Prior values were the V3.1.0 b14 measurement. (re-verified on b18; b10 was 231)
 - **2026-08-11:** NetConstants.ProtocolId pinned 13 (Cecil-verified on the game's Managed LiteNetLib.dll).

@@ -7,7 +7,7 @@
 
 ---
 
-## 0. Save-format versions (V3.3.0 b18 vs V3.2.0 b10)
+## 0. Save-format versions (V3.3.0 b18 vs V3.2.0 b10; no version moved on V3.5.0 b16)
 
 The b10 -> b18 diff migrated every `Read`/`Write` from `BinaryReader`/`BinaryWriter`
 to `PooledBinaryReader`/`PooledBinaryWriter` (342 changed signatures; 5296
@@ -41,6 +41,14 @@ The `.7rg` container, `main.ttw` header and chunk geometry/map/channel sections 
 byte-compatible in both directions. Live check: a b10 `main.ttw` loaded on the b18
 dedicated server with only `Loaded world file from different version: 'V 3.2.0 (b10)'`
 (`.scratch` evidence, see changelog).
+
+**V3.4.0 b10 and V3.5.0 b16:** no save-format version moved. Every version in
+the table above is unchanged, including `WorldState.CurrentSaveVersion` 23
+(`il/full-v3.5.0/_global/WorldState.il.txt:1397-1398`), the `.ttp` header 62
+(`il/full-v3.5.0/_global/PlayerDataFile.il.txt:1044`, `:1767`) and its inner
+versions 38 and 47 (`:1545`, `:1645`). A b10 save loads on a b16 server without
+a layout change; only the embedded `gameVersionString`/structured `gameVersion`
+values and error logs move.
 
 The new records all use one helper pair added to `StreamUtils`:
 `WriteBlob(PooledBinaryWriter, MemoryStream)` = `i32 length` + bytes;
@@ -127,7 +135,7 @@ Symmetric reader/writer via `IBinaryReaderOrWriter` under a lock on `this`.
 On save, those four values are written first. On load, four reads are compared to
 `116,116,119,0`; mismatch logs `Invalid magic bytes in world header` and fails.
 
-**Then (high level, version-gated; verified on V3.2.0 and V3.3.0 b18, both IL=926):**
+**Then (high level, version-gated; verified on V3.2.0, V3.3.0 b18 and V3.4.0 b10, all IL=926; re-verified on V3.5.0 b16 at IL=922):**
 
 `WorldState.CurrentSaveVersion` = **23** (`0x17`, cctor). File `version:u32` is
 compared to that on load (reject newer).
@@ -163,6 +171,24 @@ The two `ReadWrite` literal changes in the b18 read branch (`20 -> 30`,
 `9 -> 18`) are arguments to `PooledBinaryReader.ReadWrite(int)`, which ignores
 the argument (`ldarg.0; callvirt BinaryReader::ReadInt32; ret`), so they do not
 move bytes.
+
+**V3.5.0 b16 re-check (IL 926 -> 922):** the instruction diff of
+`WorldState.SaveLoad(Stream)` has two changes only. In the version > 14 load
+branch the four literal arguments to `IBinaryReaderOrWriter.ReadWrite(int)`
+changed from 1, 3, 40, 10 to 1, 3, 50, 16
+(`il/full-v3.5.0/_global/WorldState.il.txt:276-291`), matching the b16 tuple;
+`PooledBinaryReader.ReadWrite(Int32)` ignores its argument and returns
+`ReadInt32()` (`il/full-v3.5.0/_global/PooledBinaryReader.il.txt:1235-1238`), so
+load bytes do not move. On the write branch the four values come from the
+`gameVersion` fields (`il/full-v3.5.0/_global/WorldState.il.txt:307-330`); the
+file version field still reads `CurrentSaveVersion`
+(`il/full-v3.5.0/_global/WorldState.il.txt:212-214`). The catch handler changed
+from `Log.Error(format, args)` plus `Log.Exception(ex)` to `String.Format` plus
+`Log.Exception(ex, message, "Engine.Terrain", (SdtdErrorCodes)200100)`
+(`il/full-v3.5.0/_global/WorldState.il.txt:1007-1018`), which accounts for the
+4 lost instructions. It is logging only: the lock, stream, reader/writer
+pooling, `false` error return and finally cleanup are unchanged. No record or
+field order moved anywhere in the body (`il/full-v3.5.0/_global/WorldState.il.txt:114-1036`).
 
 **Full-file round-trip 2026-08-12 (4 real saves, `tools/save_roundtrip_check.py`):**
 the complete WorldState parses byte-exactly to EOF on every probe save. Tail
@@ -295,13 +321,16 @@ Path: `{playerDir}/{playerId}.{EXT}` with atomic `*.tmp` write and `*.bak` backu
 
 ```text
 't' 't' 'p' 0x00     // magic ttp\0
-version : u8         // 62 on V3.3.0 b18 (was 59 on b10)
+version : u8         // 62 on V3.3.0 b18 and V3.5.0 b16 (was 59 on b10)
 // then PlayerDataFile.Write body
 ```
 
 The header version is the only top-level version; the blobs below carry their own
 (`EntityCreationData` 38, `Bag` 2 / `ItemStackGrid` 2, `Equipment` 6,
-`Quest.FileVersion` 9).
+`Quest.FileVersion` 9). V3.5.0 b16 keeps the header at 62
+(`il/full-v3.5.0/_global/PlayerDataFile.il.txt:1044` reader, `:1767` writer) and
+the inner versions at 38 and 47 (`:1545`, `:1645`); `PlayerDataFile.Read` is
+IL=657 (`:1031`) and `Save` is IL=130 (`:1690`).
 
 **Dedicated observation (2026-08-12):** 8 live stock V3.1.0 sessions with
 Local-platform test clients (join, wander, `saveworld`, clean disconnect)
@@ -400,7 +429,7 @@ name with presence bools before the i32 level and f32 distance - used by
 | Method | IL | Bound |
 |---|---:|---|
 | `Chunk.write(PooledBinaryWriter, bool)` | 605 (was 601 on b10) | **layer loop `i < 64` hardcoded** |
-| `Chunk.read(PooledBinaryReader, uint, bool)` | 779 (was 775 on b10) | **same `i < 64`** |
+| `Chunk.read(PooledBinaryReader, uint, bool)` | 767 (was 779 on b18, 775 on b10) | **same `i < 64`** |
 | `Chunk.save` / `load` | 14 / 9 | wrappers |
 | `CurrentSaveVersion` | 47 | unchanged on b18 |
 | `SupportedSaveVersion` | 32 | read throws if version &lt; 32 (IL_0065 `ldc.i4.s 32`) |
@@ -412,6 +441,26 @@ section 7 did change** (entity file version 38 with a bag blob, TE storage
 version 20 with an `ItemStackGrid` blob), so a b18 chunk body is not byte-identical
 to a b10 body even though the envelope is.
 
+**V3.5.0 b16 error-path logging only:** `Chunk.read` (IL=767, was 779 on b18)
+loses 12 instructions solely from converting three invalid-volume-id `Log.Error`
+calls to `String.Format` plus `Log.Error`
+(`il/full-v3.5.0/_global/Chunk.il.txt:1515`, `:1551`, `:1585`); its version gates
+(37, 44, 45) and field reads are identical. `ChunkSnapshotUtil.LoadChunk`
+(IL=124) converts its error pairs to
+`Log.Exception(ex, message, "Engine.Terrain", code)` with codes 200100 and
+200004 (`il/full-v3.5.0/_global/ChunkSnapshotUtil.il.txt:104-165`); no return,
+backup or read logic changed. `World.ReadSleeperVolumes`, `ReadTriggerVolumes`
+and `ReadWallVolumes` (IL=146 each) and `SleeperVolume.Write` (IL=328) only move
+duplicate-key and group-count errors to `String.Format`
+(`il/full-v3.5.0/_global/World.il.txt:11629`, `:11697`, `:12271`, `:12339`,
+`:12876`, `:12944`; `il/full-v3.5.0/_global/SleeperVolume.il.txt:3223-3226`).
+`EntityCreationData.ApplyToEntity` changes only its catch block to
+`Log.Exception(ex, "Error loading entity {0}", "Entity", (SdtdErrorCodes)500200)`
+(`il/full-v3.5.0/_global/EntityCreationData.il.txt:534-541`); serialization is
+unchanged. Log text and the log sink moved; accepted data and on-disk formats
+did not. The corpus has no separate log-taxonomy document; error formats are
+noted in the owning subsystem docs.
+
 Write order (measured; bytes up to section 6 identical in b10/b18):
 
 1. `m_X`, `m_Y`, `m_Z`, `SavedInWorldTicks`  
@@ -419,7 +468,7 @@ Write order (measured; bytes up to section 6 identical in b10/b18):
 3. Optional `chnStability.Write`  
 4. Maps (raw, no length prefix): `m_HeightMap` 256, `m_TerrainHeight` 256,
    `m_bTopSoilBroken` **32**, `m_Biomes` 256, `m_BiomeIntensities` **1536**
-   (sizes from `Chunk.read` IL=779: version > 41 reads 32 topsoil bytes; the
+   (sizes from `Chunk.read` IL=767: version > 41 reads 32 topsoil bytes; the
    1536 biome-intensity bytes = 3 bytes per cell)
 5. `DominantBiome`, `AreaMasterDominantBiome` bytes, custom-data count u16 + entries, `m_NormalX/Y/Z` 256 raw each  
 6. Channels: `chnDensity` (bpv 1), `chnLight` (bpv 1), `chnDamage` (bpv 2),
@@ -435,7 +484,7 @@ Write order (measured; bytes up to section 6 identical in b10/b18):
 **Raw-map pin:** maps and normal arrays are written by
 `PooledBinaryWriter.Write(Byte[])` (IL=14), which writes the bytes **raw with
 no length prefix** (the base `BinaryWriter.Write(byte[])` length-prefix is
-overridden away). The reader (`Chunk.read` IL=779) uses raw `Read(buf, 0, N)`.
+overridden away). The reader (`Chunk.read` IL=767) uses raw `Read(buf, 0, N)`.
 A reader that assumes length-prefixed maps will desync immediately.
 
 **`SavedInWorldTicks` first-save quirk:** `Chunk.save` (IL=14) calls
@@ -1081,7 +1130,7 @@ Read reconstructs world XZ as `local + chunk*16`.
 | `multiblocks.7dt` | MultiBlockManager tracked data (`SaveIfDirty` IL=107): **version byte 6** + `count:i32` + per record `pos:Vector3i` (3xi32) + `rawData:u32` + `trackingTypeFlags:u8` (17 B); live-verified byte-exact on 7 saves (92-1240 records). Unchanged on b18 (`MultiBlockManager` IL identical) |
 | `{saveDir}/deletedSigns.dat` | **new in V3.3.0 b18, not decoded.** `DeletedSignStore` ctor literal; `SignStoreIO` reads/writes a versioned, backed-up store (`magic:u32`, `version`, `recordCount`, `flags` header validated before payload). `SignDataManager.Cleanup` calls `Flush()` on it during shutdown. Contents/layout not read back from the dump in this pass |
 | `{playerDir}/{player}.signs` (+ `.signs.bak`) | **new in V3.3.0 b18, not decoded.** `PlayerSignStore` owns the per-player sign library; `SignData`/`SignLayer` gained rewrite/versioned serialization; `SignDataManager` flushes pending player sign writes on save |
-| `main.ttw` sign section | none found in the b18 `WorldState.SaveLoad` body (IL=926, unchanged); sign state lives in the `.signs`/`deletedSigns.dat` stores above |
+| `main.ttw` sign section | none found in the V3.5.0 b16 `WorldState.SaveLoad` body (IL=922); sign state lives in the `.signs`/`deletedSigns.dat` stores above |
 
 **Chunk save callback:** `WorldChunkCache.NotifyOnChunkBeforeSave(chunk)`
 (IL=19) is the fan-out the save path drives before a chunk writes: it calls
@@ -1160,6 +1209,21 @@ the sections above. The platform cloud-save backend is native (residual).
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** no record version moved; all versions
+  through `main.ttw` 23, `.ttp` 62, inner 38/47, `TEFeatureDoor` 18 are
+  unchanged (`il/full-v3.5.0/_global/WorldState.il.txt:1397-1398`,
+  `il/full-v3.5.0/_global/PlayerDataFile.il.txt:1044`, `:1545`, `:1645`,
+  `:1767`). `WorldState.SaveLoad(Stream)` IL=922 (from 926): catch log becomes
+  `Log.Exception(ex, message, "Engine.Terrain", 200100)` and version > 14 load
+  literals become 1,3,50,16 (ignored by the reader); no serialization order
+  change (`il/full-v3.5.0/_global/WorldState.il.txt:276-291`, `:1007-1018`,
+  `il/full-v3.5.0/_global/PooledBinaryReader.il.txt:1235-1238`). `Chunk.read`
+  IL=767 (from 779) and the other error-path bodies change logging only
+  (`il/full-v3.5.0/_global/Chunk.il.txt:1515-1590`,
+  `il/full-v3.5.0/_global/ChunkSnapshotUtil.il.txt:104-165`,
+  `il/full-v3.5.0/_global/World.il.txt:11629-12944`). PlayerDataFile method
+  bodies are unchanged (`il/full-v3.5.0/_global/PlayerDataFile.il.txt:1031`,
+  `:1690`).
 - **2026-10-24 (V3.3.0 b18 retarget):** §0 format-version registry added. The
   `PooledBinaryReader`/`PooledBinaryWriter` migration is byte-neutral: normalized
   IL diff over 7297 dump files leaves 108 changed serialization methods, and the

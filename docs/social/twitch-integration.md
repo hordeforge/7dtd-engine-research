@@ -1,4 +1,4 @@
-# Twitch integration (dedicated V3.2.0)
+# Twitch integration (dedicated V3.5.0)
 
 **Owns:** the server-relevant part of Twitch integration: how viewer-triggered
 `TwitchAction`s and votes execute on the server (through the game-event system) and
@@ -6,7 +6,7 @@ sync to players.
 **Not:** the Twitch connection itself (IRC / PubSub / OAuth), which the streaming
 **client** hosts (residual); the Twitch Extension UI; `twitchevents.xml` content.
 **Evidence:** `Twitch.*` IL (117 types; dump locally with `tools/src/DumpAll Twitch`,
-git-ignored). **Hub:** [`INDEX.md`](../INDEX.md). **Method:** [`re-methodology.md`](../meta/re-methodology.md).
+git-ignored) and V3.5.0 `Platform.Kraken` IL. **Hub:** [`INDEX.md`](../INDEX.md). **Method:** [`re-methodology.md`](../meta/re-methodology.md).
 
 Twitch integration is mostly client-hosted, but the **effects run on the server**
 through already-documented systems, so this doc covers the server slice honestly
@@ -219,14 +219,58 @@ records are `TwitchEventActionEntry`, `TwitchVoteEntry` and
 
 ---
 
-## 3. Dedicated relevance and residuals
+## 3. Twitch Drops and the Kraken backend (V3.5.0)
+
+Twitch **Drops** are cosmetic armors, not Twitch actions. Both V3.4.0 and
+V3.5.0 ship the drop items in the `Twitch_Drops` block of `items.xml` (V3.5.0
+line 18559): `armorPimpHatBlueHelmet` (`:18562`), `armorPimpHatPurpleHelmet`
+(`:18582`), `armorWatcherOutfit` (`:18642`), `armorMoPowerHelmet` (`:18730`)
+and `armorMoPowerOutfit` (`:18748`). They are `CreativeMode="None"`
+`armorDLCMaster` rows with `@:TwitchDrops/...` prefabs, byte-identical between
+the two builds. Their DLL-side entitlement data also pre-existed:
+`EntitlementSetEnum` Twitch values 20-32, the 13 `TwitchDrops/...` prefixes in
+`EntitlementAddressablesMaps`, and the `CosmeticSets` Twitch entries (ids
+1012-1017, added to the `Equipment.SetupCosmeticMapping` map at startup).
+`twitch.xml` and `twitch_events.xml` are byte-identical, and the Twitch entries
+in `buffs.xml`, `Localization.csv` and `serverconfig.xml` are unchanged; no
+data file carries a drop-grant row.
+
+**New account backend.** V3.5.0 adds the `Platform.Kraken` namespace in
+`Assembly-CSharp.dll` (`Api`, `User`, `Factory`, login ticket providers), the
+new managed assemblies `7DaysToDieServer_Data/Managed/BhvrKraken.dll` (23552 B)
+and `BhvrKrakenHttpClient.dll` (1836544 B), `EPlatformIdentifier.Kraken = 8`,
+and `backendplatform=Kraken` in `platform.cfg`. These are account and
+entitlement services; the install has no data grant list for the past drops.
+The changelog's "granted to all linked players" is therefore an external
+backend/entitlement operation, **inferred** from the absence of any data or
+managed default-entitlement row (the client/backend side was not decoded).
+
+**What a dedicated server sees.** `Platform.Kraken.Factory.CreateInstances`
+(IL=10, `il/full-v3.5.0/Platform.Kraken/Factory.il.txt`) starts with
+`call GameManager::get_IsDedicatedServer()`, branches on false, and returns on
+a dedicated server, so the server does not instantiate `Platform.Kraken.Api`
+or `Platform.Kraken.User`. The `BhvrKraken` assemblies are present and
+referenced (`GameEntrypoint` calls `KrakenHealthService` setup), but the Kraken
+platform implementation is guarded off. The server still loads the cosmetic
+item rows and the `Equipment`/`CosmeticSets` id map
+([sdcs-character-gear.md](../content/sdcs-character-gear.md) §9.2); it
+resolves cosmetic ids from equipment blobs and does not validate entitlement
+ownership. So a newly granted Twitch drop is cosmetic item data and a
+client-side entitlement/cosmetic id, not a server config or data grant. What
+the server does not see: the account link, the grant list, or any new
+entitlement state.
+
+---
+
+## 4. Dedicated relevance and residuals
 
 - **Server slice (dedicated path):** action/vote validation, `IsServer` gating,
   `GameEventManager.HandleAction` execution, and the `NetPackageGameEvent*` /
   `NetPackageTwitchVoteScheduling` sync all run on the server.
 - **Residual (client / external):** the Twitch IRC / PubSub / OAuth connection and
   the Extension surface are hosted by the streamer's client and the Twitch backend;
-  `twitchevents.xml` is content.
+  `twitchevents.xml` is content. Twitch Drops grants ride the external Kraken
+  account backend, which the dedicated server does not instantiate.
 
 ---
 
@@ -241,6 +285,11 @@ records are `TwitchEventActionEntry`, `TwitchVoteEntry` and
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: Twitch Drops are seen on a dedicated server as
+  pre-existing cosmetic item rows and cosmetic ids; the grant rides the new
+  `Platform.Kraken` account backend (`BhvrKraken.dll`,
+  `BhvrKrakenHttpClient.dll`, `platform.cfg` `backendplatform=Kraken`), which
+  `Platform.Kraken.Factory.CreateInstances` (IL=10) skips on dedicated.
 - **2026-08-11:** Twitch IL re-verified: NetPackageTwitchVoteScheduling.ProcessPackage IL=16, TwitchVoteScheduler.AddParticipant IL=10 / Update IL=68, NetPackageTwitchAccess.ProcessPackage IL=55, HandleTwitchActionsTempEnabled IL=8, HasTwitchMember IL=9, HasTwitchVoteLockMember IL=9, ParseRequirement IL=83, BaseTwitchRequirement.ParseProperties IL=14, CheckAllowed IL=34, IsReady IL=308, BaseTwitchVoteOperationRequirement.CanPerform IL=48, AddToBitPot IL=23, SetPot/SetBitPot IL=28, SetupBloodMoonData IL=23, WithinBloodMoonPeriod IL=33, AddKillToLeaderboard IL=44, TwitchManager.Update IL=1585, SetupHistoryEntry IL=41, CanRefund IL=19, Refund IL=26 (exact).
 - **2026-08-10:** Twitch IL re-verified: NetPackageTwitchAccess.ProcessPackage IL=55, TwitchAction.CheckAllowed IL=34, TwitchActionsFromXml.ParseRequirement IL=83 (exact).
 - **2026-08-10:** Twitch IL sizes re-verified: NetPackageTwitchVoteScheduling.ProcessPackage IL=16, TwitchVoteScheduler.Update IL=68 (exact).

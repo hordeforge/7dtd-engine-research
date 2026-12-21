@@ -972,6 +972,34 @@ the base `GetTickRate()`, bounded to 0.5x-1.5x.
 `HeatMapStrength > 0` and AIDirector present:
 `NotifyActivity(enum 6, pos, strength*0.4, 720)` (chunk heat for scouts).
 
+### Light opacity and window shapes (V3.5.0 b16)
+
+`Block` exposes the `LightOpacity` property name as `PropLightOpacity`
+(`il/full-v3.5.0/_global/Block.il.txt:8679-8680`). In `Block.Init`, when the
+block's merged properties contain `LightOpacity`, the string is parsed into the
+instance `int lightOpacity`; otherwise `lightOpacity` is
+`Max(blockMaterial.LightOpacity, blockShape.LightOpacity)`
+(`il/full-v3.5.0/_global/Block.il.txt:464-482`). `BlockShape` defaults its
+`LightOpacity` byte to 255
+(`il/full-v3.5.0/_global/BlockShape.il.txt:37-43`), and light propagation reads
+`Block.lightOpacity` when stepping through a cell
+(`il/full-v3.5.0/_global/LightProcessor.il.txt:117`, `:244`, `:696`;
+`il/full-v3.5.0/_global/Chunk.il.txt:2971`, `:2990`). Lower opacity therefore
+attenuates less light; a window shape with `LightOpacity="0"` lets the
+`BlockPlantGrowing.UpdateTick` `lightLevelGrow` check above pass for cells
+behind it.
+
+**V3.5.0 b16 `shapes.xml` delta:** 106 `<shape>` elements gain exactly
+`<property name="LightOpacity" value="0" />`, with no other property changed and
+the shape count unchanged. Total shapes with `LightOpacity="0"` rise from 526
+to 632. Example: `windowStoreOneSidedBulletproofFull` at
+`Data/Config/shapes.xml:15850`, property at `:15866`. Of the 303 shapes whose
+`ShapeCategories` includes `Windows`, 254 now carry `LightOpacity="0"` and 49
+remain unset (for example `rampWindow`, `archWindow`, `windowBoarded`,
+`windowplug01`-`windowplug04`, `commercialBlind`). The changelog phrase "light
+passes through every window shape" is therefore broader than the shipped data
+delta.
+
 ---
 
 ## 8. Representative behavior categories
@@ -1152,6 +1180,15 @@ not (the parent/child split of the vertical sign).
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** `shapes.xml` adds
+  `LightOpacity="0"` to 106 shapes (526 -> 632 total); 254 of 303
+  `Windows`-category shapes now carry it and 49 remain unset
+  (`Data/Config/shapes.xml:15850`, `:15866`). `Block.Init` reads a
+  `LightOpacity` property into `Block.lightOpacity` or falls back to
+  `Max(MaterialBlock.LightOpacity, BlockShape.LightOpacity)`
+  (`il/full-v3.5.0/_global/Block.il.txt:464-482`), and light stepping consumes
+  the block field (`il/full-v3.5.0/_global/LightProcessor.il.txt:696`). No block
+  or IL body change accompanies the XML delta.
 - **2026-11-05 (V3.4.0 b10 retarget):** `OnBlockDamaged` IL 497 -> 487 and
   `OnBlockPlaceBefore` IL 108 -> 96 because the dynamic-mesh `ChunkChanged`
   notifications were removed (`il/full-v3.3.0/_global/Block.il.txt:4612`,

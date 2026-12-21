@@ -47,6 +47,23 @@ guards with `TryGetValue` and clears the slot
 (`il/full-v3.4.0/_global/Equipment.il.txt:2124`-`:2175`). A cross-build equipment
 record is therefore not merely lossy in the newer-to-older direction.
 
+**V3.5.0 b16 re-check (save path):** no record version moved. `WorldState`
+still sets `CurrentSaveVersion` to 23
+(`il/full-v3.5.0/_global/WorldState.il.txt:1397-1398`), the `.ttp` writer still
+emits the `t`,`t`,`p`,0,62 header
+(`il/full-v3.5.0/_global/PlayerDataFile.il.txt:1767`) and the reader still
+gates on 62 (`:1044`); inner versions 38 and 47 are unchanged (`:1545`,
+`:1645`). `WorldState.SaveLoad(Stream)` is IL=922 (from 926 on V3.4.0 b10):
+its catch handler became one
+`Log.Exception(ex, message, "Engine.Terrain", 200100)` call
+(`il/full-v3.5.0/_global/WorldState.il.txt:1007-1018`), and the version > 14
+load literals moved from 1,3,40,10 to 1,3,50,16 (`:276-291`), which the reader
+ignores (`il/full-v3.5.0/_global/PooledBinaryReader.il.txt:1235-1238`). The
+inner record bodies (`PlayerDataFile`, `Bag`, `Equipment`, `TEFeatureStorage`,
+chunk read, `TEFeatureDoor` write) are unchanged; a b10 save loads on b16 and
+only the embedded game version changes. Error logs on these paths move to the
+coded log call; formats and field layouts do not move.
+
 ---
 
 ## 1. Layer overview
@@ -434,6 +451,14 @@ of the dedicated shutdown chain.
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** save-path layer unchanged; no record
+  version moved (`WorldState.CurrentSaveVersion` still 23,
+  `il/full-v3.5.0/_global/WorldState.il.txt:1397`; `.ttp` header still 62,
+  `il/full-v3.5.0/_global/PlayerDataFile.il.txt:1767`). `WorldState.SaveLoad(Stream)`
+  IL=922 (from 926) loses 4 instructions from the catch-log rewrite and moves
+  the version literals to 1,3,50,16 without changing bytes. A b10 save loads on
+  b16; error log text and sink change on the paths listed in
+  [save-region.md](../world/save-region.md) §2.
 - **2026-11-05 (V3.4.0 b10 retarget):** save-path layer untouched again; no
   record version moved (`WorldState.CurrentSaveVersion` still 23,
   `il/full-v3.4.0/_global/WorldState.il.txt:1401`; `.ttp` header still 62,

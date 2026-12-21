@@ -40,14 +40,16 @@ flowchart LR
 `RegisterServer(IConsoleServer)` lets the dedicated/telnet server attach; `Output`
 + `LogCallback` fan command results and log lines back to connected clients.
 
-**`Update` pump (IL=60):** each frame, when `m_commandsToExecuteAsync` is
+**`Update` pump (IL=64):** each frame, when `m_commandsToExecuteAsync` is
 non-empty, executes **exactly one** queued async command under the list's
 `Monitor` lock: builds a `CommandSenderInfo` (`IsLocalGame=false`,
 `NetworkConnection = entry.sender`), runs
 `executeCommand(command, senderInfo)` (exceptions logged via `Log.Exception`),
 sends the result lines back through `entry.sender.SendLines`, and removes the
 entry (`RemoveAt(0)`) - a FIFO one-per-frame drain, so N queued commands take N
-frames on the main thread.
+frames on the main thread. In V3.5.0 the catch logs
+`Log.Exception(ex, "Error processing commands:", "SdtdConsole", (SdtdErrorCodes)100200)`
+(`il/full-v3.5.0/_global/SdtdConsole.il.txt:68`).
 
 ---
 
@@ -63,11 +65,24 @@ appears on a clean server. The registry matches the IL-derived catalog exactly.
 
 The V3.5.0 catalog is **190** primary rows (`CmdMap.exe` over b16), the same count
 as V3.4.0 b10 and V3.3.0 b18: `lcg` (`ConsoleCmdLogChunkGenerationDebugInfo`)
-replaces `ftw` (`ConsoleCmdLogFellThroughWorldDebugInfo`), while V3.3.0 b18 added
+replaces `ftw` (`ConsoleCmdLogFellThroughWorldDebugInfo`), while `ftw` survives
+as an `lcg` subcommand (as does `fellthroughworld`). `ConsoleCmdLogChunkGenerationDebugInfo.getCommands`
+returns `lcg` and `logChunkGenerationState`
+(`il/full-v3.5.0/_global/ConsoleCmdLogChunkGenerationDebugInfo.il.txt:5-16`),
+whereas the removed class returned `ftw` and `fellthroughworld`
+(`il/full-v3.4.0/_global/ConsoleCmdLogFellThroughWorldDebugInfo.il.txt:5-16`).
+No other command class was added, removed or renamed, and no permission level
+changed: the added class has no `get_DefaultPermissionLevel` override and
+inherits 0 from `ConsoleCmdAbstract`, and the removed class had none either. The
+client-executable / dedicated-gated split is unchanged (83
+`get_IsExecuteOnClient`, 84 either, the same 10 dedicated-gated classes). The
+new class keeps `get_IsExecuteOnClient` = true
+(`il/full-v3.5.0/_global/ConsoleCmdLogChunkGenerationDebugInfo.il.txt:29-31`), so a remote
+admin's invocation routes to the admin's client via
+`ConnectionManager.ServerConsoleCommand` step 5 below
+(`il/full-v3.5.0/_global/ConnectionManager.il.txt:1844-1873`). V3.3.0 b18 added
 `give` (`ConsoleCmdGive`) and `listitems`/`li` (`ConsoleCmdListItems`) and
-removed or renamed nothing. The client-executable / dedicated-gated split is
-unchanged (83 `get_IsExecuteOnClient`, 84 either, the same 10 dedicated-gated
-classes). The live `help` dump was not repeated for b16.
+removed or renamed nothing. The live `help` dump was not repeated for b16.
 
 `ExecuteAsync`/`ExecuteSync` funnel into `executeCommand(line, senderInfo)`, which
 tokenizes the line (quote-aware, `tokenizeCommand`), looks up the command by its
@@ -156,6 +171,7 @@ Selected dedi-critical Execute bodies:
 | `ConsoleCmdSetGamePref` | 58 | `GamePrefs.Parse` + `SetObject`; errors on bad pref/value. Live 2026-08-12: `setgamepref MaxSpawnedZombies 32` -> `MaxSpawnedZombies set to 32`, read-back 32 (round-trip verified) |
 | `ConsoleCmdCreateWebUser` | 96 | In-game console only; server builds registration token/URL for web dashboard user |
 | `ConsoleCmdLogGameState` | 97 | 1-2 args; optional bool; client restriction on second param |
+| `ConsoleCmdLogChunkGenerationDebugInfo` | 71 | No-arg `lcg` calls `ChunkManager.LogCurrentGenerationState` and `ChunkProviderGenerateWorld.LogCurrentChunkGeneration`; `lcg ftw`/`fellthroughworld` calls `EntityPlayerLocal.LogFellThroughWorldDebugInfo`; `lcg rs`/`respawnstuck` calls `PlayerMoveController.LogRespawnPositionStuck`; `lcg ws`/`worldstuck` calls `PlayerMoveController.LogRespawnWorldStuck(0, 0)`. Client-executable (`get_IsExecuteOnClient` true), so a remote admin runs it on the admin's client |
 | `ConsoleCmdAdmin` | 70 | `add` / `remove` / `addgroup` / `removegroup` / `list` on `AdminTools.Users`: `ExecuteAdd` parses name/id via `ConsoleHelper.ParseParamPartialNameOrId` + int level -> `AdminUsers.AddUser(name, id, level)`; `ExecuteAddGroup` -> `AdminUsers.AddGroup(name, groupId, regularLevel, moderatorLevel)`; `ExecuteList` prints the `Defined User/Group Permissions:` tables |
 | `ConsoleCmdWhitelist` | 70 | Same subcommand shape on `AdminTools.Whitelist` (`AdminWhitelist`): `ExecuteAdd` resolves an entity id / player name / user id (`" is not a valid entity id, player name or user id."`), group variant validates the steam group id |
 | `ConsoleCmdPermissionsAllowed` | 134 | `i/info` / `g/grant` / `rev/revoke` / `res/resolve` subcommands over the permission table (span-based dispatch, `Unknown sub-command:` fallback) |
@@ -504,12 +520,12 @@ own help text.
 
 ## Changelog
 
-- **2026-12-21:** Retargeted to V3.5.0 (b16): `CmdMap.exe` still maps **190** commands; `lcg` (`ConsoleCmdLogChunkGenerationDebugInfo`) replaces `ftw` (`ConsoleCmdLogFellThroughWorldDebugInfo`).
+- **2026-12-21:** Retargeted to V3.5.0 (b16): `CmdMap.exe` still maps **190** commands; `lcg` (`ConsoleCmdLogChunkGenerationDebugInfo`, alias `logChunkGenerationState`, Execute IL=71) replaces `ConsoleCmdLogFellThroughWorldDebugInfo` (`ftw`, `fellthroughworld`), with `ftw` and `fellthroughworld` kept as `lcg` subcommands. No permission level changed; the new command is client-executable (`get_IsExecuteOnClient` true), so a remote admin invocation routes to the admin's client.
 - **2026-11-05:** Retargeted to V3.4.0 (b10): `CmdMap.exe` still maps **190** commands, the same set as b18, so the catalog and the client-exec / dedicated-gated split are unchanged.
 - **2026-10-24:** Retargeted to V3.3.0 (b18). Two commands added, none removed or renamed: `ConsoleCmdGive` (`give`, Execute IL=144) and `ConsoleCmdListItems` (`listitems` + `li`, Execute IL=65). Catalog 188 -> 190 primaries; the client-executable / dedicated-gated split is unchanged (83 on-client, 84 either, same 10 gated classes). Both new commands inherit `DefaultPermissionLevel` 0.
 - **2026-08-11:** `ConsoleCmdPIRS` (`pirs`) decoded from `Execute` IL=274: the Player Input Recording System (reset/play/record/stop/save/load + bare `pirs <saveName>` perftest-copy flow; stock getDescription is literally `tbd`).
-- **2026-08-11:** Console IL re-verified: SdtdConsole.Update IL=60, executeCommand IL=149, ConnectionManager.ServerConsoleCommand IL=125, NetPackageConsoleCmdClient write IL=31 / ProcessPackage IL=19, NetPackageConsoleCmdServer write IL=8, CommandAllowedFor IL=12, TelnetConnection HandlerThread IL=66 / handleReading IL=60, LoginAttempts.LogAttempt IL=14 / IsBanned IL=20 (exact).
-- **2026-08-10:** Console IL sizes re-verified: SdtdConsole.Update IL=60, executeCommand IL=149, ConnectionManager.ServerConsoleCommand IL=125, NetPackageConsoleCmdClient.ProcessPackage IL=19 (exact).
+- **2026-08-11:** Console IL re-verified on V3.1.0 (historical; SdtdConsole.Update is IL=64 at V3.5.0): SdtdConsole.Update IL=60, executeCommand IL=149, ConnectionManager.ServerConsoleCommand IL=125, NetPackageConsoleCmdClient write IL=31 / ProcessPackage IL=19, NetPackageConsoleCmdServer write IL=8, CommandAllowedFor IL=12, TelnetConnection HandlerThread IL=66 / handleReading IL=60, LoginAttempts.LogAttempt IL=14 / IsBanned IL=20 (exact at V3.1.0).
+- **2026-08-10:** Console IL sizes re-verified on V3.1.0 (historical): SdtdConsole.Update IL=60, executeCommand IL=149, ConnectionManager.ServerConsoleCommand IL=125, NetPackageConsoleCmdClient.ProcessPackage IL=19 (exact at V3.1.0).
 - **2026-08-08:** Command index section added (narrates the 141 catalogued
   `ConsoleCmdAbstract` leaves for the coverage census).
 

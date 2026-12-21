@@ -272,7 +272,7 @@ Interfaces are unpatchable; patch concrete generators / provider.
 
 | Surface | IL / note |
 |---|---|
-| `DetermineChunksToLoad` | **448** (gmUpdate; rings, diffs, cull; section 4.0.1) |
+| `DetermineChunksToLoad` | **427** (gmUpdate; rings, diffs, cull; section 4.0.1) |
 | `SendChunksToClients` | **216** (per-observer remove/load/reload/map packages) |
 | `AddChunkObserver` | **15** (player join attaches stream target) |
 | `ResendChunksToClients` | **55** (queue reload keys for remote observers) |
@@ -411,6 +411,18 @@ before unload, see [dedicated-leftovers.md](../meta/dedicated-leftovers.md) §12
 `RemoveBlockEntityTransforms()`; per layer `layer.OnUnload(...)` firing
 `Block.OnBlockUnloaded` (under lock); `waterSimHandle.Reset()`.
 
+**V3.5.0 b16 transform-pool cleanup:** `Chunk.RemoveBlockEntityTransforms()`
+(IL=42) walks `blockEntityStubs` and calls `poolBlockEntityTransform` for each
+with `bHasTransform` (`il/full-v3.5.0/_global/Chunk.il.txt:9260-9302`).
+`Chunk.poolBlockEntityTransform(BlockEntityData)` (IL=35) calls
+`TraderDoorController.RemoveTraderDoorController(transform)` before returning
+the transform to `GameObjectPool` (`il/full-v3.5.0/_global/Chunk.il.txt:9304-9339`,
+call `:9318`). The null-transform branch logs `BlockEntity {0} at pos {1} null
+transform!` through `String.Format` plus `Log.Error` (`:9330-9332`). This is
+the chunk-side half of the V3.5.0 horn trigger cleanup; `World.UnloadWorld`
+(IL=63) calls `TraderDoorController.OnWorldUnloaded()` after clearing the chunk
+cache (`il/full-v3.5.0/_global/World.il.txt:356-419`, call `:384`).
+
 **Leaves:** `removeExpiredCustomChunkDataEntries(worldTime)` (IL=61) drops
 `ChunkCustomData` entries whose `expiresInWorldTime <= worldTime` (calling
 `ChunkCustomData.OnRemove`), collecting expired keys then removing them.
@@ -477,7 +489,7 @@ instead of each holding their own (`MovableSharedChunkObserver` per entity,
 | `chunksAround` | current around-set from `DetermineChunksToLoad` |
 | `mapDatabase` | optional mini-map package source |
 
-`DetermineChunksToLoad` (IL=448) is called from **`gmUpdate`** (not from
+`DetermineChunksToLoad` (IL=427) is called from **`gmUpdate`** (not from
 `UpdateTick`; sole Xref). It refreshes per-observer around-sets and diffs
 `chunksToLoad` / `chunksToRemove`. It does **not** send packages. Full algorithm:
 section 4.0.1.
@@ -566,8 +578,15 @@ When the cell (or force flags) changed:
      (`ExceptWithHashSetLong` per bucket), then recalc.
    - `chunksToRemove` = `chunksLoaded` minus anything still in `chunksAround`
      (`UnionWith` loaded, then `ExceptTarget` around buckets).
-   - Stamp `chunkGenerationTimestamps[key] = UtcNow` for every key now in
-     `chunksToLoad.list`.
+   - V3.5.0 b16 removed the per-chunk timestamp stamp. The old observer loop
+     wrote `chunkGenerationTimestamps[key] = UtcNow` for every key in
+     `chunksToLoad.list` (`il/full-v3.4.0/_global/ChunkManager.il.txt:2506-2527`);
+     the new loop goes directly from `chunksAround.ExceptTarget(chunksToRemove)`
+     to the observer increment (`il/full-v3.5.0/_global/ChunkManager.il.txt:2500-2508`).
+     The static `ConcurrentDictionary` field, its `.cctor` initialization, its
+     `Cleanup` clear and `SecondsSinceChunkSelectedForGeneration` are gone.
+     Selection, load and unload decisions are unchanged. The body is now
+     `DetermineChunksToLoad` IL=427 (`il/full-v3.5.0/_global/ChunkManager.il.txt:2343-2771`).
 
 `rectanglesAroundPlayers` is built once in `ChunkManager.Init` (IL=104): array
 length **15** (rings 0..14). Ring `r` holds the **hollow square** border offsets
@@ -705,25 +724,54 @@ by one: `ChunkPosNeedsRegeneration_DelayedStart` (IL=28) increments a
 `delayedRegenCount` refcount and clears the batch dict on the 0->1
 transition; while `delayedRegenCount > 0`, `chunkRegenerateAt(chunk, yPos)`
 (IL=49) accumulates `delayedRegenChunks[chunk] |= 1 << ((yPos >> 4) & 31)`
-(a 16-block Y-slice bitmask, the same layout `Chunk.FormatRegenerationLayers`
-formats) instead of setting `NeedsRegenerationAt` directly;
+(a 16-block Y-slice bitmask) instead of setting `NeedsRegenerationAt` directly;
 `ChunkPosNeedsRegeneration_DelayedStop` (IL=48) decrements the refcount and,
 on the 1->0 transition, flushes every accumulated mask through
 `chunk.NeedsRegenerationOrBits(mask)` and clears the batch. So a prefab
 write marks dirty layers in bulk and the real relight/remesh fallout runs
 once when the batch ends.
 
-**Chunk-loading / regeneration-state leaves:** `ChunkCluster.UpdateRegenerationState
-(chunkKey, state)` (IL=33) returns immediately on a dedicated server, else
-`chunkRegenerationHistories.GetOrAdd(key)` gets a per-chunk
-`StateHistory<ChunkState>` and (under the monitor) `Add`s the state - the
-client chunk-lifecycle history fed by `AddChunkSync` / `RemoveChunk` /
-`UnloadChunk` / `RegenerateChunk`.
-`SecondsSinceChunkStartedRegeneration(chunkKey)` /
-`SecondsSinceChunkEndedRegeneration(chunkKey)` (IL=20 each) look up a
-`(int, DateTime)` tuple in the `chunkRegenerationStartTimestamps` /
-`chunkRegenerationEndTimestamps` concurrent dicts and return
-`(startCount, (UtcNow - timestamp).TotalSeconds)`, or `(-1, -1)` on a miss.
+**Chunk-loading / regeneration-state leaves (V3.5.0 b16 rework):** the old
+`ChunkCluster.UpdateRegenerationState` (dedicated-server early return) and its
+per-chunk `StateHistory<ChunkState>` plus three static timestamp/history
+dictionaries are gone, along with the timestamp accessors
+`SecondsSinceChunkStartedRegeneration` / `SecondsSinceChunkEndedRegeneration`.
+The replacement is the enum `ChunkCluster.ChunkRegenerationState` (Start 0,
+FindingMeshLayer 1, GeneratingMeshLayer 2, AddingMeshLayer 3, Complete 4) and
+one per-cluster state cell plus timestamp protected by the per-instance monitor
+`regenerationThreadDiagnosticLock` (`il/full-v3.5.0/_global/ChunkCluster.il.txt:3`;
+enum `il/full-v3.5.0/_global/ChunkCluster_ChunkRegenerationState.il.txt:1-3`).
+`UpdateRegenerationDiagnostic(ChunkRegenerationState)` (IL=25) enters the
+monitor, writes `regenerateThreadState` and `regenerateThreadTimestamp =
+DateTime.UtcNow` only when the enum value changes, and exits
+(`il/full-v3.5.0/_global/ChunkCluster.il.txt:4288-4313`). The old dedicated
+early return is removed, so dedicated now pays the monitor and `UtcNow` per
+transition. `RegenerateChunk` (IL=126) calls it five times: Start at entry even
+when no layer is found (`il/full-v3.5.0/_global/ChunkCluster.il.txt:847`),
+FindingMeshLayer once per 16-layer scan iteration (`:860`), GeneratingMeshLayer
+before `GenerateMesh` (`:907`), AddingMeshLayer before `AddMeshLayer` (`:950`),
+and Complete at exit (`:959`). `currentChunkKey` is now an instance field
+written at entry (`:844`); `currentChunkVMLIndex` is still written only when a
+layer exists (`:904`). `AddChunkSync` / `RemoveChunk` / `UnloadChunk` no longer
+record lifecycle states (`:474-645`). This is logging only: mesh-layer
+selection, `NeedsRegenerationAt` clearing and `MeshGenerator.GenerateMesh` calls
+are unchanged. It runs on the `ChunkRegeneration` thread that
+`ChunkManager.Init` starts unconditionally
+(`il/full-v3.5.0/_global/ChunkManager.il.txt:86-93`); `RegenerateNextChunk`
+(IL=211) accepts both viewing and collision positions and calls
+`RegenerateChunk` (`:1934`, `:1940`, `:2065`), so collision-mesh work reaches
+this path on dedicated. `LogCurrentChunkRegenerationState()` (IL=49) reads the
+single cell under the same lock and logs `[ChunkGenState] ... Chunk:{0}, VML
+Index:{1}, State:{2}, Time since last state change:{3:F3}`
+(`il/full-v3.5.0/_global/ChunkCluster.il.txt:4237-4286`); its only callers are
+`ChunkManager.LogCurrentGenerationState` (`il/full-v3.5.0/_global/ChunkManager.il.txt:4371`,
+`:4383`), reached from client debug paths and the client console command `lcg`
+(`il/full-v3.5.0/_global/ConsoleCmdLogChunkGenerationDebugInfo.il.txt:29-54`).
+`LogCurrentGenerationState` no longer reports per-chunk time since selection
+because the dictionary and its accessor are gone. `Chunk.LogChunkState`
+(IL=95) and `GetNeedsRegenerationDebugString` (IL=43) /
+`GetNeedsCopyingDebugString` (IL=24) replace the deleted
+`Chunk.FormatRegenerationLayers` (`il/full-v3.5.0/_global/Chunk.il.txt:11102-11268`).
 `NotifyOnChunksFinishedLoading()` (IL=10) invokes
 `OnChunksFinishedLoadingDelegates` when set (fired from `AddChunkSync`) and
 latches `bFinishedLoadingDelegateCalled`.
@@ -1201,6 +1249,23 @@ if two weather packages arrive in the same `Time.frameCount`.
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** `ChunkCluster.ChunkState` and
+  `UpdateRegenerationState` are replaced by `ChunkRegenerationState` plus one
+  per-cluster state/timestamp cell under `regenerationThreadDiagnosticLock`;
+  `RegenerateChunk` calls `UpdateRegenerationDiagnostic` (IL=25) at Start,
+  FindingMeshLayer, GeneratingMeshLayer, AddingMeshLayer and Complete
+  (`il/full-v3.5.0/_global/ChunkCluster.il.txt:840-966`). Logging-only, no
+  mesh-layer selection change; the old dedicated early return is removed and the
+  path runs on `ChunkManager.Init`'s unconditional `ChunkRegeneration` thread,
+  including collision chunks (`il/full-v3.5.0/_global/ChunkManager.il.txt:86-93`,
+  `:1934`, `:1940`, `:2065`). `DetermineChunksToLoad` IL=427 drops the
+  per-observer `chunkGenerationTimestamps[key] = UtcNow` writes and the static
+  timestamp dictionary; streaming decisions unchanged
+  (`il/full-v3.5.0/_global/ChunkManager.il.txt:2343-2508`). `Chunk.poolBlockEntityTransform`
+  IL=35 removes the trader horn controller before pooling, and
+  `World.UnloadWorld` IL=63 calls `TraderDoorController.OnWorldUnloaded`
+  (`il/full-v3.5.0/_global/Chunk.il.txt:9304-9339`,
+  `il/full-v3.5.0/_global/World.il.txt:356-419`).
 - **2026-11-05 (V3.4.0 b10 retarget):** the chunk unload candidate sweep no
   longer skips chunks held by the dynamic-mesh thread (`DetermineChunksToLoad`
   IL 456 -> 448; b18 guard at

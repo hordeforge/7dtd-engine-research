@@ -376,6 +376,29 @@ each `<perk>` carries `parent="skill*"` naming one of the 16 `<skill>` rows (lin
 skills, 23 crafting_skills with max_level 20-100 driven by magazines, 57 live perks
 (2 more commented out), 99 `unlock_entry` rows, 152 book rows and 19 book_groups.
 
+### V3.5.0 progression data delta: perkPhysician Euthanizer
+
+`perkPhysician` rank 5 gates on `HoldingItemHasTags tags="stunBaton"` and runs
+on `onSelfDamagedOther`. V3.4.0 had one triggered effect
+(`progression.xml:3218`-`:3225`) that added `buffPhysicianEuthanizer` on self
+when a `RandomRoll` `min_max="0,100"` was LTE 10. V3.5.0
+(`progression.xml:3218`-`:3240`) has three effects sharing one roll:
+
+1. `ModifyCVar` sets `.perkPhysicianEuthanizerRoll` to `randomint(0,100)` with
+   `ProgressionLevel` `perkPhysician` EQ 5, `HoldingItemHasTags` `stunBaton`,
+   `IsAlive` on `other`, and `EntityTagCompare` on `other` with
+   `zombie,animal,bandit` (`progression.xml:3220`-`:3225`).
+2. `AddBuff` `target="other"` applies `buffPhysicianEuthanized` when
+   `CVarCompare` `.perkPhysicianEuthanizerRoll` is LTE 10, with the same four
+   requirements (`progression.xml:3227`-`:3233`).
+3. `AddBuff` applies `buffPhysicianEuthanizer` on self when the same
+   `CVarCompare` LTE 10 and requirements hold (`progression.xml:3234`-`:3240`).
+
+The single cvar keeps the victim kill and self feedback in agreement, and the
+victim buff removes the old self-buff `target="other"` kill path that could
+resolve to a different entity (SDTD-29330). Buff definitions:
+[buffs.md](../gameplay/buffs.md) §1.3.
+
 ---
 
 ## 5. Player `gameStage` (`EntityPlayer.get_gameStage`, IL=124)
@@ -445,6 +468,11 @@ player's own `get_gameStage`.
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16 data delta: `perkPhysician` rank 5 splits the
+  `onSelfDamagedOther` Euthanizer into one `.perkPhysicianEuthanizerRoll`
+  roll (`ModifyCVar`), a victim buff `buffPhysicianEuthanized` on `other`, and
+  the self feedback buff (`progression.xml:3218`-`:3240`), replacing the
+  V3.4.0 single `RandomRoll` self buff (`:3218`-`:3225`).
 - **2026-11-05:** V3.4.0 b10: the four flat carry-capacity sources move to 96.
   `buffChickenNuggets` `base_add` 96 (buffs.xml:9623), `twitch_buffPackMule`
   `base_set` 96 (:16033), Fireman's Almanac complete `base_add` 96 in biomes

@@ -113,7 +113,7 @@ What the corpus covers, how it was derived, and what managed IL cannot close.
 |---|---|
 | [architecture-map.md](meta/architecture-map.md) | Whole-system visual map and subsystem ownership index |
 | [coverage.md](meta/coverage.md) | Family → narrative → dump map; census numbers |
-| [full-surface.md](meta/full-surface.md) | Whole-assembly map (all 88 namespaces) + coverage ledger toward 100% |
+| [full-surface.md](meta/full-surface.md) | Whole-assembly map (all 93 namespaces) + coverage ledger toward 100% |
 | [residuals.md](meta/residuals.md) | What managed IL cannot close (the only open-item list) |
 | [out-of-scope-surface.md](meta/out-of-scope-surface.md) | Reached-but-out-of-scope types classified by category (the boundary map) |
 | [client-side-surface.md](meta/client-side-surface.md) | Client-executed surface (XUi, client-only subsystems) narrated for the census; authoritative classification in out-of-scope-surface.md |
@@ -252,7 +252,7 @@ Chat, parties and factions, and third-party integration.
 |---|---|
 | [chat.md](social/chat.md) | Chat: NetPackageChat wire, server channel routing, system messages |
 | [parties-factions.md](social/parties-factions.md) | Parties (session), faction standing matrix, ally handshake |
-| [twitch-integration.md](social/twitch-integration.md) | Twitch: server action/vote execution via game events (connection is client residual) |
+| [twitch-integration.md](social/twitch-integration.md) | Twitch: server action/vote execution via game events; Drops/Kraken entitlement backend (client residual) |
 
 ## Inventories (not primary reading)
 

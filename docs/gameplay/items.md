@@ -1772,6 +1772,53 @@ method body.
   `onSelfEquipStart`/`onSelfEquipStop` pair. Client view model only, no
   server-side effect.
 
+### V3.5.0 item data rows: 16 DLC cosmetic armors
+
+`items.xml` grows from 1434 to 1450 items (16 added, 0 removed; 275 new lines
+at `items.xml:18043`-`:18317` and 19 at `:18622`-`:18640`). No existing
+`<item>` changes a property; the rest of the diff is comment-only header
+renames (e.g. `CRIMSONWARLORD` -> `CRIMSON_WARLORD`, `BIGBEAK` -> `BIG_BEAK`,
+`MOPOWER` -> `MO_POWER`). All 16 rows use `Extends="armorDLCMaster"`
+`param1="CustomIcon"`, `CreativeMode="None"`, an `SDCS` property class and a
+`DLC/...` prefab root, the same entitlement-only pattern as the V3.4.0 SDCS
+armors:
+
+| Item | `items.xml` line | `ArmorGroup` | Prefab root |
+|---|---:|---|---|
+| `armorNaughtyListHelmet` | 18045 | `groupNaughtyList` | `@:DLC/ChristmasCosmetics/NaughtyList/...` |
+| `armorNaughtyListOutfit` | 18064 | `groupNaughtyList` | same |
+| `armorNaughtyListGloves` | 18081 | `groupNaughtyList` | same |
+| `armorNaughtyListBoots` | 18098 | `groupNaughtyList` | same |
+| `armorMolassesMarauderHelmet` | 18116 | `groupMolassesMarauder` | `@:DLC/ChristmasCosmetics/MolassesMarauder/...` |
+| `armorMolassesMarauderOutfit` | 18136 | `groupMolassesMarauder` | same |
+| `armorMolassesMarauderGloves` | 18153 | `groupMolassesMarauder` | same |
+| `armorMolassesMarauderBoots` | 18170 | `groupMolassesMarauder` | same |
+| `armorMolassesMarauder02Helmet` | 18187 | `groupMolassesMarauder` | `.../MolassesMarauder02Prefab.prefab` |
+| `armorMolassesMarauder03Helmet` | 18207 | `groupMolassesMarauder` | `.../MolassesMarauder03Prefab.prefab` |
+| `armorCreepyTheSnowmanHelmet` | 18228 | `groupCreepyTheSnowman` | `@:DLC/ChristmasCosmetics/CreepyTheSnowman/...` |
+| `armorCreepyTheSnowmanOutfit` | 18248 | `groupCreepyTheSnowman` | same |
+| `armorCreepyTheSnowmanGloves` | 18265 | `groupCreepyTheSnowman` | same |
+| `armorCreepyTheSnowmanBoots` | 18282 | `groupCreepyTheSnowman` | same |
+| `armorCreepyTheSnowman02Helmet` | 18299 | `groupCreepyTheSnowman` | `.../CreepyTheSnowman02Prefab.prefab` |
+| `armorWatcher02Helmet` | 18623 | `groupWatcher` | `@:DLC/Watcher02Cosmetic/...` |
+
+`armorWatcher02Helmet` is separate from the older Twitch item
+`armorWatcherHelmet` (`items.xml:18603`, `@:TwitchDrops/Watcher/...`).
+`recipes.xml`, `loot.xml`, `traders.xml`, `entityclasses.xml` and
+`spawning.xml` are byte-identical, so these rows have no craft, loot, trader,
+recipe or spawn entry; they enter play by entitlement/cosmetic only. Their
+names are the `CosmeticSets` `ItemName` values in
+[sdcs-character-gear.md](../content/sdcs-character-gear.md) §9.2.
+
+`Localization.csv` adds 26 rows: the 16 item names, 3 UI set rows
+(`armorCreepyTheSnowmanSet`, `armorMolassesMarauderSet`,
+`armorNaughtyListSet`), and 7 keys with no matching item or ItemIcon in this
+build (`armorBroadHeadsBoots`/`Gloves`/`Helmet`/`Outfit` at
+`Localization.csv:12075`-`:12078`, `cosmeticCharacterPartyGirl` and
+`...Look01`/`...Look02` at `:12351`-`:12353`). The install also adds 16 item
+icons for the new armor rows and the DLC bundle
+`Data/Addressables/Standalone/automatic_assets_dlc/watcher02cosmetic.bundle`.
+
 ## 7. Durability and degradation
 
 Durability lives on `ItemValue.UseTimes` (a float counting uses **consumed**),
@@ -2277,6 +2324,11 @@ The non-action leaves:
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16 data rows: 16 new SDCS cosmetic armor items at
+  `items.xml:18045`-`:18317` and `:18623`-`:18639` (NaughtyList,
+  MolassesMarauder, CreepyTheSnowman, Watcher02), no existing item property
+  changed; `Localization.csv` adds 26 rows including 7 keys without item
+  rows. Entitlement-only, no recipe/loot/trader/spawn entry.
 - **2026-11-05:** V3.4.0 b10 data rows: `drugSteroids` and `foodChickenNuggets`
   print `dCarryCapacity` 96 (items.xml:19710, :20843); eight SDCS cosmetic
   armors added at items.xml:17903-18042, entitlement-only; the three knuckles

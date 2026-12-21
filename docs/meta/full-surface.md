@@ -48,7 +48,7 @@ narrated docs below, not by namespace.
 | Cluster | Namespaces | Coverage status |
 |---|---|---|
 | **Dedicated sim core** | `<global>` (GameManager, World, Chunk*, Entity*, EntityAlive, Tick*, managers, save) | **Narrated** for the dedicated hot path (see ledger); rest of `<global>` enumerated in `il/surface-v3.5.0/surface-types.md` (local) |
-| **Networking / wire** | `<global>` NetPackage*/ConnectionManager/NetEntity* | **Narrated** (protocol, protocol-frames, protocol-packages, network): 195 packages + framing + encryption |
+| **Networking / wire** | `<global>` NetPackage*/ConnectionManager/NetEntity* | **Narrated** (protocol, protocol-frames, protocol-packages, network): 194 `NetPackage*` types (195 name-prefixed with `NetPackageManager`) + framing + encryption |
 | **Pathfinding** | `GamePath`, `RaycastPathing` | **Narrated** ([entity-ai.md](../entities/entity-ai.md) §6 ASP wrapper, [closed-gaps.md](../entities/closed-gaps.md) ASP->A*); Aron Granberg A* search internals **closed 2026-08-12** (raycast-pathing.md §5.1) |
 | **Utility AI** | `UAI` | **Narrated** ([uai.md](../entities/uai.md)): packages, considerations, tasks, decision/selection cycle |
 | **World generation** | `WorldGenerationEngineFinal`, `PrefabVolumes`, `SDF` | **Narrated** ([world-generation.md](../world/world-generation.md)); `MapRendering`/clipping tools client-render residual |
@@ -74,14 +74,14 @@ core + wire protocol, a small but load-bearing slice of the 7,585 types.
 
 | Subsystem | Narrative | Depth |
 |---|---|---|
-| Frame / sim loop | [loop.md](../loop/loop.md), [loop-gmupdate.md](../loop/loop-gmupdate.md) | Deep (gmUpdate 631 IL fully mapped) |
+| Frame / sim loop | [loop.md](../loop/loop.md), [loop-gmupdate.md](../loop/loop-gmupdate.md) | Deep (gmUpdate 638 IL fully mapped) |
 | Entities / AI / path | [entity-ai.md](../entities/entity-ai.md), [aidirector.md](../entities/aidirector.md), [closed-gaps.md](../entities/closed-gaps.md) | Deep (tick chain, thresholds, EAI) |
 | World / chunks | [world-chunks.md](../world/world-chunks.md) | Deep |
 | Terrain / height | [terrain-height.md](../world/terrain-height.md) | Deep |
 | Save / region | [save-region.md](../world/save-region.md) | Deep (SaveLoad 922 IL) |
 | Light / mesh / water | [light-mesh-water.md](../world/light-mesh-water.md) | Deep |
 | Managers / ModEvents | [managers.md](../loop/managers.md) | Method-level |
-| Networking / wire | [network.md](../network/network.md), [protocol.md](../network/protocol.md), [protocol-frames.md](../network/protocol-frames.md), [protocol-packages.md](../network/protocol-packages.md) | Deep (195 packages, framing, encryption) |
+| Networking / wire | [network.md](../network/network.md), [protocol.md](../network/protocol.md), [protocol-frames.md](../network/protocol-frames.md), [protocol-packages.md](../network/protocol-packages.md) | Deep (194 `NetPackage*` types, framing, encryption) |
 | Web admin server | [webserver.md](../admin/webserver.md) | Deep (HTTP pipeline, auth/session, permissions, REST, SSE) |
 | Console / telnet admin | [console-commands.md](../admin/console-commands.md) | Deep (registry, dispatch, permission gate, telnet auth) |
 | Server lifecycle / persistence | [server-lifecycle.md](../admin/server-lifecycle.md) | Deep (boot, game state + **game modes** §2.1, player data, land claims, shutdown) |

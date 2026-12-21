@@ -1188,20 +1188,64 @@ the editor, and any other command delegates to the owning feature's
 | `TEFeatureAreaRepair` | 10 | version u16 only (state mostly live `isRepairing`) |
 | `TEFeatureDoor` | 23 | disk: version u16 **18** + `isOpen:bool`; net: `isOpen` + `animateOnSync` (cleared after write). `CanOpen(ref canPickToOpen)` (IL=29): open -> true; `canPickToOpen = lockpickFeature?.NeedsLockpicking()`; `lockFeature.IsLocked()` -> false |
 
-**TEFeatureDoor honk-open (V3.2.0 new):** the door TE gained
+**TEFeatureDoor honk-open (reworked in V3.5.0 b16):** the door TE carries
 `PropHonkOpenType`/`PropHonkOpenDistance` properties parsed into
 `HonkOpenType` (enum: `None, Trader, TraderOuter, LandClaim, Both, All`) and
-`HonkOpenDistance` (`Single`). `SetBlockEntityData` (IL=104, was 10) registers
-the door with `TraderDoorController.AddTraderDoorController(pos, go)` when the
-type permits it, and `OnUnload` (IL=20, new) removes the registration.
-`TraderDoorController` (MonoBehaviour, V3.2.0 new type) holds a static
-`ControllerDictionary` keyed by door position; `OnTriggerEnter/Exit` detect a
-vehicle inside the door's trigger collider (`GetVehicleFromCollider`, IL=54)
-and `Activate()` opens the door. Combined with `Vehicle.GetHornEventName()` /
-`EntityVehicle.UseHorn` honk event ([vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md)),
-this is the V3.2.0 "open trader doors with your vehicle's horn" feature:
-outer trader doors (`TraderOuter`) react, interior doors use the new
-`oldWoodDoorNoHonk` variant (`HonkOpenType None`).
+`HonkOpenDistance` (`Single`).
+`SetBlockEntityData` (IL=100; was 104 on V3.4.0 b10) first calls
+`RemoveHonkController()` (`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:424-434`),
+returns unless `BlockEntityData.bHasTransform` is true, then switches on
+`HonkOpenType` to decide whether to create the trigger: Trader checks
+`World.GetTraderAreaAt(pos)`, TraderOuter checks
+`World.GetTraderAreaOuterAt(pos, 3)`, LandClaim/Both/All return true, and other
+values return false (`:446-473`). On a true switch it creates a `"TraderDoor"`
+GameObject with a `BoxCollider` (`isTrigger = true`), registers it through
+`TraderDoorController.AddTraderDoorController(BlockEntityData.transform, go)`,
+stores `honkDoorTransform`, parents and positions the trigger, and sizes it
+from `HonkOpenDistance` (`:475-524`, calls `:491`, `:497`). `OnUnload` and
+`OnRemove` (IL=6 each) and `OnDestroy` (IL=5) all call `RemoveHonkController()`
+(`:616-637`). `RemoveHonkController` (IL=21) looks up the controller for
+`honkDoorTransform` and removes it only when the controller's `OwnerDoor` is
+this feature (`:708-729`). The old precomputed placement eligibility is gone.
+
+Honk permission is now evaluated per driver at honk time.
+`TraderDoorController.CanActivate(EntityPlayer)` (IL=10) delegates to
+`TEFeatureDoor.CanHonkOpen(EntityPlayer)` (IL=28)
+(`il/full-v3.5.0/_global/TraderDoorController.il.txt:247-257`;
+`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:639-667`): type 3 requires
+`IsInOwnOrAllyLandClaim(player)`; type 4 allows outside a trader area or with
+an own/ally claim; other values return true. `IsInOwnOrAllyLandClaim` (IL=37)
+resolves the player's `PersistentPlayerData` and returns true for
+`EnumLandClaimOwner` own or ally (`TEFeatureDoor.il:669-706`).
+`TraderDoorController.Activate(EntityPlayer)` (IL=8) calls `CanActivate` and
+then `Activate()` (IL=23), which checks the door lock and toggles
+`SetOpen(isOpen == false, true)`
+(`TraderDoorController.il:259-292`). This is the same client-side door command
+path as before; on a dedicated server permission checks and trigger selection
+are not driven unless a local player uses the horn.
+
+`TraderDoorController` (MonoBehaviour) keys its static `ControllerDictionary`
+by **Transform** and maintains a `vehiclesInside` list
+(`il/full-v3.5.0/_global/TraderDoorController.il.txt:3`). `AddTraderDoorController(Transform, go)`
+(IL=14) removes any existing controller for that transform before adding
+(`:5-20`). `OnTriggerEnter` adds the vehicle to `vehiclesInside` and calls
+`EntityVehicle.HornTriggerEnter`; `OnTriggerExit` calls `HornTriggerExit` and
+removes the vehicle from `vehiclesInside` only when that returns true
+(`:148-189`). `GetVehicleFromCollider` (IL=54) resolves the colliding vehicle
+(`:191-245`). `RemoveTraderDoorController(Transform)` (IL=28) removes the
+entry, calls `ReleaseHornActivation()`, nulls `doorTransform` and destroys the
+component (`:34-62`); `ReleaseHornActivation` (IL=27) calls `HornTriggerRemove`
+on every vehicle in `vehiclesInside` (`:119-146`). `OnWorldUnloaded()` (IL=28)
+destroys every controller and clears the map (`:64-92`); `OnDisable` (IL=3)
+releases horn activation (`:94-97`) and `OnDestroy` (IL=18) removes the
+controller's own entry (`:99-118`). `World.UnloadWorld` calls `OnWorldUnloaded`,
+`Chunk.poolBlockEntityTransform` calls `RemoveTraderDoorController`, and
+`EntityVehicle.OnEntityUnload` clears its trigger dictionary; see
+[vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2. The
+outer trader door path (`TraderOuter`) reacts, while interior doors use the
+`oldWoodDoorNoHonk` variant (`HonkOpenType None`). Whether a dedicated server
+ever creates a `TraderDoorController` depends on
+`BlockEntityData.bHasTransform` being true server-side, which is not decoded.
 
 Land-claim repair package drives `TEFeatureAreaRepair.RepairAll` (protocol
 §6.19). Storage/lock features are the composite replacement for classic
@@ -1384,6 +1428,19 @@ the matching `PowerItem` by world position and links the two.
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** `TEFeatureDoor` honk-open reworked:
+  `SetBlockEntityData` IL=100 clears the old controller first, registers an
+  `AddTraderDoorController(Transform, go)` entry only when `bHasTransform` is
+  true, and stores `honkDoorTransform`; `OnUnload`/`OnRemove`/`OnDestroy` call
+  `RemoveHonkController` (`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:424-524`,
+  `:616-637`, `:708-729`). Permission moved to per-honk
+  `CanHonkOpen(EntityPlayer)` / `IsInOwnOrAllyLandClaim`
+  (`:639-706`). `TraderDoorController` is keyed by `Transform`, tracks
+  `vehiclesInside`, and releases horn activation on removal/unload
+  (`il/full-v3.5.0/_global/TraderDoorController.il.txt:3-146`, `:247-292`).
+  The path is client-driven; the server-side touchpoints are the shared
+  cleanup calls in `World.UnloadWorld`, `EntityVehicle.OnEntityUnload` and
+  `Chunk.poolBlockEntityTransform`.
 - **2026-11-01:** `TEFeatureLockPickable.ShowUI` (IL=171) pinned: the pick
   rolls `nthPercentile` once, `picksNeeded` is
   `min(floor(log(1 - nthPercentile) / log(breakChance)) + 1, 15)` (closure

@@ -63,6 +63,37 @@ flattened to 96". Three buff rows matter to it in this build:
 sets 96 (`buffs.xml:62`), unchanged and debug/creative only. The matching book
 rows are in `progression.xml` (`:3681`, `:3687`, `:3725`).
 
+### 1.3 V3.5.0 buff data rows: Euthanizer, fall damage, sprain guards
+
+Verified against the V3.5.0 dedicated `Data/Config` (`buffs.xml` 483 -> 484
+buffs; `progression.xml` and `buffs.xml` are the two changed gameplay files).
+
+- **Euthanizer split.** `buffPhysicianEuthanizer` (`buffs.xml:3444`-`:3456`)
+  lost its killing effect; it now only plays `ui_skill_purchase`
+  (`onSelfBuffStart`, `PlaySound`, `play_in_head="true"`). The kill moved to
+  the new hidden victim buff `buffPhysicianEuthanized`
+  (`buffs.xml:3458`-`:3468`), which reuses `name_key="buffPhysicianEuthanizerName"`,
+  sets `stack_type="ignore"` and `duration` 1, and on `onSelfBuffStart` runs
+  `ModifyStats` `stat="Health"` `operation="set"` `value="-25000"` with no
+  `target` attribute. In V3.4.0 the self buff's `ModifyStats` carried
+  `target="other"`. The perk applies the victim buff with `target="other"`
+  from `progression.xml:3227`-`:3233`; the roll and self feedback are in
+  [progression.md](../gameplay/progression.md) §4 (SDTD-29330).
+- **Fall damage path.** `buffPlayerFallingDamage` now declares
+  `<damage_type value="falling"/>` (`buffs.xml:4448`, V3.4.0 was `break`) and
+  applies health loss with `action="Damage" amount="@.impactSpeed"`
+  (`buffs.xml:4577`) instead of `ModifyStats` `Health` `operation="subtract"`
+  `value="@.impactSpeed"`. Its requirements are unchanged: `!HasBuff`
+  `buffDrugOhShitzDrops,buffTwitchDontBreakLeg,buffDontBreakMyLeg,god`
+  (`buffs.xml:4578`) and `CVarCompare` `.impactSpeed` GTE 1 (`:4579`).
+- **Sprain/broken mutual exclusion.** `buffLegSprainedCHTrigger` now requires
+  `!HasBuff buff="buffLegSprained,buffLegBroken,buffLegSplinted,buffLegCast"`
+  (`buffs.xml:4646`, added `buffLegSprained`), and
+  `buffArmSprainedCHTrigger` requires
+  `!HasBuff buff="buffArmSprained,buffArmBroken,buffArmSplinted,buffArmCast"`
+  (`buffs.xml:5135`, added `buffArmSprained`). This guards both the leg pair
+  (`buffLegSprainedCHTrigger` / `buffLegBroken`) and its arm equivalent.
+
 ---
 
 ## 2. Buff instance lifecycle (state machine)
@@ -305,6 +336,12 @@ see [protocol-packages.md](../network/protocol-packages.md) section 6.16 and
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16 data delta: `buffPhysicianEuthanizer` reduced to
+  feedback, new hidden `buffPhysicianEuthanized` applies the `Health` set
+  `-25000` on the victim (`buffs.xml:3444`-`:3468`); `buffPlayerFallingDamage`
+  uses damage type `falling` (`:4448`) and `action="Damage"` (`:4577`);
+  `buffLegSprainedCHTrigger` (`:4646`) and `buffArmSprainedCHTrigger` (`:5135`)
+  add the matching sprained buff to their `!HasBuff` lists.
 - **2026-11-05:** V3.4.0 b10: the carry-capacity buff rows flatten to 96.
   `buffChickenNuggets` `base_add` 96 (buffs.xml:9623, b18: 48),
   `twitch_buffPackMule` `base_set` 96 (:16033, b18: 50), `buffDrugSteroids`

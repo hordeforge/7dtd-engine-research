@@ -171,7 +171,10 @@ them at runtime forever after.
 `Init(World)` (coroutine `<Init>d__22`) creates the `DynamicPrefabDecorator`
 and loads it from the world folder, creates and loads the `SpawnPointManager`,
 then starts a dedicated thread named `GenerateChunks` via
-`ThreadManager.StartThread(..., GenerateChunksThread, ...)`. Subclass Inits run
+`ThreadManager.StartThread(..., GenerateChunksThread, ...)` only when
+`bClientMode` is false (`il/full-v3.5.0/_global/ChunkProviderGenerateWorld__Init_d__27.il.txt:93-108`).
+A pure client does not start the generation thread, so the per-chunk generation
+diagnostics below run on dedicated and on a host. Subclass Inits run
 their file loading first and call this via `<>n__0` (§4). The constructor sets
 `bDecorationsEnabled = true` and allocates `m_ChunkQueue`
 (`HashSetList<long>`), `m_WaitHandle` (AutoResetEvent) and an empty
@@ -205,17 +208,43 @@ not `RequestChunk`. Algorithm (verified):
 
 `World.GetNextChunkToProvide` (IL=4) is a one-liner trampoline to the manager.
 
-`GenerateChunksThread` (IL=36): until termination, call
+`GenerateChunksThread` (IL=42): until termination, call
 `World.GetNextChunkToProvide()`; if sentinel, try
 `DynamicMeshThread.GetNextChunkToLoad()` (IL=18): if `RequestThreadStop` or
 `nextChunks` empty / dequeue fail → same `Int64.MaxValue` sentinel; else
 `ConcurrentQueue<long>.TryDequeue`. If still sentinel, **return 15**
-(ms sleep). Otherwise `GenerateSingleChunk(cc, key, forceRebuild=false)` and
+(ms sleep). Otherwise wrap `GenerateSingleChunk(cc, key, forceRebuild=false)`
+with `DiagnosticGenerationStart(key)` and `DiagnosticGenerationEnd(key)`
+(`il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:586`, `:595`) and
 return **0** (no sleep). Missing `m_RegionFileManager` also returns 15.
 DynamicMesh enqueues into `nextChunks` from its generation thread
 ([dynamic-mesh.md](../world/dynamic-mesh.md) `SetNextChunkToLoad`).
 
-Each key goes to `GenerateSingleChunk(cc, key, _forceRebuild=false)` (IL=171):
+**V3.5.0 b16 generation diagnostics on the server thread:** the provider gains
+`diagnosticLock`, `lastGenerationStartChunk`/`lastGenerationStartTimestamp` and
+`lastGenerationEndChunk`/`lastGenerationEndTimestamp`
+(`il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:3`).
+`DiagnosticGenerationStart(long)` (IL=21) and `DiagnosticGenerationEnd(long)`
+(IL=21) each enter the monitor, store the chunk key and `DateTime.UtcNow`
+(`:5-49`). Because the wrapping is inside `GenerateChunksThread` and the thread
+starts only when `!bClientMode`, the dedicated generation thread pays two
+monitor pairs, two `UtcNow` calls and four field writes per generated chunk
+(`:586-596`). `GenerateSingleChunk(cc, key, _forceRebuild=false)` (IL=161) no
+longer writes `currentGeneratingChunk` or restarts `chunkGenerationTimer` (the
+old entry and early-return writes, `il/full-v3.4.0/_global/ChunkProviderGenerateWorld.il.txt:342-360`);
+other callers of `GenerateSingleChunk` update no diagnostic fields.
+`LogCurrentChunkGeneration` (IL=108) reports the last start/end chunk keys and
+elapsed times instead of the current chunk and stopwatch duration
+(`il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:1310-1418`). It has a
+diagnostic-only defect: it computes `extractXZ(lastGenerationStartChunk)` once
+into a local (`:1337-1342`), then calls `extractXZ(lastGenerationEndChunk)` and
+discards it (`:1375-1376`), so the end-chunk log line reuses the start chunk's
+X/Z (`:1389-1396`). The method is called only from client debug entry points
+and the console command `lcg`
+(`il/full-v3.5.0/_global/ConsoleCmdLogChunkGenerationDebugInfo.il.txt:54`). No
+chunk generation, decoration or region-load decision changed.
+
+Each key goes to `GenerateSingleChunk(cc, key, _forceRebuild=false)` (IL=161):
 
 1. Skip if the cluster already has the chunk.
 2. If `m_RegionFileManager` has it parked, take that instance (region-loaded
@@ -263,7 +292,7 @@ present (overlap-safe placement window); it then:
 `ChunkManager.task_Lighting`, so late-arriving neighbors get their pending
 decoration on the lighting worker rather than only at generation time.
 
-`WorldDecoratorBlocksFromBiome.DecorateChunkOverlapping` (IL=242) is the
+`WorldDecoratorBlocksFromBiome.DecorateChunkOverlapping` (IL=232) is the
 biome-deco driver, guarded by its own `rwlock` write lock. It builds a
 per-chunk seeded `GameRandom` via `Utils.RandomFromSeedOnPos(chunk.X, chunk.Z,
 seed)`, lazily creates `resourceNoise = new PerlinNoise(seed)`, clears the
@@ -287,7 +316,9 @@ convenience wrapper: `GetBiomeAt(x, z)`, then `GetSubBiomeIdxAt(biome, x, 0,
 z)` (the y slot hard-coded to 0) and the sub-biome substitution when the index
 is >= 0.
 It finishes with `decoratePrefabs` then `decorateSingleBlocks`, and logs
-`DecorateChunkOverlapping` errors with the current `GameManager.frameCount`.
+`DecorateChunkOverlapping` errors with the current `GameManager.frameCount`
+through `String.Format` plus `Log.Error`
+(`il/full-v3.5.0/_global/WorldDecoratorBlocksFromBiome.il.txt:247-253`).
 `decorateSingleBlocks` (IL=56) walks the 16x16 cells, skips null trader cells
 and `terrainHeight + 1 >= 255` columns, and calls `decorateSingleBlock` at
 `Vector3i(x, height + 1, z)`.
@@ -454,6 +485,36 @@ to three depth layers when `d > 1`, each cell clamped to the chunk and written
 when `RandomDouble < probability`, then the unconditional center write (a gated
 hit on the center therefore writes it twice). It returns the number of blocks
 written and stamps every written cell back to 255.
+
+**V3.5.0 b16 decoration check and known issue:** the decoration control-flow
+bodies are unchanged between V3.4.0 b10 and V3.5.0 b16: `tryToDecorate` (IL=16,
+`il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:601`), `decorate`
+(IL=122, `:619`), `updateDecosAllowedForChunk` (IL=306, `:743`),
+`updateDecorationsWherePossible` (IL=42, `:1057`) and
+`OnChunkSyncedAndDecorated` (IL=4, `:551`). The only changed decoration-related
+bodies are error-log rewrites: `WorldDecoratorBlocksFromBiome.DecorateChunkOverlapping`
+(IL=232, error site `:247-253`) and `DecoObject.CreateGameObjectCallback`
+(IL=99, error site `il/full-v3.5.0/_global/DecoObject.il.txt:108-113`); no null
+guard or ordering change was added. The V3.5.0 changelog lists "Possible NRE
+when generating chunk decorations (new games only)" as a known issue, and the
+shipped server DLL still carries the unchanged decoration generation path. The
+throw site is not in the changed IL: it is either data-triggered or in an
+unchanged helper, and was not located here.
+
+**V3.5.0 b16 error-log migration (chunk and prefab paths):** many bodies change
+only by converting `Log.Error` / `Log.Exception(ex)` pairs to
+`String.Format` plus `Log.Exception(ex, message, subsystem, SdtdErrorCodes)` or
+`Log.Error`. Server chunk/prefab paths affected:
+`ChunkSnapshotUtil.LoadChunk` (IL=124, `Engine.Terrain` 200100 and 200004,
+`il/full-v3.5.0/_global/ChunkSnapshotUtil.il.txt:104-165`), `Prefab` load/save
+(`il/full-v3.5.0/_global/Prefab.il.txt:3280-3283`, `:3333-3336`, `:3870-3873`,
+`:5286-5289`, `:5392-5395`), `EventPrefabs.Load` (IL=127, `Engine.Prefabs`
+200003, `il/full-v3.5.0/_global/EventPrefabs.il.txt:420-427`),
+`SleeperVolume.Write` (IL=328, `il/full-v3.5.0/_global/SleeperVolume.il.txt:3223-3226`)
+and `Chunk.poolBlockEntityTransform` (IL=35, `:9330-9332`). No read, write,
+return or selection logic changed; log text and the log sink moved. This corpus
+has no separate log-taxonomy document; error formats are noted in the owning
+subsystem docs.
 
 ### 3.4 Rebuild, reset, protection
 
@@ -1060,6 +1121,20 @@ the map or any cell is `>= v`.
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** `GenerateChunksThread` IL=42 wraps
+  `GenerateSingleChunk` IL=161 with `DiagnosticGenerationStart`/`End` (IL=21
+  each: one monitor pair, `UtcNow` and four field writes per generated chunk on
+  the dedicated generation thread;
+  `il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:3`, `:5-49`,
+  `:586-596`). The thread starts only when `!bClientMode`
+  (`il/full-v3.5.0/_global/ChunkProviderGenerateWorld__Init_d__27.il.txt:93-108`);
+  `GenerateSingleChunk` loses `currentGeneratingChunk` writes and the stopwatch
+  restart; `LogCurrentChunkGeneration` IL=108 reports last start/end chunk keys
+  and has the end-chunk X/Z defect (`:1310-1418`). Decoration control flow is
+  unchanged, so the known chunk-decoration NRE remains; only decoration error
+  logging changed (`il/full-v3.5.0/_global/WorldDecoratorBlocksFromBiome.il.txt:247-253`,
+  `il/full-v3.5.0/_global/DecoObject.il.txt:108-113`). Error-path logging
+  migration on chunk/prefab paths changes log format and sink only.
 - **2026-08-23:** Surface density is binary (fillDensityInBlock IL=16 dumped:
   IsTerrain ? DensityTerrain : DensityAir; GenerateTerrain stamps the surface
   cell with it and the cell above with DensityAir). No sub-block density on

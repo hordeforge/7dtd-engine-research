@@ -7,8 +7,10 @@ hand-annotated `read`/`write` byte layouts beyond the join-critical set in
 **Pin:** dedicated V **3.5.0 (b16)**; census refreshed against
 `il/netpackages-v3.5.0/`, and the id map is the last live measurement from a
 V3.4.0 join (§1.6.1; the Steam client remains V3.4.0 b10 and was not
-re-extracted for V3.5.0). The earlier `il/netpackages-v3.4.0/` set stays as the
-previous build.
+re-extracted for V3.5.0). The V3.5.0 registry and id map are inferred from the
+unchanged registration walk and a reflection probe, not wire-measured: the
+V3.4.0 measured table still describes V3.5.0 (§1.5.0, §1.6.1). The earlier
+`il/netpackages-v3.4.0/` set stays as the previous build.
 **Not:** framing/join/challenge (that is [`protocol.md`](../network/protocol.md)); visual
 frames ([`protocol-frames.md`](../network/protocol-frames.md)).
 **Evidence:** dumped from the live `Assembly-CSharp.dll` with
@@ -142,7 +144,7 @@ Of 194 packages: **66 ToClient, 32 ToServer, 7 Both (explicit), 89 inherit**
 post-auth gating, so the V3.3.0 b18 tally of 192 with 65/31/7/89 moves by one
 in each direction. The V3.2.0 set was 195 with 68/34/7/86: the six removed
 packages were three ToClient + three ToServer pairs, and the three added ones
-inherit `Both`.
+inherit `Both`. The V3.5.0 tally is unchanged: 66/32/7/89 of 194.
 
 ### 1.4 Pre-auth surface (`AllowedBeforeAuth = 1`)
 
@@ -153,17 +155,128 @@ pre-auth:
 `NetPackagePackageIds`, `NetPackagePlayerLogin`, `NetPackagePlayerDenied`,
 `NetPackageAuthConfirmation`, `NetPackageAuthState`, `NetPackageEAC`,
 `NetPackageEncryptionRequest`, `NetPackageEncryptionPublicKey`,
-`NetPackageEncryptionSharedKey`, `NetPackageKeyExchangeComplete`.
+`NetPackageEncryptionSharedKey`, `NetPackageKeyExchangeComplete`. All ten
+classes and their `AllowedBeforeAuth` overrides are unchanged from V3.4.0.
 
 ---
 
 ## 1.5 Per-build wire deltas
 
-Two transitions are measured end to end. §1.5.0 is the current one, V3.3.0
-(b18) to V3.4.0 (b10). §1.5.1 to §1.5.8 record the earlier b10 to b18
-transition and stay as history.
+Three transitions are recorded. §1.5.0 is the current one, V3.4.0 (b10) to
+V3.5.0 (b16). §1.5.0.1 keeps the V3.3.0 (b18) to V3.4.0 (b10) delta, and
+§1.5.1 to §1.5.8 record the earlier b10 to b18 transition as history.
 
-### 1.5.0 V3.3.0 (b18) -> V3.4.0 (b10) wire delta
+### 1.5.0 V3.4.0 (b10) -> V3.5.0 (b16) wire delta
+
+The registry did not move. Top-level `NetPackage*` types are **194** in both
+builds (`il/netpackages-v3.4.0/INDEX.md:2`, `il/netpackages-v3.5.0/INDEX.md:2`)
+and the registered count is **190** in both (194 - 8 + 4, §1.6.1).
+`NetPackageManager` fills `knownPackageTypes` with every concrete `NetPackage`
+subclass through
+`ReflectionHelpers.FindTypesImplementingBase(..., false)`
+(`il/full-v3.5.0/_global/NetPackageManager.il.txt:5-20`), keys by `type.Name`
+(`il/full-v3.5.0/_global/NetPackageManager___c.il.txt:15-20`), pins
+`NetPackagePackageIds` at id 0 and numbers the dictionary enumeration from 1
+(`il/full-v3.5.0/_global/NetPackageManager.il.txt:62-109`); the manager and
+callback files are byte-identical to V3.4.0. Metadata order is unchanged: the
+type dump lists 244 matching `NetPackage` / `Audio.NetPackageAudio` entries in
+identical order in both builds. A reflection probe over each DLL returns 190
+ids; the V3.4.0 probe output equals the measured V3.4.0 table exactly, and the
+V3.5.0 probe output is byte-identical to the V3.4.0 probe output (both sha256
+`aa6d8e54deac3da0824433c77aab4c58c0119665e6590bcabc29115b82a02b22`). The
+V3.5.0 id table is therefore **inferred**, not wire-measured: the Steam client
+on this host is still V3.4.0 b10, so no V3.5.0 join was captured. The V3.4.0
+measured table in §1.6.1 still describes V3.5.0.
+
+The parity snapshots hold 191 package keys in each build, with an identical key
+set and zero keys added or removed; exactly one package changed its wire
+surface, `NetPackageAddRemoveBuff`
+([`v3.4.0-to-v3.5.0-20261221.md`](../../workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md) §7).
+
+| Change | ids | wire metadata |
+|---|---|---|
+| `NetPackageAddRemoveBuff` gained trailing `instigatorItemName:string` | 3 | `Both`, channel 0, uncompressed, reliable, post-auth, unchanged |
+| packages added | none | 0 |
+| packages removed | none | 0 |
+| every other body | unchanged | write/read parity identical |
+
+#### `NetPackageAddRemoveBuff` (id 3, body changed, trailing string)
+
+Body after the `u16` package id (V3.5.0, 7 fields):
+
+```text
+entityId : i32
+buffName : string
+duration : f32
+adding : bool
+instigatorId : i32
+instigatorPos : Vector3i (StreamUtils.Write / ReadVector3i)
+instigatorItemName : string   // V3.5.0, trailing
+```
+
+`read` (IL=29) ends with `ReadString()` into `instigatorItemName`
+(`il/full-v3.5.0/_global/NetPackageAddRemoveBuff.il.txt:55-58`,
+IL_0048-IL_004F); `write` (IL=36) writes it after `instigatorPos`
+(`il/full-v3.5.0/_global/NetPackageAddRemoveBuff.il.txt:89-96`,
+IL_004F-IL_0064), substituting `String.Empty` when the field is null (lines
+92-96). `Setup` takes the seventh `_instigatorItemName` parameter and stores it
+(lines 5, 24-26). The V3.4.0 body had six fields and stopped after
+`instigatorPos` (`il/full-v3.4.0/_global/NetPackageAddRemoveBuff.il.txt:3`,
+read lines 48-52, write lines 78-82).
+
+`instigatorItemName` is the item's internal name
+(`XMLData.Item.ItemData.Name`) of the item associated with the buff trigger,
+not a display name and not the buff name. `ProcessPackage` (IL=82) rebuilds and
+rebroadcasts the package including the field on the server
+(`il/full-v3.5.0/_global/NetPackageAddRemoveBuff.il.txt:106-136`); on the local
+entity, the add path converts an empty string to null and passes it to
+`EntityBuffs.AddBuff(... String)` (lines 160-170), while the remove path
+ignores it (lines 173-180).
+
+`EntityBuffs.AddBuff` stores the parameter into `BuffValue.InstigatorItemName`
+for a new buff and refreshes it on an existing buff
+(`il/full-v3.5.0/_global/EntityBuffs.il.txt:421`, `:558`); `BuffValue` declares
+the field (`il/full-v3.5.0/_global/BuffValue.il.txt:3`). On the network path
+`EntityBuffs.AddBuffNetwork` passes `_instigatorItemName` into
+`NetPackageAddRemoveBuff.Setup`
+(`il/full-v3.5.0/_global/EntityBuffs.il.txt:589-600`) and
+`RemoveBuffNetwork` passes `ldnull`
+(`il/full-v3.5.0/_global/EntityBuffs.il.txt:684-695`). The only non-null source
+call sites in the dump are the two `MinEventActionAddBuff.Execute` branches,
+which read `_params.ItemValue`
+(`il/full-v3.5.0/_global/MinEventActionAddBuff.il.txt:32`) and pass
+`itemValue.ItemClass.ItemData.Name` (`:197-198`, `:222-223`); all other
+`EntityBuffs.AddBuff` call sites pass `ldnull`. That is the observed source
+set, not a claim that every buff can carry an item name. `EntityPlayer.Kill`
+falls back to `BuffValue.InstigatorItemName` for
+`PlayerDeathEventData.CauseOfDeathItemId` when the damage source has no item
+class (`il/full-v3.5.0/_global/EntityPlayer.il.txt:3102-3125`). The string is
+not written by `BuffValue.Write`
+(`il/full-v3.5.0/_global/BuffValue.il.txt:350-379`), so it is not part of the
+`NetPackageEntityStatsBuff` buff blob; only this package carries it.
+
+Compatibility. The trailing string is a wire-layout break.
+`NetConnectionSimple` reads packages sequentially from one stream, records the
+declared content length, parses the package, then requires consumed size to
+equal that length; a mismatch throws `InvalidDataException` and the catch
+disconnects the peer
+(`il/full-v3.5.0/_global/NetConnectionSimple.il.txt:673-721`, `:833-863`). A
+V3.5.0 reader handed a V3.4.0 body has no final string, so `ReadString`
+consumes following stream bytes or hits end of stream; a V3.4.0 reader handed a
+V3.5.0 body stops after six fields and leaves the string bytes unconsumed. Both
+fail the length check and disconnect. Cross-build peers are already rejected
+before that: `NetPackagePackageIds` writes `Constants.cVersionInformation` as
+its compat version
+(`il/full-v3.5.0/_global/NetPackagePackageIds.il.txt:129-131`), the client
+requires `EqualsMinor` and disconnects on mismatch
+(`il/full-v3.5.0/_global/NetPackagePackageIds.il.txt:189-212`), and
+`VersionAuthorizer` compares `LongStringNoBuild` with the client's
+`compatibilityVersion` case-insensitively and kicks on mismatch
+(`il/full-v3.5.0/_global/VersionAuthorizer.il.txt:17-36`). A V3.4.0 peer cannot
+join a V3.5.0 server; a mixed pair that bypassed auth would desynchronize on
+the first `NetPackageAddRemoveBuff`.
+
+### 1.5.0.1 V3.3.0 (b18) -> V3.4.0 (b10) wire delta (history)
 
 The V3.4.0 registry holds **190** ids (0..189), measured from a live join
 (§1.6.1). Two packages were added, none removed, and no package's `read` or
@@ -478,10 +591,10 @@ old `LockRequest` 97 / `LockResponse` 98 slots shifted out), `PlayerEquipment`
 `SignDelete` 148 (new). The b18 live value is 3 higher than the inferred one for
 every package in this section, because three nested subclasses enter the fill
 order before the alphabetically inferred slots (§1.6.2). At V3.4.0 every one of
-these ids moves +2 from b18 (§1.5.0, §1.6.1): `ItemActionEffects` 92,
+these ids moves +2 from b18 (§1.5.0.1, §1.6.1): `ItemActionEffects` 92,
 `LockTarget` 98, `PlayerEquipment` 114, `PlayerInventory` 116,
 `SignDataRequest` 147, `SignDataResponse` 148, `SingleSignData` 149,
-`SignDelete` 150. The earlier piecewise
+`SignDelete` 150; all of these ids are unchanged at V3.5.0 (§1.5.0). The earlier piecewise
 b10 -> b18 arithmetic (ids 0..85 unchanged, b10 88 -> -2, b10 91..96 -> -4,
 b10 99..148 -> -5, b10 149..186 -> -3) is superseded: it was derived from the
 same wrong order. The b18 column was what the b18 wire carried (§1.6.2); at
@@ -493,13 +606,16 @@ construction.
 ## 1.6 Measured id maps (live joins)
 
 Package ids are assigned at startup and never stored, so each build's map has to
-be measured. §1.6.1 is the current map, taken from the id-0 payload of a real
-V3.4.0 join; §1.6.2 keeps the b18 map as history. Registration order and
-observed traffic are marked separately in both tables: every name in a table is
-one the server advertised and the client adopted, while the `wire` column marks
-only the ids that join actually carried.
+be measured. §1.6.1 is the measured V3.4.0 map, taken from the id-0 payload of
+a real V3.4.0 join; it still describes V3.5.0 because the registry, registration
+walk and metadata order are unchanged and a reflection probe reproduces the
+measured table exactly. The V3.5.0 map is inferred, not wire-measured: the
+Steam client remains V3.4.0 b10. §1.6.2 keeps the b18 map as history.
+Registration order and observed traffic are marked separately in both tables:
+every name in a table is one the server advertised and the client adopted,
+while the `wire` column marks only the ids that join actually carried.
 
-### 1.6.1 V3.4.0 b10 measured id map (190 ids, 2026-11-05)
+### 1.6.1 V3.4.0 b10 measured id map (190 ids, 2026-11-05; unchanged at V3.5.0, inferred)
 
 A stock V3.4.0 b10 client (Windows build under Proton, EAC off, `Local`
 platform) joined a stock V3.4.0 b10 dedicated server over loopback once. The
@@ -509,6 +625,13 @@ share the version tuple while their build ids differ (`26310339` server,
 **190** names in id order; that list, not metadata order, is the V3.4.0 wire
 table, and the client adopts it. Machine-readable copy with `observed_on_wire`
 per id: [`netpackage-ids-v3.4.0.json`](../../workspace/outputs/wire/netpackage-ids-v3.4.0.json).
+
+V3.5.0 b16 was not joined: the Steam client on this host is still V3.4.0 b10.
+The V3.5.0 registry has 194 top-level `NetPackage*` types and 190 registered
+ids, metadata order identical to V3.4.0, and the reflection probe output is
+byte-identical to the V3.4.0 probe output (§1.5.0). This table therefore still
+describes V3.5.0 as an inference rather than a wire measurement; the `wire`
+column remains the V3.4.0 join's traffic and is not a V3.5.0 observation.
 
 The capture is 4,069 packets, 158 game envelopes (127 S2C, 31 C2S), 79
 compressed, 0 encrypted and 0 unparsed. It rides **server port + 2**, the same
@@ -566,7 +689,7 @@ adopted by the client), while 50 of the 190 ids were carried by this join. The
 other 140 were not exercised, which is not a claim that they are absent from a
 V3.4.0 server. Ids 45 and 46 are registered but were never sent, because a join
 does not run the `drone_commands_unstuck` dialog action; their ids and names
-rest on the id-0 payload and their bodies on IL (§1.5.0).
+rest on the id-0 payload and their bodies on IL (§1.5.0.1).
 
 | id | package | wire |
 |---:|---|---|
@@ -2268,6 +2391,34 @@ data : dataLen bytes     // EntityBuffs.Write / Read blob
 `Setup` can serialize live buffs if data null. `ProcessPackage` (**IL=76**):
 pooled stream -> `EntityBuffs.Read`; on **server** rebroadcast Setup (`_range` **192**).
 
+#### `NetPackageAddRemoveBuff` (id 3, V3.5.0 layout)
+
+```text
+entityId : i32
+buffName : string
+duration : f32
+adding : bool
+instigatorId : i32
+instigatorPos : Vector3i (StreamUtils.Write / ReadVector3i)
+instigatorItemName : string   // V3.5.0, trailing; null writes as String.Empty
+```
+
+Full delta, writer/consumer evidence and the mixed-build disconnect are in
+§1.5.0. `read` (IL=29) and `write` (IL=36) add the trailing `ReadString` /
+`Write` after `instigatorPos`
+(`il/full-v3.5.0/_global/NetPackageAddRemoveBuff.il.txt:55-58`, `:89-96`).
+`ProcessPackage` (IL=82) rebroadcasts the field on the server and converts an
+empty string to null on the add path before `EntityBuffs.AddBuff` (lines
+106-136, 160-170); the remove path ignores it (lines 173-180). The string is
+stored in `BuffValue.InstigatorItemName` and is carried only by this package;
+`BuffValue.Write` does not serialize it
+(`il/full-v3.5.0/_global/BuffValue.il.txt:350-379`). It names the internal item
+name (`XMLData.Item.ItemData.Name`) of the buff trigger's item, is set only by
+`MinEventActionAddBuff` (`il/full-v3.5.0/_global/MinEventActionAddBuff.il.txt:197-198`,
+`:222-223`), and supplies `PlayerDeathEventData.CauseOfDeathItemId` when
+`EntityPlayer.Kill` has no item class on the damage source
+(`il/full-v3.5.0/_global/EntityPlayer.il.txt:3102-3125`).
+
 #### `NetPackagePlayerStats` (extends EntityTargeted)
 
 ```text
@@ -3053,7 +3204,8 @@ customReason    : string
 | Encryption cipher/KDF | handshake bodies decoded; crypto primitives native (residual) |
 | Quest/Party process | re-pinned 2026-08-07 (§6.17-6.18); Twitch still low priority |
 | `NetPackageDynamicMesh` | Process re-pinned (mesh ack IL=24). `NetPackagePOIAround` (removed V3.2.0; its Process IL=156 prefab dict fill is replaced by `NetPackagePOIMetadataRequest/Response`) |
-| `NetPackageDroneRecovery` pair (45, 46) | ids and names measured from the id-0 payload, bodies and process paths IL-derived (§1.5.0); neither was observed as envelope traffic in the V3.4.0 join. Whether the Response is a broadcast or is addressed to the requester is unresolved: one captured client cannot distinguish them |
+| `NetPackageDroneRecovery` pair (45, 46) | ids and names measured from the id-0 payload, bodies and process paths IL-derived (§1.5.0.1); neither was observed as envelope traffic in the V3.4.0 join. Whether the Response is a broadcast or is addressed to the requester is unresolved: one captured client cannot distinguish them |
+| V3.5.0 registered-id map | inferred from the unchanged registration walk, identical metadata order and a reflection probe that reproduces the V3.4.0 measured table exactly; not wire-measured because the Steam client is still V3.4.0 b10 (§1.5.0, §1.6.1) |
 | Per-flag conditional framing on every package | **closed 2026-08-10** in §6.23 (all 37 conditional-heavy write bodies verified from IL; always-present vs conditional distinguished) |
 
 ---
@@ -3123,6 +3275,7 @@ cannot wedge or visibly alter the b9 client.
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16 retarget. Registry unchanged: 194 top-level `NetPackage*`, 190 registered ids, metadata order identical; the V3.5.0 id table is inferred (a reflection probe reproduces the V3.4.0 measured table; the Steam client is still b10), and the V3.4.0 measured table stays as §1.6.1. One wire change: `NetPackageAddRemoveBuff` gains trailing `instigatorItemName:string` (write/read, `BuffValue.InstigatorItemName`, `MinEventActionAddBuff` writer, `EntityPlayer.Kill` `CauseOfDeathItemId`), a layout break that disconnects mixed builds. Direction tally, pre-auth set, channel-1 set and compressed set unchanged. §1.5.0 is the new delta; the b18 to b10 delta moves to §1.5.0.1.
 - **2026-11-05:** V3.4.0 b10 retarget. Id map re-measured from a live join: **190** ids, `NetPackageDroneRecoveryRequest` 45 and `NetPackageDroneRecoveryResponse` 46 added, every id above 46 shifted +2, `NetPackageLight` 185 -> 187. No `read`/`write` byte layout changed; `NetPackageSetBlock::ProcessPackage` and the `ItemValue` helper changed body only. Direction tally 66/32/7/89 of 194; pre-auth set, channel-1 set and compressed set unchanged. b18 table kept as §1.6.2.
 - **2026-08-28:** V3.2.0 wire diff: NetPackageDamageEntity packed `flags:u32` bitfield (10 bools folded, bit 10 TrapKillXP new, `bIsDamageTransfer` dropped) + `KillXPScale:f32` (write IL=144); NetPackagePOIAround removed -> NetPackagePOIMetadataRequest/Response (+ PrefabInstance.POIMetadata record); NetPackageConfirmSpawnEntity added (i64 + Guid, S2C); EntityCreationData requestedBy/requestKey tail (read gated >= 37); compress set POIAround -> POIMetadataResponse (still 8).
 - **2026-08-22:** NetPackageQuestObjectiveUpdate mirror semantics pinned:

@@ -1890,6 +1890,24 @@ itself carries no world data; the generated world is entirely the §5 artifacts.
 - **Content (data, not loop IL):** `rwgmixer.xml` semantics, stamp assets under
   the RWG stamps search path, prefab XML including volumes/markers,
   localization strings used in progress messages.
+- **Runtime chunk decoration NRE (V3.5.0 b16 known issue):** TFP lists a
+  possible NRE while generating chunk decorations on new games. The V3.4.0 b10
+  to V3.5.0 b16 body diff shows no change to RWG generation or to the runtime
+  decoration control flow: `ChunkProviderGenerateWorld.tryToDecorate` (IL=16,
+  `il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:601`), `decorate`
+  (IL=122, `:619`), `updateDecosAllowedForChunk` (IL=306, `:743`),
+  `updateDecorationsWherePossible` (IL=42, `:1057`) and
+  `OnChunkSyncedAndDecorated` (IL=4, `:551`) have the same control flow, and
+  `GenerateSingleChunk` still sets `NeedsDecoration` and
+  `NeedsLightCalculation` under `bDecorationsEnabled` (`:388-549`). The only
+  decoration-related body changes are error-log rewrites in
+  `WorldDecoratorBlocksFromBiome.DecorateChunkOverlapping` (IL=232,
+  `il/full-v3.5.0/_global/WorldDecoratorBlocksFromBiome.il.txt:247-253`) and
+  `DecoObject.CreateGameObjectCallback` (IL=99,
+  `il/full-v3.5.0/_global/DecoObject.il.txt:108-113`). No guard was added; the
+  issue remains in the shipped server DLL and the throw site is data-triggered
+  or in an unchanged helper. See
+  [`chunk-providers.md`](../world/chunk-providers.md) §3.3.
 
 ---
 
@@ -2185,6 +2203,15 @@ order (row 0 = +Z).
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** no RWG generation body change; the
+  runtime chunk-decoration known issue has no matching code change in the
+  decoration control-flow bodies (`tryToDecorate` IL=16, `decorate` IL=122,
+  `updateDecosAllowedForChunk` IL=306, `updateDecorationsWherePossible` IL=42;
+  `il/full-v3.5.0/_global/ChunkProviderGenerateWorld.il.txt:551-1099`). Only
+  decoration error logging moved (`il/full-v3.5.0/_global/WorldDecoratorBlocksFromBiome.il.txt:247-253`,
+  `il/full-v3.5.0/_global/DecoObject.il.txt:108-113`). Recorded as a known
+  issue in §8; runtime decoration details are in
+  [chunk-providers.md](../world/chunk-providers.md) §3.3.
 - **2026-11-13 (seed, unverified):** `WorldBuilder.Init` sets `Seed = WorldSeedName.GetHashCode() + WorldSize` and calls `Rand.SetSeed` (IL-cited), and `Rand.PeekSample` computes the next sample without advancing. A live run's first stage sample is not in the first 200,000 draws of the name-hash seeds under Mono, so the derivation is not reconciled yet; the page records the three candidates and the next read instead of asserting one.
 - **2026-11-13 (generator):** `Rand` wraps `GameRandom`, which is .NET's `System.Random` (MBIG 2147483647, MSEED 161803398, a 56-entry `SeedArray`, `InternalSetSeed` IL=118). The seeded framework algorithm is stable, so a port can reproduce the world's draws exactly by implementing it; a port on its own generator matches the shares and structure but not the per-tile placement, which is what a 55-percent tile agreement with equal biome shares looked like.
 - **2026-11-13 (correction):** `BiomeTypeData`'s ctor computes `TileCount = FloorToInt(percent * totalTiles)` with a floor of 1 for a positive share, and the round-robin after the sort hands out the remainder; the earlier reading that every entry starts with `TileCount = totalTiles` and that the round-robin cannot run was wrong. A port that stored the total per entry generated an almost flat biome map (16.8/20.8/20.8/20.7/20.8 percent against the weights' 13/18/22/23/24), which is what exposed the misreading.

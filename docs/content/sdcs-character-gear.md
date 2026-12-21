@@ -758,7 +758,7 @@ GameObject under every non-`Origin` child, used by `EModelSDCS::SetVisible` (IL=
 
 ---
 
-## 9. Gear variants and cosmetic sets (V3.4.0)
+## 9. Gear variants and cosmetic sets (V3.4.0, V3.5.0 delta)
 
 A gear mesh often needs a different cut depending on which *body* mesh it sits
 over (e.g. a jacket over a bulky torso vs a bare one). V3.4.0 replaces the b18
@@ -851,13 +851,16 @@ or any `NetPackage*`.
 female feet 335/71/3). The male path list includes the two newest sets,
 `gearMaleScarletScoundrelPrefab` and `gearMaleRedRidingRoguePrefab`.
 
-The b18 type family is still compiled and its asset still ships:
-`GearVariantMatrixSO` / `SexGearTables` / `StringTable2D` (dense per-part
-matrices whose empty cells mean "no suffix") plus
-`gearvariantmatrix.asset.bundle`. No IL call site reaches it now; only the stale
-warning string in `CharacterConstructUtils` still names it, and the asset
-predates the two newest sets. This is a code-and-data migration from the dense
-matrix to the sparse table, with the old type left dead.
+The b18 type family is still compiled (`GearVariantMatrixSO` /
+`SexGearTables` / `StringTable2D`, dense per-part matrices whose empty cells
+mean "no suffix"; the types remain in `il/surface-v3.5.0/surface-types.md`),
+but the V3.5.0 install tree removes `gearvariantmatrix.asset.bundle` (the tree
+delta also removes `player/female/gear/common.bundle` and adds
+`automatic_assets_dlc/watcher02cosmetic.bundle`). No IL call site reaches it
+now; only the stale warning string in `CharacterConstructUtils` still names
+it, and the asset predates the two newest V3.4.0 sets. This is a code-and-data
+migration from the dense matrix to the sparse table, with the old type left
+dead.
 
 ### 9.2 Cosmetic sets: the `Equipment` id map (server state)
 
@@ -871,9 +874,11 @@ matrix to the sparse table, with the old type left dead.
 `RegisterCosmeticMappings` (IL=94) calls `Equipment.AddCosmeticMapping(id,
 itemName)` for each generated pair.
 
-`CosmeticSets` is a static table (cctor IL=184) of nine
-tuples: entitlement set, addressable prefix, and `(item name, cosmetic id)`.
-The shipped map:
+`CosmeticSets` is a static table of tuples: entitlement set, addressable
+prefix, and `(item name, cosmetic id)`. It has nine tuples in V3.4.0
+(cctor IL=184) and thirteen in V3.5.0 (cctor IL=312, `il/full-v3.5.0/_global/CosmeticSets.il.txt`);
+`EntitlementSetEnum` gains `NaughtyList`=49, `MolassesMarauder`=50,
+`CreepyTheSnowman`=53 and `Watcher02`=55. The V3.5.0 map:
 
 | Set | `EntitlementSetEnum` | Cosmetic ids |
 |---|---:|---|
@@ -883,9 +888,13 @@ The shipped map:
 | Working Stiffs Store | 42 | 1012 (hat), 1013 (outfit) |
 | Pop N Pills Store | 44 | 1015 (hat), 1016 (outfit) |
 | Shotgun Messiah Store | 45 | 1014 (hat), 1017 (outfit) |
+| Naughty List | 49 | 1030-1033 |
+| Molasses Marauder | 50 | 1034-1037, 1046 (`02` helmet), 1047 (`03` helmet) |
+| Creepy the Snowman | 53 | 1057-1061 (including `02` helmet) |
+| Watcher02 | 55 | 1048 |
 
 The server side is `Equipment.SetupCosmeticMapping` (IL=465,
-`il/full-v3.4.0/_global/Equipment.il.txt`). It clears
+`il/full-v3.5.0/_global/Equipment.il.txt`). It clears
 `CosmeticMappingIDString` / `CosmeticMappingStringID`, writes the hardcoded
 small-id table, and ends with `CosmeticSetRegistrar::RegisterCosmeticMappings()`
 (`:2892`). Its only caller is the `items.xml` loader
@@ -898,9 +907,10 @@ so a dedicated server builds the map at startup: the 18 generated ids are live
 Against b18 the map moved in place of the record format: ten item names leave
 the hardcoded small-id table (six store/twitch items at ids 97, 98, 103, 104,
 105 and 106, and the four Wraith items at 159-162) and come back from
-`CosmeticSets` in the 1000 range. The hardcoded table shrinks from 163 to 153
-entries; with the 18 generated entries the runtime map grows from 163 to 171
-(eight of the 1000-range ids are new). `Equipment.Write` (IL=63) still writes
+`CosmeticSets` in the 1000 range. The hardcoded table shrank from 163 to 153
+entries at V3.4.0 and stays 153 at V3.5.0; with the 18 generated V3.4.0
+entries the runtime map grew from 163 to 171, and the 16 V3.5.0 entries grow
+it to 187. `Equipment.Write` (IL=63) still writes
 version 6 with the same layout, so the ids travel inside the equipment blob in
 `PlayerDataFile` and `NetPackagePlayerEquipment` without a record change.
 
@@ -914,9 +924,16 @@ the dictionary directly. A b18 server therefore throws inside `ReadInto` on a
 reads b18 records, and b18 does not read the new ids.
 
 The addressable half is not wired. `RegisterAddressablePrefixes` has zero call
-sites and no custom attribute, and `EntitlementAddressablesMaps` hardcodes 31
-prefix entries that do not include the nine set prefixes. Inferred: prefix-based
-entitlement lookup for these sets has no entry in this build.
+sites and no custom attribute, and `EntitlementAddressablesMaps` hardcodes 34
+prefix entries at V3.5.0 (31 at V3.4.0; cctor IL 160 -> 175), replacing
+`DLC/ChristmasCosmetics` with
+`DLC/ChristmasCosmetics/{ElfHat,ReindeerHat,SnowmanHat,TreeHat}` and keeping
+the 13 `TwitchDrops/...` prefixes. None of the V3.5.0 set prefixes
+(`dlc/christmascosmetics/creepythesnowman`,
+`dlc/christmascosmetics/molassesmarauder`,
+`dlc/christmascosmetics/naughtylist`, `dlc/watcher02cosmetic`) has an entry.
+Inferred: prefix-based entitlement lookup for these sets has no entry in this
+build.
 
 **Data rows.** The eight new SDCS cosmetic armor items are
 `armorScarletScoundrel{Helmet,Outfit,Gloves,Boots}` and
@@ -930,6 +947,52 @@ in the shipped Addressables tree (`find` for `*cosmetic*set*` is empty), which
 matches `CosmeticSet` being authoring input for the generated table. The server
 does not validate entitlement ownership when it applies an equipment blob; it
 only resolves ids. Cosmetic slots are cosmetic-only state.
+
+**V3.5.0 data rows.** `items.xml` gains 16 SDCS cosmetic armor items at
+`items.xml:18045`-`:18317` and `:18623`-`:18639`, all
+`Extends="armorDLCMaster"` and `CreativeMode="None"`:
+
+- `armorNaughtyList{Helmet,Outfit,Gloves,Boots}` (`items.xml:18045`, `:18064`,
+  `:18081`, `:18098`), `ArmorGroup` `groupNaughtyList`, prefabs under
+  `@:DLC/ChristmasCosmetics/NaughtyList/...`.
+- `armorMolassesMarauder{Helmet,Outfit,Gloves,Boots}` (`:18116`, `:18136`,
+  `:18153`, `:18170`), `armorMolassesMarauder02Helmet` (`:18187`) and
+  `armorMolassesMarauder03Helmet` (`:18207`), `ArmorGroup`
+  `groupMolassesMarauder`, prefabs under
+  `@:DLC/ChristmasCosmetics/MolassesMarauder/...`.
+- `armorCreepyTheSnowman{Helmet,Outfit,Gloves,Boots}` (`:18228`, `:18248`,
+  `:18265`, `:18282`) and `armorCreepyTheSnowman02Helmet` (`:18299`),
+  `ArmorGroup` `groupCreepyTheSnowman`, prefabs under
+  `@:DLC/ChristmasCosmetics/CreepyTheSnowman/...`.
+- `armorWatcher02Helmet` (`:18623`), `ArmorGroup` `groupWatcher`, prefab under
+  `@:DLC/Watcher02Cosmetic/...`, distinct from the Twitch item
+  `armorWatcherHelmet` (`@:TwitchDrops/Watcher/...`).
+
+`recipes.xml`, `loot.xml`, `traders.xml` and `spawning.xml` are byte-identical,
+so entitlement only. The install adds 16 item icons for these rows and one DLC
+bundle (`Data/Addressables/Standalone/automatic_assets_dlc/watcher02cosmetic.bundle`),
+and `Localization.csv` adds 26 rows: 16 item names, three UI set rows and seven
+keys without item rows. Full item table:
+[items.md](../gameplay/items.md) §V3.5.0 item data rows.
+
+**Twitch Drops (V3.5.0).** The drop items pre-existed in both builds under the
+`Twitch_Drops` block at `items.xml:18559`: `armorPimpHatBlueHelmet` (`:18562`),
+`armorPimpHatPurpleHelmet` (`:18582`), `armorWatcherOutfit` (`:18642`),
+`armorMoPowerHelmet` (`:18730`) and `armorMoPowerOutfit` (`:18748`). Their
+`TwitchDrops/...` prefabs, the 13 `EntitlementAddressablesMaps` Twitch
+prefixes, `EntitlementSetEnum` Twitch values 20-32 and the `CosmeticSets`
+Twitch entries (ids 1012-1017) are unchanged between builds; no `Data/Config`
+file carries a grant list. V3.5.0 adds the `Platform.Kraken` account and
+entitlement backend: managed assemblies `BhvrKraken.dll` and
+`BhvrKrakenHttpClient.dll`, `EPlatformIdentifier.Kraken = 8`, and
+`backendplatform=Kraken` in `platform.cfg`. The dedicated server does not load
+the platform implementation: `Platform.Kraken.Factory.CreateInstances` returns
+immediately on `GameManager.get_IsDedicatedServer()`
+(`il/full-v3.5.0/Platform.Kraken/Factory.il.txt`, IL=10). It still loads the
+items and `Equipment.SetupCosmeticMapping` map and resolves ids from
+equipment blobs without validating ownership. The grant itself is an external
+account/entitlement operation; see
+[twitch-integration.md](../social/twitch-integration.md) §3.
 
 ---
 
@@ -1128,6 +1191,15 @@ bound `1..4` is likewise a literal range check, not derived from `SDCSDataUtils`
 
 ## Changelog
 
+- **2026-12-21:** V3.5.0 b16: `CosmeticSets` cctor IL 184 -> 312, nine -> thirteen
+  tuples with four new sets (NaughtyList 49, MolassesMarauder 50,
+  CreepyTheSnowman 53, Watcher02 55) and 16 new SDCS item rows at
+  `items.xml:18045`-`:18317`/`:18623`-`:18639`; runtime cosmetic map 171 -> 187.
+  `EntitlementAddressablesMaps` cctor IL 160 -> 175 and 31 -> 34 prefixes
+  (single Christmas prefix split into four hat prefixes). Twitch Drop items and
+  entitlement sets unchanged; grant moves to the client-only `Platform.Kraken`
+  backend (dedicated skips it in `Factory.CreateInstances`). Dead
+  `gearvariantmatrix.asset.bundle` removed; `watcher02cosmetic.bundle` added.
 - **2026-11-05:** V3.4.0 b10: §9 rewritten. The live gear-fit family is
   `GearFitMatrixSO` / `GenderFitTables` / `PartFitTable` / `GearFitEntry` /
   `BodyFit` / `GearFitNaming`, asset `GearFitMatrix.asset`; `GearVariantMatrixSO`

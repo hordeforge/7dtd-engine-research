@@ -254,9 +254,11 @@ fuel use per (**51**, scaled by `VehicleFuelUsageModifier`), motor torque
 (**53**) and max velocity (**52**).
 
 **`Vehicle` config-class leaves (all IL-verified):**
-`SetupProperties()` (IL=17) resolves the vehicle's `Properties` from the
+`SetupProperties()` (IL=14) resolves the vehicle's `Properties` from the
 static `PropertyMap` by `vehicleName`, erroring `Vehicle properties for
-'{0}' not found!` on a miss. `CreateParts()` (IL=86) runs
+'{0}' not found!` on a miss (`il/full-v3.5.0/_global/Vehicle.il.txt:626-640`;
+the V3.5.0 b16 body only rewrites that error to string concatenation plus
+`Log.Error`). `CreateParts()` (IL=86) runs
 `ParseGeneralProperties` then walks the `Properties.Classes`: each class's
 `class` attribute resolves through `GetTypeWithPrefix("VP", name)` +
 `Activator.CreateInstance` into a `VehiclePart`, which gets
@@ -303,15 +305,84 @@ wheel sets `WheelCollider.motorTorque` / `brakeTorque` scaled by the wheel's
 `motorTorqueScale` / `brakeTorqueScale`, plus the forward / sideways
 `WheelFrictionCurve.stiffness` from `forwardStiffnessBase * frictionPercent`
 and `sideStiffnessBase * friction`.
-`UseHorn(player)` (IL=61 on V3.2.0, was 40) plays the `GetHornSoundName()`
-one-shot when set, then on a **1 s cooldown** (`lastHonkEventTime`): if
-`HornActivation` (`TraderDoorController` ref, set while inside a door trigger)
-is live, calls `HornActivation.Activate()` (opens the trader door), then fires
-the `onHonkEvent` game event at the vehicle position.
+`UseHorn(player)` (IL=65 on V3.5.0 b16; was 61 on V3.4.0 b10 and V3.2.0 b9)
+plays the `GetHornSoundName()` one-shot when set, then on a **1 s cooldown**
+(`lastHonkEventTime`): calls `UpdateHornActivation(player)` and, when the
+resulting `HornActivation` (`TraderDoorController`) is live, calls
+`HornActivation.Activate(player)` (which opens the trader door only when
+`CanActivate(player)` passes), then fires the `onHonkEvent` game event at the
+vehicle position (`il/full-v3.5.0/_global/EntityVehicle.il.txt:5724-5789`, calls
+`:5751`, `:5760`).
 `GetHornEventName()` (IL=3, **V3.2.0 new**) is `onHonkEvent` (the
 `PropOnHonkEvent` property parsed in `SetupDevices`); the door opening itself
-is the `HornActivation.Activate()` call (see [tile-entities-power.md](../gameplay/tile-entities-power.md) §
-TEFeatureDoor honk-open).
+is the `HornActivation.Activate(player)` call (see
+[tile-entities-power.md](../gameplay/tile-entities-power.md) § TEFeatureDoor
+honk-open).
+
+**V3.5.0 b16 horn trigger model (client path):**
+`EntityVehicle` has a per-vehicle `Dictionary<TraderDoorController,int>
+hornTriggerCounts` allocated in `.ctor`
+(`il/full-v3.5.0/_global/EntityVehicle.il.txt:9503-9533`) and a static
+`List<TraderDoorController> hornTriggersToRemove` initialized in `.cctor`
+(`:9535-9553`; fields `:3`). `TraderDoorController.OnTriggerEnter` adds the
+vehicle to `vehiclesInside` and calls `HornTriggerEnter`
+(`il/full-v3.5.0/_global/TraderDoorController.il.txt:148-169`, call `:168`);
+`HornTriggerEnter` increments the count for that controller and recomputes
+activation (`il/full-v3.5.0/_global/EntityVehicle.il.txt:5791-5807`).
+`HornTriggerExit` decrements the count, removes the entry at zero and returns
+true only when the count reaches zero (`:5809-5840`); `OnTriggerExit` removes
+the vehicle from `vehiclesInside` only on that true return
+(`il/full-v3.5.0/_global/TraderDoorController.il.txt:171-189`, call `:182`).
+`HornTriggerRemove` removes a controller unconditionally (`:5842-5850`). This
+per-controller refcount keeps multi-part vehicles and overlapping trigger exits
+from clearing each other's state.
+
+`UpdateHornActivation(EntityPlayer)` (IL=78) scans `hornTriggerCounts`, queues
+destroyed controllers through `hornTriggersToRemove`, computes squared distance
+from the vehicle transform, keeps the nearest controller whose
+`CanActivate(driver)` is true, and writes it to `HornActivation`
+(`il/full-v3.5.0/_global/EntityVehicle.il.txt:5869-5947`, distance `:5903`,
+`CanActivate` call `:5910`, store `:5946`). The no-argument overload resolves
+the driver from `AttachedMainEntity` (`:5861-5867`). `UseHorn` calls
+`UpdateHornActivation(player)` immediately before checking `HornActivation`
+(`:5751`, `:5760`). `TraderDoorController.CanActivate(player)` (IL=10) checks
+the owned door's `TEFeatureDoor.CanHonkOpen(player)` (IL=28)
+(`il/full-v3.5.0/_global/TraderDoorController.il.txt:247-257`;
+`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:639-667`), so permission is
+evaluated per driver at honk time rather than precomputed when the block entity
+is loaded. `Activate(EntityPlayer)` (IL=8) calls `CanActivate` then
+`Activate()` (IL=23), which checks the door lock and toggles
+`SetOpen(isOpen == false, true)` (`TraderDoorController.il:259-292`).
+
+Cleanup: `ClearHornTriggers()` clears `hornTriggerCounts` and nulls
+`HornActivation` (`il/full-v3.5.0/_global/EntityVehicle.il.txt:5852-5859`), and
+`EntityVehicle.OnEntityUnload` calls it before base unload (`:9406-9430`, call
+`:9427`). `TraderDoorController` keys its static `ControllerDictionary` by
+`Transform` (`il/full-v3.5.0/_global/TraderDoorController.il.txt:3-20`);
+`RemoveTraderDoorController(Transform)` (IL=28) removes the entry, calls
+`ReleaseHornActivation()`, nulls `doorTransform` and destroys the component
+(`:34-62`); `ReleaseHornActivation` (IL=27) calls `HornTriggerRemove` on every
+vehicle in `vehiclesInside` (`:119-146`). `World.UnloadWorld` (IL=63) calls
+`TraderDoorController.OnWorldUnloaded()` after clearing the chunk cache
+(`il/full-v3.5.0/_global/World.il.txt:356-419`, call `:384`), which destroys
+controllers and clears the map (`TraderDoorController.il:64-92`).
+`Chunk.poolBlockEntityTransform` (IL=35) calls
+`RemoveTraderDoorController(transform)` before returning the transform to the
+pool (`il/full-v3.5.0/_global/Chunk.il.txt:9304-9339`, call `:9318`), and
+`TEFeatureDoor.SetBlockEntityData` / `OnUnload` / `OnRemove` / `OnDestroy`
+register and remove the controller (`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:424-524`,
+`:616-637`; see [tile-entities-power.md](../gameplay/tile-entities-power.md)
+§ TEFeatureDoor honk-open).
+
+This is a client gameplay path: `UseHorn(EntityPlayerLocal)` and the Unity
+trigger callbacks run where a local player drives the horn. On a dedicated
+server there is no local player horn use, so nearest-controller selection is
+client-side; the server-side reach is limited to the shared cleanup calls in
+`World.UnloadWorld`, `EntityVehicle.OnEntityUnload` and
+`Chunk.poolBlockEntityTransform`, plus any block entity lifecycle handling.
+Whether a dedicated server ever creates a `TraderDoorController` depends on
+`BlockEntityData.bHasTransform` being true server-side, which is not decoded
+here.
 `ToggleHeadlight()` (IL=7) flips `IsHeadlightOn`; `HasHeadlight()` (IL=19) is
 a `VPHeadlight` part with a transform or `modInstalled`;
 `AddMaxFuel()` (IL=7) tops the tank up (`vehicle.AddFuel(GetMaxFuelLevel())`);
@@ -1258,14 +1329,24 @@ target and damage on the server. The robotic sledge reuses this via
 | `NetPackageTurretSync` | server -> client | `id`, `targetEntityId`, `isOn`, `itemValue` (drives client aim + laser) |
 | `NetPackageVehicleDataSync` | driver <-> peers | vehicle transform / remote-data sync (feeds `incomingRemoteData`) |
 
-**`NetPackageVehicleDataSync.ProcessPackage` (IL=113):**
+**`NetPackageVehicleDataSync.ProcessPackage` (IL=108):**
 `ValidEntityIdForSender(senderId)`; resolve `EntityVehicle`; lock pooled stream;
 `ReadSyncData(reader, syncFlags, senderId)`. If server:
 `GetSyncFlagsReplicated(syncFlags)`; when non-zero, rebroadcast `Setup(vehicle,
 senderId, flags)` via `SendPackage` exclude sender, bulk **192**.
 `EntityVehicle.GetSyncFlagsReplicated(flags)` (IL=5) is `flags & 49159`
 (0xC007: bits 0-2 and 14-15) - the subset of vehicle-data-sync flags the
-server echoes to the other peers.
+server echoes to the other peers. V3.5.0 b16 changes only the catch path here:
+it logs `Log.Exception(ex, String.Format("Error syncing data for entity {0};
+Sender id = {1}", ...), "Engine.Net", (SdtdErrorCodes)400004)`
+(`il/full-v3.5.0/_global/NetPackageVehicleDataSync.il.txt:167-176`); packet
+layout and validation are unchanged. The same b16 log migration touches
+`VehicleManager.Update` (IL=287, load-failed error at
+`il/full-v3.5.0/_global/VehicleManager.il.txt:340-350`) and
+`Vehicle.SetupProperties` (IL=14, missing-properties error at
+`il/full-v3.5.0/_global/Vehicle.il.txt:634-639`), with no state or behavior
+change. No separate log-taxonomy document exists; the owning sections record
+the formats.
 | `NetPackageVehiclePositions` | server -> client | bulk `(id, pos)` list refreshing vehicle map markers |
 | `NetPackageDroneDataSync` | server -> client | drone owner / order / state / storage sync fields |
 | `NetPackageEntityWaypointList` | server -> client | per-player vehicle (`eWayPointListType 0`) or drone (`1`) marker list |
@@ -1426,6 +1507,21 @@ no `RootMotion`, else builds the normal avatar controller and calls
 
 ## Changelog
 
+- **2026-12-21 (V3.5.0 b16 retarget):** horn trigger model reworked:
+  `EntityVehicle` gains `hornTriggerCounts` and `hornTriggersToRemove`,
+  `HornTriggerEnter`/`Exit`/`Remove`/`ClearHornTriggers`, and
+  `UpdateHornActivation(EntityPlayer)` selecting the nearest controller that
+  passes `CanActivate(driver)` (`UseHorn` IL=65;
+  `il/full-v3.5.0/_global/EntityVehicle.il.txt:5724-5947`, `:9406-9430`).
+  `TraderDoorController` is keyed by `Transform`, tracks `vehiclesInside`, and
+  releases horn activation on removal/world unload
+  (`il/full-v3.5.0/_global/TraderDoorController.il.txt:3-146`). This is a
+  client gameplay path; dedicated reach is the shared cleanup in
+  `World.UnloadWorld`, `EntityVehicle.OnEntityUnload` and
+  `Chunk.poolBlockEntityTransform` (`il/full-v3.5.0/_global/World.il.txt:384`,
+  `il/full-v3.5.0/_global/Chunk.il.txt:9318`). `NetPackageVehicleDataSync.ProcessPackage`
+  IL=108, `VehicleManager.Update` IL=287 and `Vehicle.SetupProperties` IL=14
+  change error logging only.
 - **2026-11-05 (V3.4.0 b10 retarget):** new client-triggered drone recovery
   (§5.1): dialog action `drone_commands_unstuck` -> `NetPackageDroneRecoveryRequest`
   -> `DroneManager.RecoverDroneForPlayer` (active / unloaded / ownerless scan,
