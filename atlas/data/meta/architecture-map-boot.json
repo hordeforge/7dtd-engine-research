@@ -1,0 +1,178 @@
+{
+  "id": "architecture-map-boot",
+  "title": "Dedicated server boot to first tick",
+  "level": 2,
+  "parent": "meta-overview",
+  "subsystem": "meta",
+  "kind": "lifecycle",
+  "summary": "Whole-system boot path from GameManager.StartGame through the EAC advisory, XML and mod config loading, world load, server advertisement and game state init, then the frame loop until shutdown saves and cleans up.",
+  "sources": [
+    {
+      "function": "GameManager::StartGame",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    },
+    {
+      "function": "AssetManagers::Initialize",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::startGameCo",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::createWorld",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameStateManager::InitGame",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::SaveAndCleanupWorld",
+      "file": "docs/meta/architecture-map.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "join-or-tick",
+      "label": "Players join or simulation ticks",
+      "doc": "The frame loop continues while players join and simulation ticks run."
+    },
+    {
+      "id": "quit-requested",
+      "label": "Quit requested",
+      "doc": "A quit request moves the server from the frame loop into shutdown."
+    }
+  ],
+  "initial": "boot",
+  "states": [
+    {
+      "id": "boot",
+      "label": "Boot",
+      "doc": "Process boot begins with GameManager.StartGame offline and AssetManagers.Initialize."
+    },
+    {
+      "id": "eac-advisory",
+      "label": "EAC advisory",
+      "doc": "startGameCo reads GameServerInfo.EACEnabled and logs an advisory only."
+    },
+    {
+      "id": "start-as-server",
+      "label": "StartAsServer",
+      "doc": "The dedicated server enters StartAsServer to load configuration and the world."
+    },
+    {
+      "id": "config",
+      "label": "Config",
+      "doc": "XML config, the two-pass ModManager mod load and sandbox options are loaded."
+    },
+    {
+      "id": "world-load",
+      "label": "World load",
+      "doc": "createWorld runs and ChunkCluster.Init picks the provider, using GenerateWorldFromRaw on dedicated."
+    },
+    {
+      "id": "advertise",
+      "label": "Advertise",
+      "doc": "PrepareLocalServerInfo runs then TCP plus Steam, EOS and LAN announcement."
+    },
+    {
+      "id": "started",
+      "label": "Started",
+      "doc": "GameStateManager.InitGame(server) marks the server game as started."
+    },
+    {
+      "id": "frame",
+      "label": "Frame loop",
+      "doc": "The Unity frame loop drives gmUpdate while players join and simulation ticks run."
+    },
+    {
+      "id": "shutdown",
+      "label": "Shutdown",
+      "doc": "Shutdown saves and cleans up the world through SaveAndCleanupWorld."
+    },
+    {
+      "id": "boot-complete",
+      "label": "Boot complete",
+      "doc": "The dedicated server boot and run lifecycle reaches its terminal shut down end.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "boot",
+      "to": "eac-advisory",
+      "doc": "startGameCo reads GameServerInfo.EACEnabled and logs an advisory.",
+      "src": "docs/meta/architecture-map.md:90"
+    },
+    {
+      "from": "eac-advisory",
+      "to": "start-as-server",
+      "doc": "Boot continues from the EAC advisory to StartAsServer.",
+      "src": "docs/meta/architecture-map.md:91"
+    },
+    {
+      "from": "start-as-server",
+      "to": "config",
+      "doc": "StartAsServer loads XML config, the two-pass mod load and sandbox options.",
+      "src": "docs/meta/architecture-map.md:92"
+    },
+    {
+      "from": "config",
+      "to": "world-load",
+      "doc": "Config loading leads to createWorld and ChunkCluster provider selection.",
+      "src": "docs/meta/architecture-map.md:93"
+    },
+    {
+      "from": "world-load",
+      "to": "advertise",
+      "doc": "After world load, PrepareLocalServerInfo and server announcements run.",
+      "src": "docs/meta/architecture-map.md:94"
+    },
+    {
+      "from": "advertise",
+      "to": "started",
+      "doc": "After advertising, GameStateManager.InitGame(server) starts the game.",
+      "src": "docs/meta/architecture-map.md:95"
+    },
+    {
+      "from": "started",
+      "to": "frame",
+      "doc": "The started game enters the frame loop that drives gmUpdate.",
+      "src": "docs/meta/architecture-map.md:96"
+    },
+    {
+      "from": "frame",
+      "to": "frame",
+      "event": "join-or-tick",
+      "doc": "The frame loop continues through player joins and simulation ticks.",
+      "src": "docs/meta/architecture-map.md:97"
+    },
+    {
+      "from": "frame",
+      "to": "shutdown",
+      "event": "quit-requested",
+      "doc": "A quit request leaves the frame loop and enters shutdown.",
+      "src": "docs/meta/architecture-map.md:98"
+    },
+    {
+      "from": "shutdown",
+      "to": "boot-complete",
+      "doc": "SaveAndCleanupWorld finishes the process shutdown.",
+      "src": "docs/meta/architecture-map.md:99"
+    }
+  ],
+  "notes": [
+    "There is no managed EAC integrity gate on the boot path; the integrity violation UI exists only in a client-only gmUpdate branch."
+  ],
+  "findings": [
+    "The dedicated server uses GenerateWorldFromRaw as its chunk provider and relies on the two-pass ModManager load during the config stage."
+  ]
+}

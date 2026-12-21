@@ -1,0 +1,157 @@
+{
+  "id": "webserver-sse-lifecycle",
+  "title": "Server-Sent Events lifecycle",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "protocol",
+  "summary": "An SSE request validates the events query parameter and event name, subscribes an SseClient, streams enqueued events through the queue thread, and closes on client disconnect, handler failure or shutdown.",
+  "sources": [
+    {
+      "function": "Webserver.UrlHandlers.SseHandler::HandleRequest",
+      "file": "docs/admin/webserver.md",
+      "basis": "source"
+    },
+    {
+      "function": "Webserver.UrlHandlers.SseHandler::ClientClosed",
+      "file": "docs/admin/webserver.md",
+      "basis": "source"
+    },
+    {
+      "function": "Webserver.UrlHandlers.SseHandler::QueueProcessThread",
+      "file": "docs/admin/webserver.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "missing-events-param",
+      "label": "No events query parameter",
+      "doc": "The request has no events query parameter and the handler returns HTTP 400."
+    },
+    {
+      "id": "unknown-event-name",
+      "label": "Event name not in dictionary",
+      "doc": "The requested event name is not found in the event dictionary and the handler returns HTTP 400."
+    },
+    {
+      "id": "listener-added",
+      "label": "AbsEvent.AddListener(SseClient)",
+      "doc": "The SseClient is registered as a listener on the requested AbsEvent."
+    },
+    {
+      "id": "event-enqueued",
+      "label": "New event enqueued and signalled",
+      "doc": "A producer enqueues a new event and signals the queue thread to flush it."
+    },
+    {
+      "id": "client-disconnect",
+      "label": "Client disconnects",
+      "doc": "The SSE client disconnects and ClientClosed closes the stream."
+    },
+    {
+      "id": "handler-failure",
+      "label": "Handler throws or shutdown",
+      "doc": "The handler throws with an HTTP 500 or shutdown occurs and the stream closes."
+    }
+  ],
+  "initial": "opening",
+  "states": [
+    {
+      "id": "opening",
+      "label": "Opening",
+      "doc": "An SSE request GET /sse with an events query parameter is opening."
+    },
+    {
+      "id": "bad-request",
+      "label": "BadRequest",
+      "doc": "The request was missing the events query parameter and received HTTP 400."
+    },
+    {
+      "id": "not-found",
+      "label": "NotFound",
+      "doc": "The requested event name is not in the SSE handler event dictionary and received HTTP 400."
+    },
+    {
+      "id": "subscribed",
+      "label": "Subscribed",
+      "doc": "The SseClient is added as a listener on the named AbsEvent."
+    },
+    {
+      "id": "streaming",
+      "label": "Streaming",
+      "doc": "The queue thread flushes enqueued events to the subscribed SSE client stream."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "The SSE stream has closed after client disconnect, handler failure or shutdown."
+    },
+    {
+      "id": "sse-complete",
+      "label": "SSE complete",
+      "doc": "The SSE request lifecycle reaches its terminal closed state.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "opening",
+      "to": "bad-request",
+      "event": "missing-events-param",
+      "doc": "Without the events query parameter the handler returns HTTP 400.",
+      "src": "docs/admin/webserver.md:248"
+    },
+    {
+      "from": "opening",
+      "to": "not-found",
+      "event": "unknown-event-name",
+      "doc": "An unknown event name returns HTTP 400.",
+      "src": "docs/admin/webserver.md:249"
+    },
+    {
+      "from": "opening",
+      "to": "subscribed",
+      "event": "listener-added",
+      "doc": "A valid request registers the SseClient on the named AbsEvent.",
+      "src": "docs/admin/webserver.md:250"
+    },
+    {
+      "from": "subscribed",
+      "to": "streaming",
+      "doc": "SignalSendQueue wakes the queue thread to flush events to the client.",
+      "src": "docs/admin/webserver.md:251"
+    },
+    {
+      "from": "streaming",
+      "to": "streaming",
+      "event": "event-enqueued",
+      "doc": "A new event is enqueued and signalled while the stream stays open.",
+      "src": "docs/admin/webserver.md:252"
+    },
+    {
+      "from": "streaming",
+      "to": "closed",
+      "event": "client-disconnect",
+      "doc": "Client disconnect triggers ClientClosed and closes the stream.",
+      "src": "docs/admin/webserver.md:253"
+    },
+    {
+      "from": "streaming",
+      "to": "closed",
+      "event": "handler-failure",
+      "doc": "A handler throw returning 500 or Shutdown closes the stream.",
+      "src": "docs/admin/webserver.md:254"
+    },
+    {
+      "from": "closed",
+      "to": "sse-complete",
+      "doc": "The closed SSE handler reaches the end of its lifecycle.",
+      "src": "docs/admin/webserver.md:255"
+    }
+  ],
+  "notes": [
+    "Shutdown drains the queue process thread and listener removal on ClientClosed manages per-event subscriptions."
+  ]
+}

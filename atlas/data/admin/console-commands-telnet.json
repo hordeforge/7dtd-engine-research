@@ -1,0 +1,197 @@
+{
+  "id": "console-commands-telnet",
+  "title": "Telnet connection lifecycle",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "protocol",
+  "summary": "Each accepted telnet client moves from connected through optional password authentication into the command loop, executes command lines asynchronously, and closes on exit, socket loss or too many failed logins.",
+  "sources": [
+    {
+      "function": "TelnetConnection::authenticate",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "TelnetConnection::submitInput",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "TelnetConnection::handleReading",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "TelnetConnection::HandlerThread",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "TelnetConsole::AcceptClient",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "auth-enabled",
+      "label": "Authentication enabled",
+      "doc": "Telnet auth is enabled so the connection must present a password before any command runs."
+    },
+    {
+      "id": "auth-disabled",
+      "label": "Authentication disabled",
+      "doc": "Telnet auth is disabled so the connection is authenticated immediately on connect."
+    },
+    {
+      "id": "password-ok",
+      "label": "authenticate(line) ok",
+      "doc": "The presented password passes authenticate and the server replies Logon successful."
+    },
+    {
+      "id": "password-wrong",
+      "label": "Password incorrect",
+      "doc": "A wrong password runs RegisterFailedLogin and returns the connection to awaiting the password."
+    },
+    {
+      "id": "too-many-failures",
+      "label": "Too many failed attempts",
+      "doc": "Repeated failed attempts reach the failure limit and close the connection."
+    },
+    {
+      "id": "line-submitted",
+      "label": "Command line submitted",
+      "doc": "A completed line is submitted to SdtdConsole.ExecuteAsync for this connection."
+    },
+    {
+      "id": "exit-command",
+      "label": "Line equals exit",
+      "doc": "The client submitted the exit line and the connection closes."
+    },
+    {
+      "id": "connection-lost",
+      "label": "Socket closed or unusable",
+      "doc": "The socket closed or ConnectionUsable became false and the connection closes."
+    }
+  ],
+  "initial": "connected",
+  "states": [
+    {
+      "id": "connected",
+      "label": "Connected",
+      "doc": "A telnet client socket has been accepted and the connection object is waiting to decide authentication."
+    },
+    {
+      "id": "awaiting-password",
+      "label": "Awaiting password",
+      "doc": "Authentication is enabled and the client must send the telnet password before commands run."
+    },
+    {
+      "id": "authenticated",
+      "label": "Authenticated",
+      "doc": "The client is authenticated or authentication is disabled, so it may enter the command loop."
+    },
+    {
+      "id": "command-loop",
+      "label": "Command loop",
+      "doc": "The connection reads and writes through its HandlerThread while the connection remains usable."
+    },
+    {
+      "id": "execute",
+      "label": "Execute command",
+      "doc": "A submitted line is handed to SdtdConsole.ExecuteAsync with this connection as the target."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "The telnet connection has ended and released its resources."
+    },
+    {
+      "id": "telnet-complete",
+      "label": "Telnet complete",
+      "doc": "The telnet connection lifecycle reaches its terminal state.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "connected",
+      "to": "awaiting-password",
+      "event": "auth-enabled",
+      "doc": "If telnet auth is enabled, the server prompts for a password.",
+      "src": "docs/admin/console-commands.md:223"
+    },
+    {
+      "from": "connected",
+      "to": "authenticated",
+      "event": "auth-disabled",
+      "doc": "If telnet auth is disabled, the connection becomes authenticated immediately.",
+      "src": "docs/admin/console-commands.md:224"
+    },
+    {
+      "from": "awaiting-password",
+      "to": "authenticated",
+      "event": "password-ok",
+      "doc": "A passing authenticate(line) call logs the connection on.",
+      "src": "docs/admin/console-commands.md:225"
+    },
+    {
+      "from": "awaiting-password",
+      "to": "awaiting-password",
+      "event": "password-wrong",
+      "doc": "A wrong password runs RegisterFailedLogin and keeps the connection awaiting a password.",
+      "src": "docs/admin/console-commands.md:226"
+    },
+    {
+      "from": "awaiting-password",
+      "to": "closed",
+      "event": "too-many-failures",
+      "doc": "Too many failed login attempts close the connection.",
+      "src": "docs/admin/console-commands.md:227"
+    },
+    {
+      "from": "authenticated",
+      "to": "command-loop",
+      "doc": "An authenticated connection enters its reading and input submission loop.",
+      "src": "docs/admin/console-commands.md:228"
+    },
+    {
+      "from": "command-loop",
+      "to": "execute",
+      "event": "line-submitted",
+      "doc": "A completed command line is sent to SdtdConsole.ExecuteAsync.",
+      "src": "docs/admin/console-commands.md:229"
+    },
+    {
+      "from": "execute",
+      "to": "command-loop",
+      "doc": "After the console accepts the asynchronous command, the connection returns to the command loop.",
+      "src": "docs/admin/console-commands.md:230"
+    },
+    {
+      "from": "command-loop",
+      "to": "closed",
+      "event": "exit-command",
+      "doc": "Receiving the exit line closes the connection.",
+      "src": "docs/admin/console-commands.md:231"
+    },
+    {
+      "from": "command-loop",
+      "to": "closed",
+      "event": "connection-lost",
+      "doc": "A closed socket or ConnectionUsable false closes the connection.",
+      "src": "docs/admin/console-commands.md:232"
+    },
+    {
+      "from": "closed",
+      "to": "telnet-complete",
+      "doc": "The closed telnet connection reaches the end of its lifecycle.",
+      "src": "docs/admin/console-commands.md:233"
+    }
+  ],
+  "notes": [
+    "Login lockout is per endpoint through loginAttemptsPerIP and LoginAttempts, with AcceptClient refusing banned endpoints before creating a connection."
+  ]
+}

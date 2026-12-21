@@ -1,0 +1,295 @@
+{
+  "id": "console-commands-dispatch",
+  "title": "Console command dispatch",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "dispatcher",
+  "summary": "Console input from networked clients, the web API, telnet, stdin or the local console is checked for permission when remote, tokenized, looked up, gated by device and menu rules, and executed or rejected with an outcome.",
+  "sources": [
+    {
+      "function": "SdtdConsole::executeCommand",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "SdtdConsole::ExecuteSync",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "SdtdConsole::GetCommand",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "ConnectionManager::ServerConsoleCommand",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    },
+    {
+      "function": "AdminTools::CommandAllowedFor",
+      "file": "docs/admin/console-commands.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "networked-or-web",
+      "label": "Networked client or web API",
+      "doc": "The command arrives through ServerConsoleCommand or the web Command API and must pass the permission gate."
+    },
+    {
+      "id": "trusted-console",
+      "label": "Telnet, stdin or local console",
+      "doc": "The command arrives on a trusted local operator channel and skips the per-command permission check."
+    },
+    {
+      "id": "permission-denied",
+      "label": "AdminTools.CommandAllowedFor false",
+      "doc": "The remote permission check fails and the command is denied with a permission error."
+    },
+    {
+      "id": "permission-allowed",
+      "label": "Permission allowed",
+      "doc": "The remote permission check passes and the command line proceeds to tokenization."
+    },
+    {
+      "id": "no-tokens",
+      "label": "No tokens",
+      "doc": "The quote-aware tokenizer produces no tokens, so the command line is ignored."
+    },
+    {
+      "id": "command-name-present",
+      "label": "First token present",
+      "doc": "Tokenization produced a command name, so the dispatcher looks it up."
+    },
+    {
+      "id": "unknown-command",
+      "label": "Unknown command",
+      "doc": "GetCommand does not find the command name, so an unknown command outcome is returned."
+    },
+    {
+      "id": "command-found",
+      "label": "Command found",
+      "doc": "GetCommand resolves the name, so the dispatcher moves to the device and main-menu gates."
+    },
+    {
+      "id": "gates-fail",
+      "label": "Device or main-menu gate fails",
+      "doc": "CanExecuteForDevice or AllowedInMainMenu rejects the command and the dispatch is blocked."
+    },
+    {
+      "id": "gates-pass",
+      "label": "Device and main-menu gates pass",
+      "doc": "The command run-context gates pass and Execute is called."
+    },
+    {
+      "id": "execute-throws",
+      "label": "Execute throws",
+      "doc": "The command Execute call throws an exception and the error is logged."
+    }
+  ],
+  "initial": "source",
+  "states": [
+    {
+      "id": "source",
+      "label": "Command source",
+      "doc": "A command line enters from one of the console, telnet, stdin, in-game or web connection sources."
+    },
+    {
+      "id": "perm-check",
+      "label": "Permission check",
+      "doc": "Upstream permission check for networked client commands and web API commands before executeCommand."
+    },
+    {
+      "id": "received",
+      "label": "Received by dispatcher",
+      "doc": "The command line is accepted for executeCommand processing."
+    },
+    {
+      "id": "tokenized",
+      "label": "Tokenized",
+      "doc": "The command line has been split by the quote-aware tokenizeCommand routine."
+    },
+    {
+      "id": "lookup",
+      "label": "Lookup command",
+      "doc": "The first token is looked up in the command registry through GetCommand."
+    },
+    {
+      "id": "device-gate",
+      "label": "Device and menu gate",
+      "doc": "The resolved command is checked against CanExecuteForDevice and AllowedInMainMenu."
+    },
+    {
+      "id": "running",
+      "label": "Executing command",
+      "doc": "The command Execute method is running with the parsed parameters and sender info."
+    },
+    {
+      "id": "output",
+      "label": "Output produced",
+      "doc": "The command executed normally and produced output for the originating connection."
+    },
+    {
+      "id": "errored",
+      "label": "Command errored",
+      "doc": "Execute threw an exception and the exception was logged rather than producing normal output."
+    },
+    {
+      "id": "denied",
+      "label": "Denied",
+      "doc": "The remote permission gate rejected the command with a permission error."
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked by run gate",
+      "doc": "The command was resolved but the device or main-menu gate refused to run it."
+    },
+    {
+      "id": "not-found",
+      "label": "Unknown command",
+      "doc": "The command name was not present in the registry and an unknown command output was returned."
+    },
+    {
+      "id": "empty",
+      "label": "Empty input",
+      "doc": "The tokenizer produced no tokens so the command line was ignored."
+    },
+    {
+      "id": "dispatch-complete",
+      "label": "Dispatch complete",
+      "doc": "The console dispatch outcome has been returned to the origin connection.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "source",
+      "to": "perm-check",
+      "event": "networked-or-web",
+      "doc": "Networked client and web API commands enter the upstream permission check.",
+      "src": "docs/admin/console-commands.md:132"
+    },
+    {
+      "from": "source",
+      "to": "received",
+      "event": "trusted-console",
+      "doc": "Telnet, stdin and local console input go directly to the dispatcher without per-command permission levels.",
+      "src": "docs/admin/console-commands.md:133"
+    },
+    {
+      "from": "perm-check",
+      "to": "denied",
+      "event": "permission-denied",
+      "doc": "When AdminTools.CommandAllowedFor is false, the request is denied.",
+      "src": "docs/admin/console-commands.md:134"
+    },
+    {
+      "from": "perm-check",
+      "to": "received",
+      "event": "permission-allowed",
+      "doc": "When the permission gate allows the command, it is received for dispatch.",
+      "src": "docs/admin/console-commands.md:135"
+    },
+    {
+      "from": "received",
+      "to": "tokenized",
+      "doc": "The received line is split by the quote-aware tokenizer.",
+      "src": "docs/admin/console-commands.md:136"
+    },
+    {
+      "from": "tokenized",
+      "to": "empty",
+      "event": "no-tokens",
+      "doc": "When tokenization produces no tokens, the input is ignored.",
+      "src": "docs/admin/console-commands.md:137"
+    },
+    {
+      "from": "tokenized",
+      "to": "lookup",
+      "event": "command-name-present",
+      "doc": "With a first token available, the dispatcher looks up GetCommand for the name.",
+      "src": "docs/admin/console-commands.md:138"
+    },
+    {
+      "from": "lookup",
+      "to": "not-found",
+      "event": "unknown-command",
+      "doc": "An unknown command name produces the unknown command output outcome.",
+      "src": "docs/admin/console-commands.md:139"
+    },
+    {
+      "from": "lookup",
+      "to": "device-gate",
+      "event": "command-found",
+      "doc": "A found command advances to the device and main-menu gate.",
+      "src": "docs/admin/console-commands.md:140"
+    },
+    {
+      "from": "device-gate",
+      "to": "blocked",
+      "event": "gates-fail",
+      "doc": "When CanExecuteForDevice or AllowedInMainMenu is false, the command is blocked.",
+      "src": "docs/admin/console-commands.md:141"
+    },
+    {
+      "from": "device-gate",
+      "to": "running",
+      "event": "gates-pass",
+      "doc": "When the device and main-menu gates pass, the command runs.",
+      "src": "docs/admin/console-commands.md:142"
+    },
+    {
+      "from": "running",
+      "to": "output",
+      "doc": "When command.Execute returns normally, the command output is produced.",
+      "src": "docs/admin/console-commands.md:143"
+    },
+    {
+      "from": "running",
+      "to": "errored",
+      "event": "execute-throws",
+      "doc": "When command.Execute throws, the exception is logged.",
+      "src": "docs/admin/console-commands.md:144"
+    },
+    {
+      "from": "output",
+      "to": "dispatch-complete",
+      "doc": "Normal command output completes the dispatch flow.",
+      "src": "docs/admin/console-commands.md:145"
+    },
+    {
+      "from": "denied",
+      "to": "dispatch-complete",
+      "doc": "A denied remote command completes the dispatch flow as denied.",
+      "src": "docs/admin/console-commands.md:146"
+    },
+    {
+      "from": "blocked",
+      "to": "dispatch-complete",
+      "doc": "A gate-blocked command completes the dispatch flow.",
+      "src": "docs/admin/console-commands.md:147"
+    },
+    {
+      "from": "not-found",
+      "to": "dispatch-complete",
+      "doc": "An unknown command completes the dispatch flow with its error output.",
+      "src": "docs/admin/console-commands.md:148"
+    },
+    {
+      "from": "empty",
+      "to": "dispatch-complete",
+      "doc": "Empty tokenized input completes the dispatch flow with no action.",
+      "src": "docs/admin/console-commands.md:149"
+    }
+  ],
+  "notes": [
+    "executeCommand itself does not check the permission level; the permission check lives upstream at the networked or web trust boundary."
+  ],
+  "findings": [
+    "The networked client path checks AdminTools.CommandAllowedFor before dispatching, while telnet and stdin skip per-command permission levels as a trusted local operator channel."
+  ]
+}

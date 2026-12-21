@@ -1,0 +1,181 @@
+{
+  "id": "loop-gmupdate-phases",
+  "title": "gmUpdate phases (A to J)",
+  "level": 2,
+  "parent": "loop-overview",
+  "subsystem": "loop",
+  "kind": "sequence",
+  "summary": "Each frame enters gmUpdate and runs ordered phases A to J. The dedicated server skips the client UI body, returns after the idle reset when the game has not started, and otherwise runs the sim tick through the save and epilogue phases.",
+  "sources": [
+    {
+      "function": "GameManager::gmUpdate",
+      "file": "docs/loop/loop.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::Update",
+      "file": "docs/loop/loop.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "game-not-started",
+      "label": "Game not started",
+      "doc": "The game-started gate in phase E fails, so gmUpdate resets the game timer and exits the frame."
+    },
+    {
+      "id": "game-started",
+      "label": "Game started",
+      "doc": "The game-started gate in phase E passes, so gmUpdate continues into the pre-sim and simulation phases."
+    }
+  ],
+  "initial": "a-prologue",
+  "states": [
+    {
+      "id": "a-prologue",
+      "label": "A. Prologue",
+      "doc": "Frame start work: time, pause, mod events, global actions, load and platform managers, and time-based setup."
+    },
+    {
+      "id": "b-managers",
+      "label": "B. Manager chain",
+      "doc": "Null-checked chain of manager updates including quest, power, vehicle, drone, turret, faction and thread tasks."
+    },
+    {
+      "id": "c-client-ui",
+      "label": "C. Client UI and EAC",
+      "doc": "Client-only UI, anticheat UI, cursor and FPS cap block. The dedicated server skips the body."
+    },
+    {
+      "id": "d-destroy",
+      "label": "D. Destroy queue",
+      "doc": "Monitor-locked GameObject destroy queue drained on unload bursts."
+    },
+    {
+      "id": "e-game-started",
+      "label": "E. Game started gate",
+      "doc": "Checks whether the game has started. If not, the frame resets the timer and returns."
+    },
+    {
+      "id": "idle-reset",
+      "label": "Idle reset",
+      "doc": "GameTimer.Reset path that ends the frame before any simulation when the game is not started."
+    },
+    {
+      "id": "f-pre-sim",
+      "label": "F. Pre-sim",
+      "doc": "Pre-simulation work: entity async manager, game timer, particles, TOD, audio, water, signs and chunk determine."
+    },
+    {
+      "id": "g-update-tick",
+      "label": "G. Sim UpdateTick",
+      "doc": "The core simulation call, GameManager.UpdateTick, which drives world and entity ticking."
+    },
+    {
+      "id": "h-post",
+      "label": "H. Post",
+      "doc": "Post-tick work: ground alignment and chunk copy to Unity, with chunk copy skipped on dedicated."
+    },
+    {
+      "id": "i-save-gc",
+      "label": "I. Save, GC and network",
+      "doc": "Provider update, save world state, name mapping, event prefabs, persistent player positions and gated GC collect."
+    },
+    {
+      "id": "j-epilogue",
+      "label": "J. Epilogue",
+      "doc": "Frame epilogue: mod SGameUpdate event and GameObject pool maintenance."
+    },
+    {
+      "id": "frame-complete",
+      "label": "Frame complete",
+      "doc": "The gmUpdate call returns for this Unity frame after either the idle exit or the epilogue.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "a-prologue",
+      "to": "b-managers",
+      "doc": "After the prologue, gmUpdate enters the manager chain in phase B.",
+      "src": "docs/loop/loop.md:117"
+    },
+    {
+      "from": "b-managers",
+      "to": "c-client-ui",
+      "doc": "After the manager chain, gmUpdate enters the client UI phase C block.",
+      "src": "docs/loop/loop.md:118"
+    },
+    {
+      "from": "c-client-ui",
+      "to": "d-destroy",
+      "doc": "The dedicated server skips the phase C body and continues to the destroy queue.",
+      "src": "docs/loop/loop.md:119"
+    },
+    {
+      "from": "d-destroy",
+      "to": "e-game-started",
+      "doc": "After draining the destroy queue, gmUpdate reaches the game-started gate.",
+      "src": "docs/loop/loop.md:120"
+    },
+    {
+      "from": "e-game-started",
+      "to": "idle-reset",
+      "event": "game-not-started",
+      "doc": "When the game is not started, gmUpdate runs the idle timer reset and returns.",
+      "src": "docs/loop/loop.md:121"
+    },
+    {
+      "from": "idle-reset",
+      "to": "frame-complete",
+      "doc": "The idle reset path ends the frame without entering the simulation phases.",
+      "src": "docs/loop/loop.md:122"
+    },
+    {
+      "from": "e-game-started",
+      "to": "f-pre-sim",
+      "event": "game-started",
+      "doc": "When the game has started, gmUpdate proceeds into phase F pre-sim work.",
+      "src": "docs/loop/loop.md:123"
+    },
+    {
+      "from": "f-pre-sim",
+      "to": "g-update-tick",
+      "doc": "After pre-sim work, gmUpdate calls UpdateTick for the simulation core.",
+      "src": "docs/loop/loop.md:124"
+    },
+    {
+      "from": "g-update-tick",
+      "to": "h-post",
+      "doc": "When UpdateTick returns, gmUpdate runs the phase H post-tick work.",
+      "src": "docs/loop/loop.md:125"
+    },
+    {
+      "from": "h-post",
+      "to": "i-save-gc",
+      "doc": "After post-tick work, gmUpdate runs save, GC and network phase I.",
+      "src": "docs/loop/loop.md:126"
+    },
+    {
+      "from": "i-save-gc",
+      "to": "j-epilogue",
+      "doc": "After save and GC work, gmUpdate runs the phase J epilogue.",
+      "src": "docs/loop/loop.md:127"
+    },
+    {
+      "from": "j-epilogue",
+      "to": "frame-complete",
+      "doc": "The epilogue ends gmUpdate for the current Unity frame.",
+      "src": "docs/loop/loop.md:128"
+    }
+  ],
+  "notes": [
+    "Phase C body is skipped on a dedicated server, but the diagram keeps it on the main path.",
+    "Measured live behavior confirms UpdateTick runs once per Unity frame while the full tick follows the internal 20 Hz game timer."
+  ],
+  "findings": [
+    "The gmUpdate prologue reports SUnityUpdate and the epilogue reports SGameUpdate through ModEvents."
+  ]
+}

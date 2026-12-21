@@ -1,0 +1,208 @@
+{
+  "id": "platform-auth-authorizer-chain",
+  "title": "Server join authorizer chain",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "protocol",
+  "summary": "AuthorizationManager.Authorize walks ordered authorizers for a joining player, skipping inactive or platform-mismatched ones, waiting on async results, advancing on accepts and kicking on denials until the chain finishes or allows the player.",
+  "sources": [
+    {
+      "function": "AuthorizationManager::Authorize",
+      "file": "docs/admin/platform-auth.md",
+      "basis": "source"
+    },
+    {
+      "function": "AuthorizationManager::tryAuthorizer",
+      "file": "docs/admin/platform-auth.md",
+      "basis": "source"
+    },
+    {
+      "function": "AuthorizationManager::playerAllowed",
+      "file": "docs/admin/platform-auth.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameUtils::KickPlayerForClientInfo",
+      "file": "docs/admin/platform-auth.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "skip-authorizer",
+      "label": "Skip inactive or platform mismatch",
+      "doc": "The authorizer is inactive or its platform restriction mismatches the joining player, so the index increments."
+    },
+    {
+      "id": "wait-async",
+      "label": "WaitAsync result",
+      "doc": "The authorizer returns WaitAsync and will call back later through IAuthorizationResponses."
+    },
+    {
+      "id": "sync-allow",
+      "label": "SyncAllow result",
+      "doc": "The authorizer returns SyncAllow and the chain advances to the next authorizer."
+    },
+    {
+      "id": "sync-deny",
+      "label": "SyncDeny result",
+      "doc": "The authorizer returns SyncDeny and GameUtils.KickPlayerForClientInfo is called."
+    },
+    {
+      "id": "sync-final-allow",
+      "label": "SyncFinalAllow result",
+      "doc": "The authorizer returns SyncFinalAllow and playerAllowed runs immediately, skipping remaining authorizers."
+    },
+    {
+      "id": "authorization-accepted",
+      "label": "IAuthorizationResponses.AuthorizationAccepted",
+      "doc": "An async authorizer calls back with AuthorizationAccepted so the chain advances."
+    },
+    {
+      "id": "authorization-denied",
+      "label": "IAuthorizationResponses.AuthorizationDenied",
+      "doc": "An async authorizer calls back with AuthorizationDenied and the player is kicked."
+    },
+    {
+      "id": "more-authorizers",
+      "label": "More authorizers remain",
+      "doc": "The incremented index still points at another authorizer, so tryAuthorizer runs again."
+    },
+    {
+      "id": "chain-exhausted",
+      "label": "Index past end of chain",
+      "doc": "The incremented index is past the last authorizer, so playerAllowed accepts the player."
+    }
+  ],
+  "initial": "authorizing",
+  "states": [
+    {
+      "id": "authorizing",
+      "label": "Authorizing",
+      "doc": "PlayerLogin entered AuthorizationManager.Authorize and the client was added to clientsInAuthorization."
+    },
+    {
+      "id": "run-authorizer",
+      "label": "Run authorizer i",
+      "doc": "tryAuthorizer invokes the current authorizer and inspects its EAuthorizerSyncResult."
+    },
+    {
+      "id": "wait-async",
+      "label": "Wait async result",
+      "doc": "An async platform or EAC authorizer is running and will call back later."
+    },
+    {
+      "id": "next",
+      "label": "Advance chain",
+      "doc": "The chain is ready to move to the next authorizer index after an accept."
+    },
+    {
+      "id": "kicked",
+      "label": "Kicked",
+      "doc": "The join was denied and the client is kicked through the PlayerDenied path."
+    },
+    {
+      "id": "authorized",
+      "label": "Authorized",
+      "doc": "playerAllowed accepted the player and upgrades the connection to the full connection."
+    },
+    {
+      "id": "authorization-complete",
+      "label": "Authorization complete",
+      "doc": "The join authorization flow reaches its terminal accept or kick outcome.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "authorizing",
+      "to": "run-authorizer",
+      "doc": "AuthorizationManager.Authorize starts the chain by calling tryAuthorizer for index i.",
+      "src": "docs/admin/platform-auth.md:179"
+    },
+    {
+      "from": "run-authorizer",
+      "to": "run-authorizer",
+      "event": "skip-authorizer",
+      "doc": "An inactive or platform-mismatched authorizer is skipped and the index increments.",
+      "src": "docs/admin/platform-auth.md:180"
+    },
+    {
+      "from": "run-authorizer",
+      "to": "wait-async",
+      "event": "wait-async",
+      "doc": "When the authorizer returns WaitAsync(0), tryAuthorizer returns and waits for a callback.",
+      "src": "docs/admin/platform-auth.md:181"
+    },
+    {
+      "from": "run-authorizer",
+      "to": "next",
+      "event": "sync-allow",
+      "doc": "When the authorizer returns SyncAllow(1), the chain moves to the next authorizer.",
+      "src": "docs/admin/platform-auth.md:182"
+    },
+    {
+      "from": "run-authorizer",
+      "to": "kicked",
+      "event": "sync-deny",
+      "doc": "When the authorizer returns SyncDeny(2), KickPlayerForClientInfo kicks the player.",
+      "src": "docs/admin/platform-auth.md:183"
+    },
+    {
+      "from": "run-authorizer",
+      "to": "authorized",
+      "event": "sync-final-allow",
+      "doc": "When the authorizer returns SyncFinalAllow(3), the player is allowed immediately.",
+      "src": "docs/admin/platform-auth.md:184"
+    },
+    {
+      "from": "wait-async",
+      "to": "next",
+      "event": "authorization-accepted",
+      "doc": "An async authorizer callback with AuthorizationAccepted advances the chain.",
+      "src": "docs/admin/platform-auth.md:185"
+    },
+    {
+      "from": "wait-async",
+      "to": "kicked",
+      "event": "authorization-denied",
+      "doc": "An async authorizer callback with AuthorizationDenied kicks the player.",
+      "src": "docs/admin/platform-auth.md:186"
+    },
+    {
+      "from": "next",
+      "to": "run-authorizer",
+      "event": "more-authorizers",
+      "doc": "When another authorizer remains at index i plus 1, the chain runs again.",
+      "src": "docs/admin/platform-auth.md:187"
+    },
+    {
+      "from": "next",
+      "to": "authorized",
+      "event": "chain-exhausted",
+      "doc": "When index i plus 1 is past the end, playerAllowed accepts the player.",
+      "src": "docs/admin/platform-auth.md:188"
+    },
+    {
+      "from": "authorized",
+      "to": "authorization-complete",
+      "doc": "The accepted player gets UpgradeToFullConnection and PlayerLoginAnswer allowed.",
+      "src": "docs/admin/platform-auth.md:189"
+    },
+    {
+      "from": "kicked",
+      "to": "authorization-complete",
+      "doc": "The denied player receives the PlayerDenied or kick packet and exits authorization.",
+      "src": "docs/admin/platform-auth.md:190"
+    }
+  ],
+  "notes": [
+    "playerAllowed is idempotent when ClientInfo.loginDone is already true and removes the client from clientsInAuthorization first.",
+    "The kick path delays the actual disconnect by 0.5 seconds so the deny package reaches the client first."
+  ],
+  "findings": [
+    "Authorizers run ascending by Order from 20 through the Steam and EOS entries, with NativePlatformAuthorizer at 400 and CrossplatformAuthorizer at 490 async."
+  ]
+}

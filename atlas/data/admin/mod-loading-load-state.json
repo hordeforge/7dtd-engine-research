@@ -1,0 +1,188 @@
+{
+  "id": "mod-loading-load-state",
+  "title": "Mod load pipeline",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "lifecycle",
+  "summary": "Mod discovery parses ModInfo.xml, then either skips EAC-incompatible code mods, loads assemblies, initializes IModApi code and patches content to reach loaded, or records a failure terminal state.",
+  "sources": [
+    {
+      "function": "ModManager::LoadMods",
+      "file": "docs/admin/mod-loading.md",
+      "basis": "source"
+    },
+    {
+      "function": "Mod::LoadDefinitionFromFolder",
+      "file": "docs/admin/mod-loading.md",
+      "basis": "source"
+    },
+    {
+      "function": "Mod::LoadMod",
+      "file": "docs/admin/mod-loading.md",
+      "basis": "source"
+    },
+    {
+      "function": "Mod::LoadAssemblies",
+      "file": "docs/admin/mod-loading.md",
+      "basis": "source"
+    },
+    {
+      "function": "Mod::InitModCode",
+      "file": "docs/admin/mod-loading.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "modinfo-parsed",
+      "label": "ModInfo.xml parsed",
+      "doc": "The mod definition was read and parsed from ModInfo.xml during folder scanning."
+    },
+    {
+      "id": "code-mod-eac-on",
+      "label": "Needs code and AntiCheat on",
+      "doc": "The mod needs code loading while AntiCheat is enabled and SkipLoadingWithAntiCheat is set."
+    },
+    {
+      "id": "assemblies-load-ok",
+      "label": "LoadAssemblies ok",
+      "doc": "The mod assemblies loaded successfully in the assembly load pass."
+    },
+    {
+      "id": "assembly-load-error",
+      "label": "Assembly load error",
+      "doc": "An assembly load error records FailedLoadingAssembly for the mod."
+    },
+    {
+      "id": "init-ok",
+      "label": "InitModCode and IModApi.InitMod succeed",
+      "doc": "The second pass found an IModApi and InitMod completed successfully."
+    },
+    {
+      "id": "init-failed",
+      "label": "No or throwing IModApi",
+      "doc": "No IModApi was found or InitMod threw, recording a failure."
+    }
+  ],
+  "initial": "discovered",
+  "states": [
+    {
+      "id": "discovered",
+      "label": "Discovered",
+      "doc": "A mod folder has been found in the scan phase before its definition is loaded."
+    },
+    {
+      "id": "definition-loaded",
+      "label": "Definition loaded",
+      "doc": "The mod ModInfo.xml has been parsed into its definition and load state."
+    },
+    {
+      "id": "skipped",
+      "label": "Skipped",
+      "doc": "The mod was skipped because it needs code while AntiCheat is enabled."
+    },
+    {
+      "id": "assemblies-loaded",
+      "label": "Assemblies loaded",
+      "doc": "The mod DLL assemblies have been loaded in the first load pass."
+    },
+    {
+      "id": "failed",
+      "label": "Failed",
+      "doc": "The mod failed to load due to an assembly error, missing IModApi or init failure."
+    },
+    {
+      "id": "initialized",
+      "label": "Initialized",
+      "doc": "The mod IModApi InitMod code ran successfully in the second pass."
+    },
+    {
+      "id": "loaded",
+      "label": "Loaded",
+      "doc": "The mod is fully loaded with content patched and hooks registered, mapping to Success."
+    },
+    {
+      "id": "mod-load-complete",
+      "label": "Mod load complete",
+      "doc": "The per-mod load pipeline reaches its terminal outcome, loaded, failed or skipped.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "discovered",
+      "to": "definition-loaded",
+      "event": "modinfo-parsed",
+      "doc": "Scanning a mod folder parses ModInfo.xml and loads the mod definition.",
+      "src": "docs/admin/mod-loading.md:101"
+    },
+    {
+      "from": "definition-loaded",
+      "to": "skipped",
+      "event": "code-mod-eac-on",
+      "doc": "A mod needing code with AntiCheat on takes the SkipLoadingWithAntiCheat path.",
+      "src": "docs/admin/mod-loading.md:102"
+    },
+    {
+      "from": "definition-loaded",
+      "to": "assemblies-loaded",
+      "event": "assemblies-load-ok",
+      "doc": "When assemblies load without error, the mod reaches the assemblies loaded state.",
+      "src": "docs/admin/mod-loading.md:103"
+    },
+    {
+      "from": "definition-loaded",
+      "to": "failed",
+      "event": "assembly-load-error",
+      "doc": "An assembly load error records FailedLoadingAssembly for the mod.",
+      "src": "docs/admin/mod-loading.md:104"
+    },
+    {
+      "from": "assemblies-loaded",
+      "to": "initialized",
+      "event": "init-ok",
+      "doc": "InitModCode calls IModApi.InitMod in the second load pass and succeeds.",
+      "src": "docs/admin/mod-loading.md:105"
+    },
+    {
+      "from": "assemblies-loaded",
+      "to": "failed",
+      "event": "init-failed",
+      "doc": "A missing or throwing IModApi records the mod as failed.",
+      "src": "docs/admin/mod-loading.md:106"
+    },
+    {
+      "from": "initialized",
+      "to": "loaded",
+      "doc": "Content is patched and hooks registered, mapping the loaded state to Success.",
+      "src": "docs/admin/mod-loading.md:107"
+    },
+    {
+      "from": "loaded",
+      "to": "mod-load-complete",
+      "doc": "The loaded mod reaches the end of its load pipeline.",
+      "src": "docs/admin/mod-loading.md:108"
+    },
+    {
+      "from": "failed",
+      "to": "mod-load-complete",
+      "doc": "A failed mod reaches the end of its load pipeline with its failure reason recorded.",
+      "src": "docs/admin/mod-loading.md:109"
+    },
+    {
+      "from": "skipped",
+      "to": "mod-load-complete",
+      "doc": "A skipped mod reaches the end of its load pipeline without loading.",
+      "src": "docs/admin/mod-loading.md:110"
+    }
+  ],
+  "notes": [
+    "The diagram traces pipeline phases rather than the EModLoadState enum members one-to-one.",
+    "XML-only mods skip assembly and init steps and still patch content under EAC."
+  ],
+  "findings": [
+    "ModManager.LoadMods uses two ordered passes so InitMod can reference types from other mods' already loaded assemblies."
+  ]
+}

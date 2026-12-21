@@ -1,0 +1,177 @@
+{
+  "id": "loop-updatetick",
+  "title": "UpdateTick branch and pipeline",
+  "level": 2,
+  "parent": "loop-overview",
+  "subsystem": "loop",
+  "kind": "dispatcher",
+  "summary": "GameManager.UpdateTick branches between a slice-only entity tick when the game timer is not ready and players are present, and the full tick pipeline that flushes, ticks entities and distributes network updates.",
+  "sources": [
+    {
+      "function": "GameManager::UpdateTick",
+      "file": "docs/loop/loop.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::Update",
+      "file": "docs/loop/loop.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "slice-only-condition",
+      "label": "Timer not ready and players greater than 0",
+      "doc": "The branch condition selects the slice-only path when the game timer is not ready and at least one player is present."
+    },
+    {
+      "id": "full-tick-condition",
+      "label": "Else full tick",
+      "doc": "The else branch runs the full tick pipeline when the slice-only condition does not hold."
+    }
+  ],
+  "initial": "enter-update-tick",
+  "states": [
+    {
+      "id": "enter-update-tick",
+      "label": "Enter UpdateTick",
+      "doc": "Entry point of GameManager.UpdateTick for the current Unity frame."
+    },
+    {
+      "id": "slice-only",
+      "label": "Slice-only branch",
+      "doc": "Selected when the game timer is not ready for a full tick and players greater than zero."
+    },
+    {
+      "id": "tick-entities-slice",
+      "label": "TickEntitiesSlice",
+      "doc": "Runs only the slice entity tick and returns without the rest of the pipeline."
+    },
+    {
+      "id": "full-tick",
+      "label": "Full tick branch",
+      "doc": "Else branch that runs the complete simulation tick sequence."
+    },
+    {
+      "id": "flush",
+      "label": "Flush",
+      "doc": "First step of the full tick pipeline, flushing pending state before the world tick."
+    },
+    {
+      "id": "on-update-tick",
+      "label": "OnUpdateTick",
+      "doc": "World update tick stage called after flush in the full tick path."
+    },
+    {
+      "id": "tick-entities",
+      "label": "TickEntities",
+      "doc": "Entity simulation stage of the full tick path."
+    },
+    {
+      "id": "let-blocks-fall",
+      "label": "LetBlocksFall",
+      "doc": "Block fall update stage after entity ticking."
+    },
+    {
+      "id": "net-entity-distribution",
+      "label": "NetEntityDistribution",
+      "doc": "Entity network distribution step that sends observer-gated entity updates to clients."
+    },
+    {
+      "id": "send-chunks-to-clients",
+      "label": "SendChunksToClients",
+      "doc": "Chunk send stage that pushes chunk updates to connected observers."
+    },
+    {
+      "id": "optional-save",
+      "label": "Optional save",
+      "doc": "Optional save of random chunks and decorations at the end of the full tick."
+    },
+    {
+      "id": "tick-complete",
+      "label": "Tick complete",
+      "doc": "UpdateTick returns after either the slice-only path or the full tick pipeline.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "enter-update-tick",
+      "to": "slice-only",
+      "event": "slice-only-condition",
+      "doc": "When the game timer is not ready and players are greater than 0, UpdateTick takes the slice-only branch.",
+      "src": "docs/loop/loop.md:156"
+    },
+    {
+      "from": "enter-update-tick",
+      "to": "full-tick",
+      "event": "full-tick-condition",
+      "doc": "Otherwise UpdateTick takes the full tick branch.",
+      "src": "docs/loop/loop.md:157"
+    },
+    {
+      "from": "slice-only",
+      "to": "tick-entities-slice",
+      "doc": "The slice-only branch runs TickEntitiesSlice only before returning.",
+      "src": "docs/loop/loop.md:158"
+    },
+    {
+      "from": "tick-entities-slice",
+      "to": "tick-complete",
+      "doc": "TickEntitiesSlice is the final step of the slice-only path and UpdateTick returns.",
+      "src": "docs/loop/loop.md:159"
+    },
+    {
+      "from": "full-tick",
+      "to": "flush",
+      "doc": "The full tick begins with Flush before OnUpdateTick.",
+      "src": "docs/loop/loop.md:160"
+    },
+    {
+      "from": "flush",
+      "to": "on-update-tick",
+      "doc": "After Flush, the full tick calls OnUpdateTick.",
+      "src": "docs/loop/loop.md:161"
+    },
+    {
+      "from": "on-update-tick",
+      "to": "tick-entities",
+      "doc": "After OnUpdateTick, the full tick calls TickEntities.",
+      "src": "docs/loop/loop.md:162"
+    },
+    {
+      "from": "tick-entities",
+      "to": "let-blocks-fall",
+      "doc": "After TickEntities, the full tick runs LetBlocksFall.",
+      "src": "docs/loop/loop.md:163"
+    },
+    {
+      "from": "let-blocks-fall",
+      "to": "net-entity-distribution",
+      "doc": "After LetBlocksFall, the full tick runs NetEntityDistribution.",
+      "src": "docs/loop/loop.md:164"
+    },
+    {
+      "from": "net-entity-distribution",
+      "to": "send-chunks-to-clients",
+      "doc": "After NetEntityDistribution, the full tick sends chunks to clients.",
+      "src": "docs/loop/loop.md:165"
+    },
+    {
+      "from": "send-chunks-to-clients",
+      "to": "optional-save",
+      "doc": "After sending chunks, the full tick runs the optional save step.",
+      "src": "docs/loop/loop.md:166"
+    },
+    {
+      "from": "optional-save",
+      "to": "tick-complete",
+      "doc": "The optional save step completes the full tick and UpdateTick returns.",
+      "src": "docs/loop/loop.md:167"
+    }
+  ],
+  "notes": [
+    "The measured full tick runs at about 20 Hz on the internal game timer while UpdateTick is called once per Unity frame."
+  ]
+}

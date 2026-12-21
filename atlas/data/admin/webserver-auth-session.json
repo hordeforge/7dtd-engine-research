@@ -1,0 +1,60 @@
+{
+  "id": "webserver-auth-session",
+  "title": "Web authentication and session",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "protocol",
+  "summary": "Web requests are handled anonymously or through userpass, Steam OpenID or userId login routes, create an authenticated session with a sid cookie and matching IP, and drop back to anonymous on logout or sid or IP mismatch.",
+  "sources": [
+    {"function": "Webserver.ConnectionHandler::LogIn", "file": "docs/admin/webserver.md", "basis": "source"},
+    {"function": "Webserver.ConnectionHandler::IsLoggedIn", "file": "docs/admin/webserver.md", "basis": "source"},
+    {"function": "Webserver.ConnectionHandler::LogOut", "file": "docs/admin/webserver.md", "basis": "source"},
+    {"function": "Webserver.UrlHandlers.SessionHandler::HandleRequest", "file": "docs/admin/webserver.md", "basis": "source"},
+    {"function": "Webserver.Web::DoAuthentication", "file": "docs/admin/webserver.md", "basis": "source"}
+  ],
+  "variables": [],
+  "events": [
+    {"id": "request", "label": "Request at default permission level", "doc": "An anonymous request is served at the default or public permission level."},
+    {"id": "userpass-login", "label": "POST session with user and pass", "doc": "A POST to /session supplies a username and password login route."},
+    {"id": "steam-login", "label": "GET session Steam login", "doc": "A GET to /session starts the Steam OpenID redirect login flow."},
+    {"id": "userid-login", "label": "userId login", "doc": "A session login starts with a platform identifier userId."},
+    {"id": "steam-return", "label": "Return from Steam OpenID", "doc": "The browser returns from Steam OpenID to the verification callback."},
+    {"id": "credentials-ok", "label": "Credentials ok", "doc": "Userpass credentials validate and ConnectionHandler.LogIn creates the session."},
+    {"id": "openid-valid", "label": "OpenID validate ok", "doc": "Steam OpenID assertion validation succeeds and LogIn creates the session."},
+    {"id": "identifier-accepted", "label": "Identifier accepted", "doc": "The platform identifier login is accepted and LogIn creates the session."},
+    {"id": "credentials-fail", "label": "Credentials fail", "doc": "The userpass login fails and the browser receives the login-failed page."},
+    {"id": "assertion-invalid", "label": "Steam assertion invalid", "doc": "The Steam OpenID assertion is invalid and the browser returns to anonymous."},
+    {"id": "valid-session-request", "label": "Valid sid and matching IP", "doc": "A request carries a valid sid cookie from the matching client IP and stays authenticated."},
+    {"id": "sid-ip-mismatch", "label": "sid or IP mismatch", "doc": "The session cookie or client IP no longer matches, so the request must re-authenticate."},
+    {"id": "logout", "label": "GET session logout", "doc": "A GET to /session logs out through ConnectionHandler.LogOut and returns to anonymous."}
+  ],
+  "initial": "anonymous",
+  "states": [
+    {"id": "anonymous", "label": "Anonymous", "doc": "The request or client has no authenticated web session and runs at the default permission level."},
+    {"id": "user-pass", "label": "UserPass login", "doc": "The client submitted username and password to POST /session for verification."},
+    {"id": "steam-redirect", "label": "Steam redirect", "doc": "The browser was redirected to Steam OpenID for authentication."},
+    {"id": "user-id", "label": "UserId login", "doc": "The client presented a platform identifier in a userId login attempt."},
+    {"id": "steam-verify", "label": "Steam verification", "doc": "Steam returned an OpenID assertion that the server must validate."},
+    {"id": "authenticated", "label": "Authenticated", "doc": "The web session is logged in with a valid sid cookie bound to the client IP."}
+  ],
+  "transitions": [
+    {"from": "anonymous", "to": "anonymous", "event": "request", "doc": "An anonymous request proceeds at the default or public permission level.", "src": "docs/admin/webserver.md:106"},
+    {"from": "anonymous", "to": "user-pass", "event": "userpass-login", "doc": "POST /session with user and pass starts the userpass login route.", "src": "docs/admin/webserver.md:107"},
+    {"from": "anonymous", "to": "steam-redirect", "event": "steam-login", "doc": "GET /session with Steam login starts the redirect route.", "src": "docs/admin/webserver.md:108"},
+    {"from": "anonymous", "to": "user-id", "event": "userid-login", "doc": "A platform identifier userId login starts the userId route.", "src": "docs/admin/webserver.md:109"},
+    {"from": "steam-redirect", "to": "steam-verify", "event": "steam-return", "doc": "The browser returns from Steam OpenID to the verification callback.", "src": "docs/admin/webserver.md:110"},
+    {"from": "user-pass", "to": "authenticated", "event": "credentials-ok", "doc": "Valid credentials call ConnectionHandler.LogIn and authenticate the session.", "src": "docs/admin/webserver.md:111"},
+    {"from": "steam-verify", "to": "authenticated", "event": "openid-valid", "doc": "OpenID.Validate succeeds and LogIn authenticates the session.", "src": "docs/admin/webserver.md:112"},
+    {"from": "user-id", "to": "authenticated", "event": "identifier-accepted", "doc": "The accepted identifier calls LogIn and authenticates the session.", "src": "docs/admin/webserver.md:113"},
+    {"from": "user-pass", "to": "anonymous", "event": "credentials-fail", "doc": "Failed credentials return the login-failed page and anonymous state.", "src": "docs/admin/webserver.md:114"},
+    {"from": "steam-verify", "to": "anonymous", "event": "assertion-invalid", "doc": "An invalid Steam assertion returns the client to anonymous.", "src": "docs/admin/webserver.md:115"},
+    {"from": "authenticated", "to": "authenticated", "event": "valid-session-request", "doc": "A request with a valid sid cookie and matching IP stays authenticated.", "src": "docs/admin/webserver.md:116"},
+    {"from": "authenticated", "to": "anonymous", "event": "sid-ip-mismatch", "doc": "A sid or IP mismatch forces re-authentication back to anonymous.", "src": "docs/admin/webserver.md:117"},
+    {"from": "authenticated", "to": "anonymous", "event": "logout", "doc": "GET /session logout runs ConnectionHandler.LogOut and returns to anonymous.", "src": "docs/admin/webserver.md:118"}
+  ],
+  "notes": [
+    "The sid cookie is set HttpOnly with path / and session validation checks IsLoggedIn(sessionId, ip).",
+    "Steam OpenID remote verification is external and remains a residual."
+  ]
+}

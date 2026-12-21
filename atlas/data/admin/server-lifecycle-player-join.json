@@ -1,0 +1,219 @@
+{
+  "id": "server-lifecycle-player-join",
+  "title": "Player join and persistence",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "lifecycle",
+  "summary": "A joining client authenticates, loads or creates player data, gets an entity spawned and enters active ticking, with periodic saves and a final save plus persistent list update on disconnect.",
+  "sources": [
+    {
+      "function": "GameManager::RequestToSpawnPlayer",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::PlayerSpawnedInWorld",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerDataFile::Load",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerDataFile::Save",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "PersistentPlayerList::SavePersistentPlayerData",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "login-accepted",
+      "label": "PlayerLogin accepted",
+      "doc": "The authorizer chain accepts the player login and the join advances to player data loading."
+    },
+    {
+      "id": "load-ok",
+      "label": "Primary player file loads",
+      "doc": "PlayerDataFile.Load reads the primary player profile successfully."
+    },
+    {
+      "id": "load-failed",
+      "label": "Primary load fails",
+      "doc": "The primary player file load fails, so the flow uses a backup or a fresh profile."
+    },
+    {
+      "id": "save-periodic",
+      "label": "Periodic or on-change save",
+      "doc": "The active player is saved periodically or when player state changes, then returns to active."
+    },
+    {
+      "id": "player-leaves",
+      "label": "Player leaves",
+      "doc": "The player leaves the server, triggering a final save and PersistentPlayerList update."
+    }
+  ],
+  "initial": "connecting",
+  "states": [
+    {
+      "id": "connecting",
+      "label": "Connecting",
+      "doc": "A client is connecting and the server has not yet accepted its player login."
+    },
+    {
+      "id": "authenticated",
+      "label": "Authenticated",
+      "doc": "PlayerLogin was accepted through the platform authorizer chain and login is done."
+    },
+    {
+      "id": "load-data",
+      "label": "Load player data",
+      "doc": "The server tries to load the player profile from disk with PlayerDataFile.Load."
+    },
+    {
+      "id": "backup-or-new",
+      "label": "Backup or fresh profile",
+      "doc": "Primary load failed so the server falls back to a backup or creates a fresh profile."
+    },
+    {
+      "id": "data-loaded",
+      "label": "Data loaded",
+      "doc": "Player data is loaded and ready to create the player entity for joining."
+    },
+    {
+      "id": "entity-created",
+      "label": "Entity created",
+      "doc": "RequestToSpawnPlayer creates the entity and converts it to a player."
+    },
+    {
+      "id": "id-sent",
+      "label": "Player id sent",
+      "doc": "The server sends NetPackagePlayerId and SpawnEntityInWorld for the new player."
+    },
+    {
+      "id": "spawned",
+      "label": "Spawned",
+      "doc": "NetPackagePlayerSpawnedInWorld arrives and PlayerSpawnedInWorld marks the player present."
+    },
+    {
+      "id": "active",
+      "label": "Active",
+      "doc": "The spawned player entity ticks under the entity AI and simulation systems."
+    },
+    {
+      "id": "saving",
+      "label": "Saving player",
+      "doc": "FromPlayer converts the entity to PlayerDataFile and Save writes the player file."
+    },
+    {
+      "id": "disconnected",
+      "label": "Disconnected",
+      "doc": "The player left, the final save ran and PersistentPlayerList was updated."
+    },
+    {
+      "id": "join-complete",
+      "label": "Player lifecycle complete",
+      "doc": "The player join and persistence flow reaches its terminal disconnected state.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "connecting",
+      "to": "authenticated",
+      "event": "login-accepted",
+      "doc": "PlayerLogin accepted through the platform authorizer chain authenticates the client.",
+      "src": "docs/admin/server-lifecycle.md:311"
+    },
+    {
+      "from": "authenticated",
+      "to": "load-data",
+      "doc": "After authentication the server loads the player profile with PlayerDataFile.Load.",
+      "src": "docs/admin/server-lifecycle.md:313"
+    },
+    {
+      "from": "load-data",
+      "to": "data-loaded",
+      "event": "load-ok",
+      "doc": "When the primary player file loads, the data is ready.",
+      "src": "docs/admin/server-lifecycle.md:314"
+    },
+    {
+      "from": "load-data",
+      "to": "backup-or-new",
+      "event": "load-failed",
+      "doc": "When the primary load fails, the server tries a backup or a fresh profile.",
+      "src": "docs/admin/server-lifecycle.md:315"
+    },
+    {
+      "from": "backup-or-new",
+      "to": "data-loaded",
+      "doc": "The backup or fresh profile path reaches data loaded.",
+      "src": "docs/admin/server-lifecycle.md:316"
+    },
+    {
+      "from": "data-loaded",
+      "to": "entity-created",
+      "doc": "RequestToSpawnPlayer creates the entity and converts it to a player.",
+      "src": "docs/admin/server-lifecycle.md:317"
+    },
+    {
+      "from": "entity-created",
+      "to": "id-sent",
+      "doc": "The server sends NetPackagePlayerId and SpawnEntityInWorld.",
+      "src": "docs/admin/server-lifecycle.md:318"
+    },
+    {
+      "from": "id-sent",
+      "to": "spawned",
+      "doc": "NetPackagePlayerSpawnedInWorld triggers PlayerSpawnedInWorld to complete spawn.",
+      "src": "docs/admin/server-lifecycle.md:319"
+    },
+    {
+      "from": "spawned",
+      "to": "active",
+      "doc": "After spawning, the entity enters active ticking.",
+      "src": "docs/admin/server-lifecycle.md:320"
+    },
+    {
+      "from": "active",
+      "to": "saving",
+      "doc": "Active player state converts to PlayerDataFile and saves on the periodic or change path.",
+      "src": "docs/admin/server-lifecycle.md:321"
+    },
+    {
+      "from": "saving",
+      "to": "active",
+      "event": "save-periodic",
+      "doc": "After a periodic or on-change save, the player returns to active.",
+      "src": "docs/admin/server-lifecycle.md:322"
+    },
+    {
+      "from": "active",
+      "to": "disconnected",
+      "event": "player-leaves",
+      "doc": "When the player leaves, a final save runs and PersistentPlayerList updates.",
+      "src": "docs/admin/server-lifecycle.md:323"
+    },
+    {
+      "from": "disconnected",
+      "to": "join-complete",
+      "doc": "The disconnected player reaches the end of the join and persistence flow.",
+      "src": "docs/admin/server-lifecycle.md:324"
+    }
+  ],
+  "notes": [
+    "PlayerSpawnedInWorld emits ModEvents.PlayerSpawnedInWorld and broadcasts a joined-game message for EnterMultiplayer and JoinMultiplayer respawn reasons."
+  ],
+  "findings": [
+    "PersistentPlayerList.SpawnPointRemoved clears matching bedrolls and AutoFixNameCollisions assigns collision suffixes to duplicate names."
+  ]
+}

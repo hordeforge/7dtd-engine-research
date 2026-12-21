@@ -1,0 +1,248 @@
+{
+  "id": "managers-modevents",
+  "title": "ModEvents lifecycle hooks",
+  "level": 2,
+  "parent": "loop-overview",
+  "subsystem": "loop",
+  "kind": "lifecycle",
+  "summary": "The ModEvents static hook surface traces server startup through game start, world creation and running, with per-frame update hooks, player join and disconnect hooks, and the shutdown sequence.",
+  "sources": [
+    {
+      "function": "ModEvents::.cctor",
+      "file": "docs/loop/managers.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::gmUpdate",
+      "file": "docs/loop/managers.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "unity-update",
+      "label": "UnityUpdate per frame prologue",
+      "doc": "Fired on each frame from the gmUpdate prologue through the SUnityUpdate mod event."
+    },
+    {
+      "id": "game-update",
+      "label": "GameUpdate per frame epilogue",
+      "doc": "Fired on each frame from the gmUpdate epilogue through the SGameUpdate mod event."
+    },
+    {
+      "id": "player-login",
+      "label": "Client connect",
+      "doc": "A client connects and enters the PlayerLogin hook on the auth path."
+    },
+    {
+      "id": "player-disconnected",
+      "label": "Player disconnected",
+      "doc": "A connected player disconnects and fires the PlayerDisconnected hook before returning to running."
+    },
+    {
+      "id": "world-shutting-down",
+      "label": "World shutting down",
+      "doc": "The world begins shutdown, firing WorldShuttingDown before GameShutdown."
+    }
+  ],
+  "initial": "process-start",
+  "states": [
+    {
+      "id": "process-start",
+      "label": "Process start",
+      "doc": "Server process has started and before GameAwake."
+    },
+    {
+      "id": "game-awake",
+      "label": "GameAwake",
+      "doc": "Startup hook fired when the game awakens on the dedicated process."
+    },
+    {
+      "id": "game-starting",
+      "label": "GameStarting",
+      "doc": "Startup hook fired while the game is starting."
+    },
+    {
+      "id": "game-start-done",
+      "label": "GameStartDone",
+      "doc": "Startup hook fired after game start completes."
+    },
+    {
+      "id": "create-world-done",
+      "label": "CreateWorldDone",
+      "doc": "Hook fired after the world has been created."
+    },
+    {
+      "id": "running",
+      "label": "Running",
+      "doc": "Server is running and can fire frame, player and shutdown hooks."
+    },
+    {
+      "id": "unity-update",
+      "label": "UnityUpdate hook",
+      "doc": "Per-frame hook fired from the gmUpdate prologue."
+    },
+    {
+      "id": "game-update",
+      "label": "GameUpdate hook",
+      "doc": "Per-frame hook fired from the gmUpdate epilogue."
+    },
+    {
+      "id": "player-login",
+      "label": "PlayerLogin",
+      "doc": "Interruptible hook fired on the auth path when a client connects."
+    },
+    {
+      "id": "player-joined-game",
+      "label": "PlayerJoinedGame",
+      "doc": "Hook fired after a player joins the game."
+    },
+    {
+      "id": "player-spawning",
+      "label": "PlayerSpawning",
+      "doc": "Hook fired while a player is being spawned into the world."
+    },
+    {
+      "id": "player-spawned-in-world",
+      "label": "PlayerSpawnedInWorld",
+      "doc": "Hook fired after the player is spawned in the world."
+    },
+    {
+      "id": "player-disconnected",
+      "label": "PlayerDisconnected",
+      "doc": "Hook fired when a player disconnects from the server."
+    },
+    {
+      "id": "world-shutting-down",
+      "label": "WorldShuttingDown",
+      "doc": "Hook fired when the world is shutting down."
+    },
+    {
+      "id": "game-shutdown",
+      "label": "GameShutdown",
+      "doc": "Final hook fired when the game shuts down."
+    },
+    {
+      "id": "hook-sequence-complete",
+      "label": "Hook sequence complete",
+      "doc": "The ModEvents lifecycle reaches the shutdown end point.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "process-start",
+      "to": "game-awake",
+      "doc": "Startup advances from process start to the GameAwake hook.",
+      "src": "docs/loop/managers.md:89"
+    },
+    {
+      "from": "game-awake",
+      "to": "game-starting",
+      "doc": "After GameAwake, startup advances to GameStarting.",
+      "src": "docs/loop/managers.md:90"
+    },
+    {
+      "from": "game-starting",
+      "to": "game-start-done",
+      "doc": "After GameStarting, startup advances to GameStartDone.",
+      "src": "docs/loop/managers.md:91"
+    },
+    {
+      "from": "game-start-done",
+      "to": "create-world-done",
+      "doc": "After GameStartDone, startup advances to CreateWorldDone.",
+      "src": "docs/loop/managers.md:92"
+    },
+    {
+      "from": "create-world-done",
+      "to": "running",
+      "doc": "After CreateWorldDone, the server is running and can fire runtime hooks.",
+      "src": "docs/loop/managers.md:93"
+    },
+    {
+      "from": "running",
+      "to": "unity-update",
+      "event": "unity-update",
+      "doc": "Each frame the gmUpdate prologue fires UnityUpdate.",
+      "src": "docs/loop/managers.md:94"
+    },
+    {
+      "from": "running",
+      "to": "game-update",
+      "event": "game-update",
+      "doc": "Each frame the gmUpdate epilogue fires GameUpdate.",
+      "src": "docs/loop/managers.md:95"
+    },
+    {
+      "from": "running",
+      "to": "player-login",
+      "event": "player-login",
+      "doc": "A client connect triggers PlayerLogin on the auth path.",
+      "src": "docs/loop/managers.md:96"
+    },
+    {
+      "from": "player-login",
+      "to": "player-joined-game",
+      "doc": "After PlayerLogin, a successful join fires PlayerJoinedGame.",
+      "src": "docs/loop/managers.md:97"
+    },
+    {
+      "from": "player-joined-game",
+      "to": "player-spawning",
+      "doc": "After PlayerJoinedGame, the join sequence fires PlayerSpawning.",
+      "src": "docs/loop/managers.md:98"
+    },
+    {
+      "from": "player-spawning",
+      "to": "player-spawned-in-world",
+      "doc": "After PlayerSpawning, the join sequence fires PlayerSpawnedInWorld.",
+      "src": "docs/loop/managers.md:99"
+    },
+    {
+      "from": "player-spawned-in-world",
+      "to": "running",
+      "doc": "After PlayerSpawnedInWorld, the server returns to running.",
+      "src": "docs/loop/managers.md:100"
+    },
+    {
+      "from": "running",
+      "to": "player-disconnected",
+      "event": "player-disconnected",
+      "doc": "A connected player leaving fires PlayerDisconnected.",
+      "src": "docs/loop/managers.md:101"
+    },
+    {
+      "from": "player-disconnected",
+      "to": "running",
+      "doc": "After PlayerDisconnected, the server returns to running.",
+      "src": "docs/loop/managers.md:102"
+    },
+    {
+      "from": "running",
+      "to": "world-shutting-down",
+      "event": "world-shutting-down",
+      "doc": "When the world shuts down, the server fires WorldShuttingDown.",
+      "src": "docs/loop/managers.md:103"
+    },
+    {
+      "from": "world-shutting-down",
+      "to": "game-shutdown",
+      "doc": "After WorldShuttingDown, the server fires GameShutdown.",
+      "src": "docs/loop/managers.md:104"
+    },
+    {
+      "from": "game-shutdown",
+      "to": "hook-sequence-complete",
+      "doc": "GameShutdown ends the ModEvents lifecycle sequence.",
+      "src": "docs/loop/managers.md:105"
+    }
+  ],
+  "notes": [
+    "ModEvents subscribe sets are content and mod dependent; only the hook field names are closed from the assembly."
+  ],
+  "findings": [
+    "Stock V3.1.0 had 15 of 22 ModEvents events subscribed by GameCore, and the EfficientServer plus APM bridge stack added one anonymous GameStartDone handler."
+  ]
+}

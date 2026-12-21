@@ -1,0 +1,42 @@
+{
+  "id": "server-lifecycle-rounds",
+  "title": "Game state day and blood moon cycle",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "fsm",
+  "summary": "The GameStateManager world clock alternates day and night, and on a blood moon day enters the blood moon day and night states before returning to day on the next dawn and round advance.",
+  "sources": [
+    {"function": "GameStateManager::OnUpdateTick", "file": "docs/admin/server-lifecycle.md", "basis": "source"},
+    {"function": "GameStateManager::nextRound", "file": "docs/admin/server-lifecycle.md", "basis": "source"},
+    {"function": "GameStateManager::InitGame", "file": "docs/admin/server-lifecycle.md", "basis": "source"}
+  ],
+  "variables": [],
+  "events": [
+    {"id": "dusk", "label": "World time crosses dusk", "doc": "The world clock crosses the dusk boundary, moving a normal day into night."},
+    {"id": "dawn", "label": "Dawn and next round", "doc": "Dawn arrives and nextRound advances the round index, returning night to day."},
+    {"id": "blood-moon-day-reached", "label": "Day equals SetBloodMoonDay target", "doc": "The current day matches the blood moon target day set by SetBloodMoonDay."},
+    {"id": "blood-moon-dusk", "label": "Dusk with horde spawn", "doc": "Dusk on a blood moon day starts the blood moon night and horde spawning."},
+    {"id": "blood-moon-dawn", "label": "Dawn after blood moon", "doc": "Dawn ends the blood moon night, advances the round and schedules the next blood moon."}
+  ],
+  "initial": "day",
+  "states": [
+    {"id": "day", "label": "Day", "doc": "Normal daytime state of the world clock outside a blood moon night."},
+    {"id": "night", "label": "Night", "doc": "Normal nighttime state entered when world time crosses dusk."},
+    {"id": "blood-moon-day", "label": "BloodMoonDay", "doc": "Daytime on the blood moon target day before the horde rises at dusk."},
+    {"id": "blood-moon-night", "label": "BloodMoonNight", "doc": "Blood moon night after dusk with the horde spawn active."}
+  ],
+  "transitions": [
+    {"from": "day", "to": "night", "event": "dusk", "doc": "World time crosses dusk and the cycle enters normal night.", "src": "docs/admin/server-lifecycle.md:103"},
+    {"from": "night", "to": "day", "event": "dawn", "doc": "Dawn calls nextRound and the cycle returns to day.", "src": "docs/admin/server-lifecycle.md:104"},
+    {"from": "day", "to": "blood-moon-day", "event": "blood-moon-day-reached", "doc": "When the day matches the SetBloodMoonDay target, the cycle enters BloodMoonDay.", "src": "docs/admin/server-lifecycle.md:105"},
+    {"from": "blood-moon-day", "to": "blood-moon-night", "event": "blood-moon-dusk", "doc": "Dusk on BloodMoonDay starts the horde spawn and enters BloodMoonNight.", "src": "docs/admin/server-lifecycle.md:106"},
+    {"from": "blood-moon-night", "to": "day", "event": "blood-moon-dawn", "doc": "Dawn calls nextRound, schedules the next blood moon and returns to day.", "src": "docs/admin/server-lifecycle.md:107"}
+  ],
+  "notes": [
+    "GameStateManager.OnUpdateTick is server only and also advances time limit, day limit and frag limit round conditions."
+  ],
+  "findings": [
+    "Game modes are a thin registry that configures GamePrefs; they do not drive per-tick logic themselves."
+  ]
+}

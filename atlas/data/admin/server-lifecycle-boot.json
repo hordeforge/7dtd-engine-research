@@ -1,0 +1,178 @@
+{
+  "id": "server-lifecycle-boot",
+  "title": "Dedicated server boot sequence",
+  "level": 2,
+  "parent": "admin-overview",
+  "subsystem": "admin",
+  "kind": "lifecycle",
+  "summary": "The dedicated process boots through StartGame and startGameCo, reads the EAC advisory without a managed abort, creates or loads the world, initializes the game state and enters the running frame loop until shutdown saves and cleans up.",
+  "sources": [
+    {
+      "function": "GameManager::StartGame",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::startGameCo",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::StartAsServer",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::createWorld",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameStateManager::InitGame",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    },
+    {
+      "function": "GameManager::SaveAndCleanupWorld",
+      "file": "docs/admin/server-lifecycle.md",
+      "basis": "source"
+    }
+  ],
+  "variables": [],
+  "events": [
+    {
+      "id": "players-or-ticks",
+      "label": "Players join or simulation ticks",
+      "doc": "While running, the server loops through player joins and simulation ticks."
+    },
+    {
+      "id": "shutdown-requested",
+      "label": "Shutdown requested or application quit",
+      "doc": "A shutdown request or OnApplicationQuit moves the server from running to saving."
+    }
+  ],
+  "initial": "booting",
+  "states": [
+    {
+      "id": "booting",
+      "label": "Booting",
+      "doc": "Dedicated process startup before GameManager.StartGame is called."
+    },
+    {
+      "id": "start-game",
+      "label": "StartGame",
+      "doc": "GameManager.StartGame offline initializes asset managers and starts startGameCo."
+    },
+    {
+      "id": "eac-advisory",
+      "label": "EAC advisory",
+      "doc": "startGameCo reads GameServerInfo.EACEnabled and logs the eacWarning advisory only."
+    },
+    {
+      "id": "start-as-server",
+      "label": "StartAsServer",
+      "doc": "The dedicated server routes through StartAsServer to create or load the game world."
+    },
+    {
+      "id": "create-world",
+      "label": "CreateWorld",
+      "doc": "createWorld runs with the level name, location and game name."
+    },
+    {
+      "id": "world-loaded",
+      "label": "World loaded",
+      "doc": "The chunk cluster and WorldState have loaded for the dedicated server."
+    },
+    {
+      "id": "game-started",
+      "label": "Game started",
+      "doc": "GameStateManager.InitGame(server) initializes game state and marks the game started."
+    },
+    {
+      "id": "running",
+      "label": "Running",
+      "doc": "The frame loop drives UpdateTick while players join and simulation ticks run."
+    },
+    {
+      "id": "saving",
+      "label": "Saving and cleanup",
+      "doc": "SaveAndCleanupWorld saves world state, runs cleanup and quits the process."
+    },
+    {
+      "id": "boot-complete",
+      "label": "Process complete",
+      "doc": "The dedicated server lifecycle reaches its terminal end after saving and cleanup.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "booting",
+      "to": "start-game",
+      "doc": "Boot reaches GameManager.StartGame(offline) to start the server boot coroutine.",
+      "src": "docs/admin/server-lifecycle.md:56"
+    },
+    {
+      "from": "start-game",
+      "to": "eac-advisory",
+      "doc": "On a dedicated server startGameCo reads GameServerInfo.EACEnabled and logs an advisory.",
+      "src": "docs/admin/server-lifecycle.md:57"
+    },
+    {
+      "from": "eac-advisory",
+      "to": "start-as-server",
+      "doc": "Boot proceeds after the EAC advisory with no managed abort.",
+      "src": "docs/admin/server-lifecycle.md:58"
+    },
+    {
+      "from": "start-as-server",
+      "to": "create-world",
+      "doc": "StartAsServer calls createWorld with the level name, location and game name.",
+      "src": "docs/admin/server-lifecycle.md:59"
+    },
+    {
+      "from": "create-world",
+      "to": "world-loaded",
+      "doc": "createWorld loads the chunk cluster and WorldState.",
+      "src": "docs/admin/server-lifecycle.md:60"
+    },
+    {
+      "from": "world-loaded",
+      "to": "game-started",
+      "doc": "GameStateManager.InitGame(server) initializes the game and marks it started.",
+      "src": "docs/admin/server-lifecycle.md:61"
+    },
+    {
+      "from": "game-started",
+      "to": "running",
+      "doc": "The frame loop begins driving UpdateTick once the game has started.",
+      "src": "docs/admin/server-lifecycle.md:62"
+    },
+    {
+      "from": "running",
+      "to": "running",
+      "event": "players-or-ticks",
+      "doc": "While running, the server continues through player joins and simulation ticks.",
+      "src": "docs/admin/server-lifecycle.md:63"
+    },
+    {
+      "from": "running",
+      "to": "saving",
+      "event": "shutdown-requested",
+      "doc": "A shutdown request or OnApplicationQuit moves the server into saving.",
+      "src": "docs/admin/server-lifecycle.md:64"
+    },
+    {
+      "from": "saving",
+      "to": "boot-complete",
+      "doc": "SaveAndCleanupWorld runs cleanup and quits the process.",
+      "src": "docs/admin/server-lifecycle.md:65"
+    }
+  ],
+  "notes": [
+    "There is no managed integrity-violation abort on the dedicated boot path; the EAC integrity strings live in a client-only gmUpdate branch."
+  ],
+  "findings": [
+    "IsStartingGame and waitForGameStart gate work until the world is ready, and a non-null get_World is the readiness signal for other systems such as the web server."
+  ]
+}
