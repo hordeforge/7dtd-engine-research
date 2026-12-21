@@ -1,0 +1,47 @@
+{
+  "id": "tile-entities-power-powered-trap",
+  "title": "Powered trap armed, firing and cooldown",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "A powered trap arms when HandlePowerReceived supplies the full RequiredPower, fires at targets in range and matching its mask, consumes ranged ammo per shot, recovers into cooldown and re-arms after the attack interval, stops on empty ammo until reloaded, and drops to unpowered when power is cut.",
+  "sources": [
+    { "function": "PowerItem::HandlePowerReceived", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerTrigger::HandlePowerUpdate", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "TileEntityPoweredRangedTrap::DecrementAmmo", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "isPowered", "role": "internal", "type": "bool", "init": 0, "doc": "True only when HandlePowerReceived supplies the full RequiredPower; partial power leaves the trap unpowered." }
+  ],
+  "events": [
+    { "id": "full-power", "label": "Full RequiredPower received", "doc": "HandlePowerReceived gives the trap its full RequiredPower and sets isPowered true." },
+    { "id": "target-in-range", "label": "Target in range", "doc": "A target is in range and matches the trap target mask." },
+    { "id": "interval-elapsed", "label": "Attack interval elapsed", "doc": "The attack interval elapses while the trap remains powered." },
+    { "id": "ammo-empty", "label": "Ranged trap out of ammo", "doc": "A ranged trap's ammo runs out after firing." },
+    { "id": "reloaded", "label": "Trap reloaded", "doc": "Ammo is reloaded into the out-of-ammo trap." },
+    { "id": "power-cut", "label": "Power cut", "doc": "The trigger becomes inactive or the source turns off, cutting power to the trap." }
+  ],
+  "initial": "unpowered",
+  "states": [
+    { "id": "unpowered", "label": "Unpowered", "doc": "The trap lacks full RequiredPower and cannot fire." },
+    { "id": "armed", "label": "Armed", "doc": "The trap has full power and waits for a valid target in range." },
+    { "id": "firing", "label": "Firing", "doc": "The trap fires a shot consuming ammo or sweeps its blade at a valid target." },
+    { "id": "cooldown", "label": "Cooldown", "doc": "The trap recovered from a shot or swing and waits out the attack interval." },
+    { "id": "out-of-ammo", "label": "Out of ammo", "doc": "The ranged trap has no ammo left and stays out of ammo until reloaded." }
+  ],
+  "transitions": [
+    { "from": "unpowered", "to": "armed", "event": "full-power", "actions": ["isPowered = 1"], "calls": ["PowerItem::HandlePowerReceived"], "doc": "HandlePowerReceived supplies the full RequiredPower and sets isPowered true.", "src": "docs/gameplay/tile-entities-power.md:1359" },
+    { "from": "armed", "to": "firing", "event": "target-in-range", "doc": "A target enters range and matches the trap target mask.", "src": "docs/gameplay/tile-entities-power.md:1360" },
+    { "from": "firing", "to": "cooldown", "calls": ["TileEntityPoweredRangedTrap::DecrementAmmo"], "doc": "A shot fires and DecrementAmmo consumes ranged ammo, or a blade swing finishes.", "src": "docs/gameplay/tile-entities-power.md:1361" },
+    { "from": "cooldown", "to": "armed", "event": "interval-elapsed", "doc": "The attack interval elapses while the trap stays powered.", "src": "docs/gameplay/tile-entities-power.md:1362" },
+    { "from": "firing", "to": "out-of-ammo", "event": "ammo-empty", "doc": "A ranged trap has no ammo left after firing and stops firing.", "src": "docs/gameplay/tile-entities-power.md:1363" },
+    { "from": "out-of-ammo", "to": "armed", "event": "reloaded", "doc": "Ammo is reloaded and the trap returns to armed.", "src": "docs/gameplay/tile-entities-power.md:1364" },
+    { "from": "armed", "to": "unpowered", "event": "power-cut", "actions": ["isPowered = 0"], "calls": ["PowerTrigger::HandlePowerUpdate"], "doc": "Trigger inactive or source off cuts power and isPowered clears.", "src": "docs/gameplay/tile-entities-power.md:1365" },
+    { "from": "firing", "to": "unpowered", "event": "power-cut", "actions": ["isPowered = 0"], "doc": "Power is cut mid-fire and the trap returns to unpowered.", "src": "docs/gameplay/tile-entities-power.md:1366" }
+  ],
+  "notes": [
+    "Victim filtering uses TargetSelf, TargetAllies, TargetStrangers and TargetZombies masks on the ranged trap.",
+    "TileEntityPowered.read stores wireDataList, parent position, PowerItemType and isPlayerPlaced, and in network mode the live isPowered bit."
+  ]
+}

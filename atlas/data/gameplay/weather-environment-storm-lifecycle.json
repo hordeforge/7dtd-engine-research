@@ -1,0 +1,48 @@
+{
+  "id": "weather-environment-storm-lifecycle",
+  "title": "Per-biome storm state machine",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "BiomeWeather.ServerTimeUpdate schedules the next storm off GameRandom, switches to the stormbuild weather during Building, enters Storming when the build window elapses, and resets to Clear after stormWorldTime plus stormDuration; StormFrequency zero disables storms by pinning stormWorldTime to int.MaxValue.",
+  "sources": [
+    { "function": "WeatherManager/BiomeWeather::ServerTimeUpdate", "file": "docs/gameplay/weather-environment.md", "basis": "source" },
+    { "function": "WeatherManager/BiomeWeather::SetWeather", "file": "docs/gameplay/weather-environment.md", "basis": "source" },
+    { "function": "WeatherManager::SetStorm", "file": "docs/gameplay/weather-environment.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "stormState", "role": "output", "type": "int", "init": 0, "values": { "0": "clear", "1": "building", "2": "storming" }, "doc": "Per-biome storm state: 0 clear, 1 building storm, 2 storming." },
+    { "name": "stormFrequency", "role": "input", "type": "int", "init": 0, "doc": "World.StormFrequency from world data; zero pins stormWorldTime to int.MaxValue and disables storms." },
+    { "name": "stormWorldTime", "role": "internal", "type": "int", "init": 0, "doc": "Scheduled world time when the next storm starts; int.MaxValue when storms are disabled." },
+    { "name": "stormDuration", "role": "internal", "type": "int", "init": 0, "doc": "Scheduled storm length in world time, picked with GameRandom for the next storm." }
+  ],
+  "stateVar": "stormState",
+  "events": [
+    { "id": "storm-time-reached", "label": "stormWorldTime reached", "doc": "World time reaches stormWorldTime and SetWeather switches to stormbuild." },
+    { "id": "countdown-tick", "label": "Build countdown tick", "doc": "remainingSeconds counts down during the build window and is sent to clients." },
+    { "id": "build-window-elapsed", "label": "Build window elapsed", "doc": "The stormbuild window elapses and SetWeather switches to the storm weather." },
+    { "id": "storm-duration-elapsed", "label": "Storm duration elapsed", "doc": "World time passes stormWorldTime plus stormDuration and the storm clears and reschedules." },
+    { "id": "storms-disabled", "label": "StormFrequency is zero", "doc": "World.StormFrequency is zero, so stormWorldTime is pinned to int.MaxValue and storms never start." }
+  ],
+  "initial": "clear",
+  "states": [
+    { "id": "clear", "label": "Clear", "doc": "stormState is zero and the biome is not in a storm; the next storm may be scheduled or disabled." },
+    { "id": "scheduled", "label": "Scheduled", "doc": "The next stormWorldTime and stormDuration were picked with GameRandom and the biome waits for that time." },
+    { "id": "building", "label": "Building", "doc": "stormState is one, SetWeather switched to stormbuild and remainingSeconds counts down to clients." },
+    { "id": "storming", "label": "Storming", "doc": "stormState is two and SetWeather switched to storm until stormWorldTime plus stormDuration passes." }
+  ],
+  "transitions": [
+    { "from": "clear", "to": "scheduled", "doc": "ServerTimeUpdate picks the next stormWorldTime and stormDuration with GameRandom while clear.", "src": "docs/gameplay/weather-environment.md:151" },
+    { "from": "scheduled", "to": "building", "event": "storm-time-reached", "actions": ["stormState = 1"], "calls": ["WeatherManager/BiomeWeather::SetWeather"], "doc": "World time reaches stormWorldTime, SetWeather switches to stormbuild and stormState becomes 1.", "src": "docs/gameplay/weather-environment.md:152" },
+    { "from": "building", "to": "building", "event": "countdown-tick", "doc": "remainingSeconds counts down during the build window and is sent to clients.", "src": "docs/gameplay/weather-environment.md:153" },
+    { "from": "building", "to": "storming", "event": "build-window-elapsed", "actions": ["stormState = 2"], "calls": ["WeatherManager/BiomeWeather::SetWeather"], "doc": "The build window elapses, SetWeather switches to storm and stormState becomes 2.", "src": "docs/gameplay/weather-environment.md:154" },
+    { "from": "storming", "to": "clear", "event": "storm-duration-elapsed", "actions": ["stormState = 0"], "doc": "World time passes stormWorldTime plus stormDuration, stormState resets to 0 and a new storm is rescheduled.", "src": "docs/gameplay/weather-environment.md:155" },
+    { "from": "clear", "to": "clear", "event": "storms-disabled", "actions": ["stormWorldTime = 2147483647"], "doc": "StormFrequency zero pins stormWorldTime to int.MaxValue so storms never start.", "src": "docs/gameplay/weather-environment.md:156" }
+  ],
+  "notes": [
+    "stormState values are only 0, 1 and 2; Scheduled is a scheduling phase without its own stormState value in the doc prose.",
+    "SetStorm stamps stormWorldTime and stormDuration directly on every BiomeWeather for an admin instant storm, bypassing the Scheduled delay.",
+    "Independent of storms, nextRandWorldTime rerolls ordinary weather through BiomeDefinition.WeatherRandomize."
+  ]
+}

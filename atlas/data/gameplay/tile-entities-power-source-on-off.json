@@ -1,0 +1,52 @@
+{
+  "id": "tile-entities-power-source-on-off",
+  "title": "Power source on/off and distribution cycle",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "A power source turns on when switched, generates while CurrentPower is below MaxPower, offers min(MaxOutput, CurrentPower) to children and drains LastPowerUsed, and turns off either automatically when a generator runs out of fuel or directly when the player switches it off.",
+  "sources": [
+    { "function": "PowerSource::Update", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerSource::HandleSendPower", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerGenerator::TickPowerGeneration", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerGenerator::ShouldAutoTurnOff", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerSolarPanel::HandleSendPower", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "currentPower", "role": "internal", "type": "int", "init": 0, "doc": "Stored power of the source; generation adds to it and distribution subtracts LastPowerUsed." },
+    { "name": "maxPower", "role": "input", "type": "int", "init": 0, "doc": "Maximum stored power of the source from block data; TickPowerGeneration runs only below this value." },
+    { "name": "isOn", "role": "internal", "type": "bool", "init": 0, "doc": "Source on/off flag; off blocks HandleSendPower and AutoOff clears it." },
+    { "name": "lastPowerUsed", "role": "internal", "type": "int", "init": 0, "doc": "Power requested by children during the last distribution pass and drained from CurrentPower." }
+  ],
+  "events": [
+    { "id": "switch-on", "label": "Player switches source on", "doc": "The player switches the source on and sets IsOn true." },
+    { "id": "power-below-max", "label": "CurrentPower below MaxPower", "doc": "HandleSendPower calls TickPowerGeneration while CurrentPower is below MaxPower." },
+    { "id": "should-auto-turn-off", "label": "Auto turn-off condition", "doc": "ShouldAutoTurnOff returns true, which happens for a PowerGenerator with no fuel left." },
+    { "id": "switch-off", "label": "Player switches source off", "doc": "The player switches the source off directly." }
+  ],
+  "initial": "off",
+  "states": [
+    { "id": "off", "label": "Off", "doc": "The source is off; HandleSendPower returns early and no power is offered to children." },
+    { "id": "on", "label": "On", "doc": "The source is on and ready to generate or distribute during Update." },
+    { "id": "generating", "label": "Generating", "doc": "TickPowerGeneration adds power while CurrentPower is below MaxPower and clamps at the maximum." },
+    { "id": "distributing", "label": "Distributing", "doc": "The source offers min(MaxOutput, CurrentPower) to its children and accumulates LastPowerUsed." },
+    { "id": "autooff", "label": "Auto off", "doc": "ShouldAutoTurnOff requested shutdown; the source zeroes power and clears IsOn." }
+  ],
+  "transitions": [
+    { "from": "off", "to": "on", "event": "switch-on", "actions": ["isOn = 1"], "doc": "Player switches the source on and sets IsOn true so HandleSendPower can run.", "src": "docs/gameplay/tile-entities-power.md:460" },
+    { "from": "on", "to": "generating", "event": "power-below-max", "calls": ["PowerGenerator::TickPowerGeneration"], "doc": "When CurrentPower is below MaxPower the virtual TickPowerGeneration runs and clamps at the maximum.", "src": "docs/gameplay/tile-entities-power.md:461" },
+    { "from": "generating", "to": "distributing", "calls": ["PowerItem::HandlePowerReceived"], "doc": "The source offers min(MaxOutput, CurrentPower) to each child through HandlePowerReceived and accumulates LastPowerUsed.", "src": "docs/gameplay/tile-entities-power.md:462" },
+    { "from": "distributing", "to": "on", "actions": ["currentPower -= lastPowerUsed"], "doc": "LastPowerUsed is drained from CurrentPower and the source returns to its on state.", "src": "docs/gameplay/tile-entities-power.md:463" },
+    { "from": "on", "to": "autooff", "event": "should-auto-turn-off", "calls": ["PowerGenerator::ShouldAutoTurnOff"], "doc": "ShouldAutoTurnOff returns true, for example when a generator has no fuel, and moves the source toward auto-off.", "src": "docs/gameplay/tile-entities-power.md:464" },
+    { "from": "autooff", "to": "off", "actions": ["currentPower = 0", "isOn = 0"], "doc": "CurrentPower zeroes and IsOn becomes false, completing the automatic shutdown.", "src": "docs/gameplay/tile-entities-power.md:465" },
+    { "from": "on", "to": "off", "event": "switch-off", "actions": ["isOn = 0"], "doc": "The player switches the source off directly.", "src": "docs/gameplay/tile-entities-power.md:466" }
+  ],
+  "notes": [
+    "PowerSource.Update calls HandleSendPower, then pushes HandlePowerUpdate(IsOn) to each child when hasChangesLocal is set.",
+    "The subtype tick table covers generators, solar panels, battery banks, consumers, toggles, single consumers, triggers, timer relays and traps."
+  ],
+  "findings": [
+    "Base PowerSource.ShouldAutoTurnOff is always false; only PowerGenerator turns off at CurrentFuel zero, while PowerSolarPanel gates daylight inside its own HandleSendPower override."
+  ]
+}

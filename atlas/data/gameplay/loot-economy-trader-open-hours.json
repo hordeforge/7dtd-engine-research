@@ -1,0 +1,43 @@
+{
+  "id": "loot-economy-trader-open-hours",
+  "title": "Trader open hours and physical area",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "EntityTrader.OnUpdateLive samples TraderInfo.IsOpen and IsWarningTime against worldTime mod 24000 and drives TraderArea warning and closed states, teleporting players out when the close time arrives and reopening at open time.",
+  "sources": [
+    { "function": "TraderInfo::get_IsOpen", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TraderInfo::get_IsWarningTime", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "EntityTrader::OnUpdateLive", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TraderArea::SetClosed", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TraderArea::HandleWarning", "file": "docs/gameplay/loot-economy.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "warningPlayed", "role": "internal", "type": "bool", "init": 0, "doc": "Set once the approaching-close warning voice and sound have played for the current open cycle." }
+  ],
+  "events": [
+    { "id": "warning-time", "label": "Approaching close time", "doc": "TraderInfo.IsWarningTime becomes true as worldTime mod 24000 nears the close mark." },
+    { "id": "warning-sound", "label": "Warning sound played", "doc": "The warning voice and sound play once and warningPlayed becomes true." },
+    { "id": "close-time", "label": "Close time reached", "doc": "The in-game clock reaches the close time and the trader area closes." },
+    { "id": "open-time", "label": "Open time reached", "doc": "The in-game clock reaches the open time and the trader area reopens." },
+    { "id": "gating-bypassed", "label": "Open hours bypassed", "doc": "AlwaysOpen preset, UseOpenHours false or trader area gating keeps the trader open regardless of the clock." }
+  ],
+  "initial": "open",
+  "states": [
+    { "id": "open", "label": "Open", "doc": "open is less than or equal to worldTime mod 24000 and less than close; the trader serves customers." },
+    { "id": "warning", "label": "Warning", "doc": "The closing mark is approaching; the warning sound plays once while the trader is still open." },
+    { "id": "closed", "label": "Closed", "doc": "The trader area is closed, players are teleported out of the protect area, and trading waits for open time." }
+  ],
+  "transitions": [
+    { "from": "open", "to": "warning", "event": "warning-time", "calls": ["TraderInfo::get_IsWarningTime", "TraderArea::HandleWarning"], "doc": "OnUpdateLive sees IsWarningTime as the in-game clock approaches CloseTime.", "src": "docs/gameplay/loot-economy.md:223" },
+    { "from": "warning", "to": "warning", "event": "warning-sound", "actions": ["warningPlayed = 1"], "doc": "The approaching-close warning voice and sound play once and set warningPlayed.", "src": "docs/gameplay/loot-economy.md:224" },
+    { "from": "warning", "to": "closed", "event": "close-time", "calls": ["TraderArea::SetClosed"], "doc": "Reaching CloseTime sets TraderArea.SetClosed true and teleports players out of the protect area.", "src": "docs/gameplay/loot-economy.md:225" },
+    { "from": "closed", "to": "open", "event": "open-time", "calls": ["TraderArea::SetClosed"], "doc": "Reaching OpenTime sets TraderArea.SetClosed false and the trader serves again.", "src": "docs/gameplay/loot-economy.md:226" },
+    { "from": "open", "to": "open", "event": "gating-bypassed", "calls": ["TraderInfo::get_IsOpen"], "doc": "AlwaysOpen preset, UseOpenHours false or trader area gating keeps the trader open regardless of the clock.", "src": "docs/gameplay/loot-economy.md:227" }
+  ],
+  "notes": [
+    "The diagram note says the OnlyClosedOnBM preset is open every day except GameStats.BloodMoonDay; it adds no separate transition in the diagram.",
+    "Per-player trade sessions use EntityTrader.TraderWindowState Dialog(0), Trade(1), QuestComplete(2), Close(3) independently of open hours."
+  ]
+}

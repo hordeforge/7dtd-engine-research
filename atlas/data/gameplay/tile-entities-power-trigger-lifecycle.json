@@ -1,0 +1,47 @@
+{
+  "id": "tile-entities-power-trigger-lifecycle",
+  "title": "Power trigger delay, duration and cooldown",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "A PowerTrigger driven by PowerManager.CachedUpdateCall records lastPowerTime when motion, a pressure plate or a tripwire triggers it, waits out delayStartTime, holds power for powerTime while parentTriggered is active, disconnects children in cooldown, and permanently disables if the trigger is single-use.",
+  "sources": [
+    { "function": "PowerTrigger::CachedUpdateCall", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerTrigger::HandlePowerUpdate", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerTrigger::SetupDurationTime", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "PowerTrigger::HandleDisconnectChildren", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "isActive", "role": "internal", "type": "bool", "init": 0, "doc": "True while the trigger is inside its active duration and passing power downstream." },
+    { "name": "triggerType", "role": "input", "type": "int", "init": 0, "values": { "0": "Switch", "1": "PressurePlate", "2": "TimerRelay", "3": "Motion", "4": "TripWire" }, "doc": "PowerTrigger.TriggerType value that selects the sensing model: switch, pressure plate, timer relay, motion or tripwire." },
+    { "name": "lastPowerTime", "role": "internal", "type": "int", "init": 0, "doc": "Timestamp recorded when the trigger fires; the delay check compares Time.time minus lastPowerTime to delayStartTime." }
+  ],
+  "events": [
+    { "id": "triggered", "label": "Trigger input fires", "doc": "A motion sensor, pressure plate or tripwire input reports a trigger to the PowerTrigger." },
+    { "id": "delay-elapsed", "label": "Arm delay elapsed", "doc": "Time.time minus lastPowerTime reaches delayStartTime and the trigger becomes active." },
+    { "id": "still-triggered", "label": "Still triggered", "doc": "A parentTriggered hold keeps the trigger active across its powerTime." },
+    { "id": "power-time-elapsed", "label": "Power time elapsed", "doc": "The active duration ends with no parent hold and the trigger enters cooldown." },
+    { "id": "single-use-consumed", "label": "Single use consumed", "doc": "A single-use trigger fires once and disables itself permanently." }
+  ],
+  "initial": "idle",
+  "states": [
+    { "id": "idle", "label": "Idle", "doc": "The trigger is inactive and gates power off to its subtree." },
+    { "id": "armed", "label": "Armed", "doc": "The trigger recorded lastPowerTime and is waiting out delayStartTime before activating." },
+    { "id": "active", "label": "Active", "doc": "isActive is true, the duration timer runs and the source power can reach downstream traps." },
+    { "id": "cooldown", "label": "Cooldown", "doc": "The active duration ended; isActive clears and child power is disconnected." },
+    { "id": "single-use-disable", "label": "Single-use disabled", "kind": "final", "doc": "A consumed single-use trigger is disabled and does not return to idle." }
+  ],
+  "transitions": [
+    { "from": "idle", "to": "armed", "event": "triggered", "calls": ["PowerTrigger::CachedUpdateCall"], "doc": "A motion, plate or wire trigger records lastPowerTime and starts the delay timer.", "src": "docs/gameplay/tile-entities-power.md:1338" },
+    { "from": "armed", "to": "active", "event": "delay-elapsed", "actions": ["isActive = 1"], "calls": ["PowerTrigger::SetupDurationTime"], "doc": "Time.time minus lastPowerTime reaches delayStartTime, isActive becomes true and SetupDurationTime starts the duration.", "src": "docs/gameplay/tile-entities-power.md:1339" },
+    { "from": "active", "to": "active", "event": "still-triggered", "doc": "A still-triggered parentTriggered signal holds the trigger active.", "src": "docs/gameplay/tile-entities-power.md:1340" },
+    { "from": "active", "to": "cooldown", "event": "power-time-elapsed", "doc": "The duration elapses with no hold and the trigger enters cooldown.", "src": "docs/gameplay/tile-entities-power.md:1341" },
+    { "from": "cooldown", "to": "idle", "actions": ["isActive = 0"], "calls": ["PowerTrigger::HandleDisconnectChildren"], "doc": "isActive clears, HandleDisconnectChildren cuts downstream power and the trigger returns to idle.", "src": "docs/gameplay/tile-entities-power.md:1342" },
+    { "from": "active", "to": "single-use-disable", "event": "single-use-consumed", "doc": "A single-use trigger is consumed and disables itself permanently.", "src": "docs/gameplay/tile-entities-power.md:1343" }
+  ],
+  "notes": [
+    "TriggerType values map 0 Switch, 1 PressurePlate, 2 TimerRelay, 3 Motion and 4 TripWire; only types 1 and 3 to 4 use the trigger edge-detect band in CachedUpdateCall.",
+    "The SingleUseDisable edge to the diagram end state is modeled as the final state; the doc gives no further transition from it."
+  ]
+}

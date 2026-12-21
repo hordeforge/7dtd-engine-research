@@ -1,0 +1,44 @@
+{
+  "id": "loot-economy-trader-inventory-restock",
+  "title": "Trader inventory restock",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "Trader stock restocks lazily when a player opens the trader: TraderInventoryRequested checks ResetInterval and elapsed world ticks, then either returns unchanged or snaps lastInventoryUpdate to a boundary, runs HandleFullReset and rebuilds the tier item groups.",
+  "sources": [
+    { "function": "TraderManager::TraderInventoryRequested", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TraderManager::HandleFullReset", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TraderInfo::SpawnTierGroup", "file": "docs/gameplay/loot-economy.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "resetInterval", "role": "input", "type": "int", "init": 0, "doc": "Per-trader or global reset interval; values below 1 disable automatic restock and -1 gives an empty owned vending inventory." },
+    { "name": "lastInventoryUpdate", "role": "internal", "type": "int", "init": 0, "doc": "World time of the previous restock; it is clamped to 1 when the clock runs backwards and snapped to the interval boundary on restock." }
+  ],
+  "events": [
+    { "id": "trader-opened", "label": "Player opens trader", "doc": "A player opens the trader window and the server runs TraderInventoryRequested." },
+    { "id": "reset-disabled", "label": "ResetInterval below one", "doc": "ResetInterval is below 1, so the trader or vending machine never restocks automatically." },
+    { "id": "interval-not-elapsed", "label": "Interval not elapsed", "doc": "now minus lastInventoryUpdate is below ResetIntervalInTicks, so the stock stays unchanged." },
+    { "id": "interval-elapsed", "label": "Restock interval elapsed", "doc": "Enough world time has passed since the last update and the restock rebuild begins." },
+    { "id": "trader-unloaded", "label": "Trader or world unloaded", "doc": "The trader entity or world unloads and the inventory state machine ends." }
+  ],
+  "initial": "stocked",
+  "states": [
+    { "id": "stocked", "label": "Stocked", "doc": "The trader inventory holds a full stock from the initial HandleFullReset or the last rebuild." },
+    { "id": "checking", "label": "Checking interval", "doc": "TraderInventoryRequested compares ResetInterval and elapsed world time to decide whether stock is stale." },
+    { "id": "restocking", "label": "Restocking", "doc": "HandleFullReset clears PrimaryInventory and SpawnTierGroup rebuilds the trader item groups." },
+    { "id": "unloaded", "label": "Unloaded", "kind": "final", "doc": "The trader or world unloaded and the restock machine no longer runs." }
+  ],
+  "transitions": [
+    { "from": "stocked", "to": "checking", "event": "trader-opened", "calls": ["TraderManager::TraderInventoryRequested"], "doc": "Player opens the trader and the server runs TraderInventoryRequested to test the interval.", "src": "docs/gameplay/loot-economy.md:149" },
+    { "from": "checking", "to": "stocked", "event": "reset-disabled", "guard": "resetInterval < 1", "doc": "ResetInterval below 1 returns without restocking, covering traders and vending machines with no auto-reset.", "src": "docs/gameplay/loot-economy.md:150" },
+    { "from": "checking", "to": "stocked", "event": "interval-not-elapsed", "doc": "now minus lastInventoryUpdate is below ResetIntervalInTicks, so the inventory stays unchanged.", "src": "docs/gameplay/loot-economy.md:151" },
+    { "from": "checking", "to": "restocking", "event": "interval-elapsed", "doc": "The elapsed interval snaps lastInventoryUpdate to the interval boundary and starts the rebuild.", "src": "docs/gameplay/loot-economy.md:152" },
+    { "from": "restocking", "to": "stocked", "calls": ["TraderManager::HandleFullReset", "TraderInfo::SpawnTierGroup"], "doc": "HandleFullReset clears PrimaryInventory and rebuilds each tier item group with TraderInfo.SpawnTierGroup.", "src": "docs/gameplay/loot-economy.md:153" },
+    { "from": "stocked", "to": "unloaded", "event": "trader-unloaded", "doc": "The trader or world unloads and leaves the restock state machine.", "src": "docs/gameplay/loot-economy.md:154" }
+  ],
+  "notes": [
+    "NPC traders use GlobalResetInterval or the per-trader resetInterval; system vending machines use VendingResetInterval or the per-trader value; player-owned vending machines use -1.",
+    "If ResetInterval is -1, HandleFullReset produces an empty inventory because the owner stocks the machine."
+  ]
+}

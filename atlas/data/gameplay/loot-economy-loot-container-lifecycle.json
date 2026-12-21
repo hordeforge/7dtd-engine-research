@@ -1,0 +1,57 @@
+{
+  "id": "loot-economy-loot-container-lifecycle",
+  "title": "Loot container generation lifecycle",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "A world-placed loot container starts unlooted, rolls its contents once on the first server open through LootContainerOpened and LootContainer.Spawn, empties when a player takes the items, and re-arms after LootRespawnDays unless a quest reset clears it first.",
+  "sources": [
+    { "function": "LootManager::LootContainerOpened", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "LootContainer::Spawn", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TEFeatureStorage::UpdateTick", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TEFeatureStorage::Reset", "file": "docs/gameplay/loot-economy.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "bTouched", "role": "internal", "type": "bool", "init": 0, "doc": "Server flag set once LootContainerOpened rolls or skips the container contents; it is cleared to re-arm on respawn or quest reset." },
+    { "name": "worldTimeTouched", "role": "internal", "type": "int", "init": 0, "doc": "World time recorded when the container is first opened; UpdateTick uses it to compute daysElapsed for respawn." }
+  ],
+  "events": [
+    { "id": "open-container", "label": "Container opened on server", "doc": "A player opens the container and PopulateTE calls LootManager.LootContainerOpened on the server." },
+    { "id": "container-empty", "label": "Container is empty", "doc": "The generation gate finds an empty ItemStackGrid and rolls LootContainer.Spawn into it." },
+    { "id": "container-has-items", "label": "Container already has items", "doc": "The generation gate finds existing stacks and skips the roll while still marking the container touched." },
+    { "id": "items-removed", "label": "Player removes all items", "doc": "The last stack is taken and the container reports IsEmpty, moving it from Filled to Looted." },
+    { "id": "respawn-eligible", "label": "Respawn check passes", "doc": "UpdateTick sees a touched, empty, non player-placed container with LootRespawnDays greater than zero." },
+    { "id": "player-within-bounds", "label": "Player inside container bounds", "doc": "The anti-grief check pushes worldTimeTouched forward while a player is inside the sampled bounds around the container." },
+    { "id": "days-elapsed", "label": "Respawn interval elapsed", "doc": "daysElapsed reaches LootRespawnDays and the tick clears bTouched and bWasTouched to re-arm the container." },
+    { "id": "quest-reset", "label": "Quest reset called", "doc": "TEFeatureStorage.Reset clears flags and items and selects an AlternateLootList matching the active quest tags." }
+  ],
+  "initial": "unlooted",
+  "states": [
+    { "id": "unlooted", "label": "Unlooted", "doc": "World-placed container with bTouched false and no rolled items; opening it triggers generation." },
+    { "id": "generating", "label": "Generating", "doc": "The server accepted the open and decides whether LootContainer.Spawn rolls items into ItemStackGrid." },
+    { "id": "filled", "label": "Filled", "doc": "Contents have been rolled and cloned into ItemStackGrid for the opening client." },
+    { "id": "looted", "label": "Looted", "doc": "The filled container is empty after a player took the items; it awaits respawn or quest reset." },
+    { "id": "cooldown", "label": "Cooldown", "doc": "The respawn interval counts down while the container stays re-armable; a nearby player pushes the reference time forward." },
+    { "id": "reset", "label": "Quest reset", "doc": "Reset cleared flags and items and picks AlternateLootList for the active quest before re-arming." }
+  ],
+  "transitions": [
+    { "from": "unlooted", "to": "generating", "event": "open-container", "actions": ["bTouched = 1"], "calls": ["LootManager::LootContainerOpened"], "doc": "Server-only open path sets bTouched and worldTimeTouched inside LootManager.LootContainerOpened.", "src": "docs/gameplay/loot-economy.md:64" },
+    { "from": "generating", "to": "filled", "event": "container-empty", "calls": ["LootContainer::Spawn"], "doc": "An empty container rolls item count, items and quality through LootContainer.Spawn and clones stacks into ItemStackGrid.", "src": "docs/gameplay/loot-economy.md:65" },
+    { "from": "generating", "to": "filled", "event": "container-has-items", "doc": "A container that already had items skips the roll and keeps its existing stacks.", "src": "docs/gameplay/loot-economy.md:66" },
+    { "from": "filled", "to": "looted", "event": "items-removed", "doc": "A player removes the remaining items and IsEmpty becomes true.", "src": "docs/gameplay/loot-economy.md:67" },
+    { "from": "looted", "to": "cooldown", "event": "respawn-eligible", "calls": ["TEFeatureStorage::UpdateTick"], "doc": "UpdateTick admits a touched, empty, non player-placed container with LootRespawnDays above zero.", "src": "docs/gameplay/loot-economy.md:68" },
+    { "from": "cooldown", "to": "cooldown", "event": "player-within-bounds", "doc": "A player inside the sampled bounds moves worldTimeTouched to now as an anti-grief delay.", "src": "docs/gameplay/loot-economy.md:69" },
+    { "from": "cooldown", "to": "unlooted", "event": "days-elapsed", "actions": ["bTouched = 0"], "doc": "daysElapsed reaches LootRespawnDays and the tick clears bTouched and bWasTouched to re-arm the container.", "src": "docs/gameplay/loot-economy.md:70" },
+    { "from": "filled", "to": "reset", "event": "quest-reset", "calls": ["TEFeatureStorage::Reset"], "doc": "Quest reset clears a filled container before AlternateLootList selection by quest tag.", "src": "docs/gameplay/loot-economy.md:71" },
+    { "from": "looted", "to": "reset", "event": "quest-reset", "calls": ["TEFeatureStorage::Reset"], "doc": "Quest reset clears a looted container and re-seeds it by active quest tags.", "src": "docs/gameplay/loot-economy.md:72" },
+    { "from": "reset", "to": "unlooted", "doc": "Reset clears flags and items and picks AlternateLootList by tag, returning the container to unlooted.", "src": "docs/gameplay/loot-economy.md:73" }
+  ],
+  "notes": [
+    "LootContainerOpened returns early unless ConnectionManager.IsServer and the world is not an editor; the client never rolls loot.",
+    "Quest reset is the only path that can re-seed a filled or looted container outside the respawn timer."
+  ],
+  "findings": [
+    "Player-placed storage reports bTouched true through bPlayerStorage and never enters the respawn cooldown."
+  ]
+}

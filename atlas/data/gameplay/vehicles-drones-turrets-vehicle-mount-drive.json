@@ -1,0 +1,53 @@
+{
+  "id": "vehicles-drones-turrets-vehicle-mount-drive",
+  "title": "Vehicle park, mount and drive lifecycle",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "An EntityVehicle parks under PhysicsFixedUpdate, mounts a rider through AttachEntityToSelf, enters Driving when the rider is in seat 0, returns to Mounted when input stops, parks on DriverRemoved, unloads when its chunk unloads and materializes again through VehicleManager.Update, or is destroyed.",
+  "sources": [
+    { "function": "EntityVehicle::AttachEntityToSelf", "file": "docs/gameplay/vehicles-drones-turrets.md", "basis": "source" },
+    { "function": "EntityVehicle::DriverRemoved", "file": "docs/gameplay/vehicles-drones-turrets.md", "basis": "source" },
+    { "function": "EntityVehicle::MoveByAttachedEntity", "file": "docs/gameplay/vehicles-drones-turrets.md", "basis": "source" },
+    { "function": "EntityVehicle::PhysicsFixedUpdate", "file": "docs/gameplay/vehicles-drones-turrets.md", "basis": "source" },
+    { "function": "VehicleManager::Update", "file": "docs/gameplay/vehicles-drones-turrets.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "hasDriver", "role": "internal", "type": "bool", "init": 0, "doc": "True while a rider occupies the driver seat and controls the vehicle." }
+  ],
+  "events": [
+    { "id": "physics-tick", "label": "PhysicsFixedUpdate tick", "doc": "The vehicle rigidbody runs gravity and sleeps when it settles while parked." },
+    { "id": "attach-rider", "label": "Rider attached to seat", "doc": "AttachEntityToSelf attaches a rider entity to a seat slot." },
+    { "id": "driver-seat", "label": "Rider in driver seat", "doc": "A rider occupying seat 0 becomes the driver and hasDriver is set." },
+    { "id": "drive-input", "label": "Driver steering input", "doc": "The driver sends steering input handled by MoveByAttachedEntity." },
+    { "id": "input-stop", "label": "Driver input stops", "doc": "The driver hands off or stops giving input and control returns to the mounted seat state." },
+    { "id": "driver-removed", "label": "Driver removed", "doc": "DriverRemoved detaches the driver with MountEvent false and re-sleeps the vehicle." },
+    { "id": "chunk-unload", "label": "Chunk area unloads", "doc": "The chunk area unloads and the vehicle is stored in vehiclesUnloaded as EntityCreationData." },
+    { "id": "chunk-load", "label": "Chunk reloads", "doc": "The chunk reloads and VehicleManager.Update materializes the vehicle again." },
+    { "id": "removed", "label": "Vehicle removed or destroyed", "doc": "The vehicle is removed or destroyed and leaves the lifecycle." }
+  ],
+  "initial": "parked",
+  "states": [
+    { "id": "parked", "label": "Parked", "doc": "The vehicle is unoccupied in the world, under physics gravity and sleeping when settled." },
+    { "id": "mounted", "label": "Mounted", "doc": "A rider is attached to a seat; the rider controller is disabled and seat IK targets are active." },
+    { "id": "driving", "label": "Driving", "doc": "The rider is in the driver seat with hasDriver true and steering drives the wheel motors and brakes." },
+    { "id": "unloaded", "label": "Unloaded", "doc": "The vehicle left the world with its chunk area and stored its EntityCreationData in vehiclesUnloaded." },
+    { "id": "destroyed", "label": "Destroyed", "kind": "final", "doc": "The vehicle was removed or destroyed and no longer exists." }
+  ],
+  "transitions": [
+    { "from": "parked", "to": "parked", "event": "physics-tick", "calls": ["EntityVehicle::PhysicsFixedUpdate"], "doc": "PhysicsFixedUpdate applies gravity and sleeps the rigidbody once settled while parked.", "src": "docs/gameplay/vehicles-drones-turrets.md:215" },
+    { "from": "parked", "to": "mounted", "event": "attach-rider", "calls": ["EntityVehicle::AttachEntityToSelf"], "doc": "AttachEntityToSelf seats the rider, applies seat pose, disables the rider controller and sets IK targets.", "src": "docs/gameplay/vehicles-drones-turrets.md:216" },
+    { "from": "mounted", "to": "driving", "event": "driver-seat", "actions": ["hasDriver = 1"], "doc": "The rider is in the driver seat and hasDriver becomes true.", "src": "docs/gameplay/vehicles-drones-turrets.md:217" },
+    { "from": "driving", "to": "driving", "event": "drive-input", "calls": ["EntityVehicle::MoveByAttachedEntity"], "doc": "MoveByAttachedEntity turns steering into wheel motor and brake input while driving.", "src": "docs/gameplay/vehicles-drones-turrets.md:218" },
+    { "from": "driving", "to": "mounted", "event": "input-stop", "actions": ["hasDriver = 0"], "doc": "The driver hands off or stops input and control returns to the mounted state.", "src": "docs/gameplay/vehicles-drones-turrets.md:219" },
+    { "from": "mounted", "to": "parked", "event": "driver-removed", "actions": ["hasDriver = 0"], "calls": ["EntityVehicle::DriverRemoved"], "doc": "DriverRemoved runs MountEvent false, clears hasDriver and re-sleeps the vehicle.", "src": "docs/gameplay/vehicles-drones-turrets.md:220" },
+    { "from": "parked", "to": "unloaded", "event": "chunk-unload", "doc": "The chunk area unloads and the vehicle is stored in vehiclesUnloaded as EntityCreationData.", "src": "docs/gameplay/vehicles-drones-turrets.md:221" },
+    { "from": "unloaded", "to": "parked", "event": "chunk-load", "calls": ["VehicleManager::Update"], "doc": "The chunk reloads and VehicleManager.Update materializes the vehicle again.", "src": "docs/gameplay/vehicles-drones-turrets.md:222" },
+    { "from": "parked", "to": "destroyed", "event": "removed", "doc": "The vehicle is removed or destroyed and leaves the lifecycle.", "src": "docs/gameplay/vehicles-drones-turrets.md:223" }
+  ],
+  "notes": [
+    "AttachEntityToSelf locks interaction when no free seats remain and seat 0 sets hasDriver, Vehicle.SetColors, FireEvent(0), SetVehicleDriven and TriggerUpdateEffects.",
+    "DriverRemoved is also called from UpdateAttachment when the attached main entity vanished while hasDriver was true."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "loot-economy-vending-machine-rental",
+  "title": "Vending machine rental lifecycle",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "lifecycle",
+  "summary": "A TileEntityVendingMachine starts unowned, becomes rented for 30 in-game days when a player pays RentCost, can be renewed and stocked by its owner, expires when the rental term ends, and returns to unowned through ClearVendingMachine or ClearOwner.",
+  "sources": [
+    { "function": "TileEntityVendingMachine::Rent", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TileEntityVendingMachine::ClearVendingMachine", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TileEntityVendingMachine::TryAutoBuy", "file": "docs/gameplay/loot-economy.md", "basis": "source" },
+    { "function": "TileEntityVendingMachine::UpdateTick", "file": "docs/gameplay/loot-economy.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "rentalEndDay", "role": "internal", "type": "int", "init": 0, "doc": "World day on which the rental ends; Rent sets day plus 30 and re-renting adds another 30." }
+  ],
+  "events": [
+    { "id": "rent", "label": "Player rents machine", "doc": "An unowned rentable machine is rented after the player pays the configured RentCost currency." },
+    { "id": "renew-rent", "label": "Owner renews rental", "doc": "The owner rents the machine again and extends rentalEndDay by 30 in-game days." },
+    { "id": "term-elapsed", "label": "Rental term ended", "doc": "currentDay passes rentalEndDay and the rental enters the expired state." },
+    { "id": "cleared", "label": "Machine cleared", "doc": "ClearVendingMachine or ClearOwner releases the expired machine back to unowned." },
+    { "id": "stocks-items", "label": "Owner stocks items", "doc": "The owner stocks items and sets a per-item Entry.Markup on the rented machine." },
+    { "id": "sold", "label": "Customer buys items", "doc": "Other players buy items at the owner-priced rate while the machine stays rented." }
+  ],
+  "initial": "unowned",
+  "states": [
+    { "id": "unowned", "label": "Unowned", "doc": "The vending machine has no ownerID and any eligible player may rent it." },
+    { "id": "rented", "label": "Rented", "doc": "A player owns the machine until rentalEndDay and may renew the rental or stock it." },
+    { "id": "expired", "label": "Expired", "doc": "currentDay is past rentalEndDay and the machine awaits clearing by ClearVendingMachine or ClearOwner." },
+    { "id": "selling", "label": "Selling", "doc": "The owner has stocked items with per-item markup and other players can buy them." }
+  ],
+  "transitions": [
+    { "from": "unowned", "to": "rented", "event": "rent", "calls": ["TileEntityVendingMachine::Rent"], "doc": "Rent checks TraderInfo.Rentable and RentCost, removes currency, sets ownerID and sets rentalEndDay to day plus 30.", "src": "docs/gameplay/loot-economy.md:341" },
+    { "from": "rented", "to": "rented", "event": "renew-rent", "calls": ["TileEntityVendingMachine::Rent"], "doc": "Re-renting by the owner adds another 30 in-game days to rentalEndDay.", "src": "docs/gameplay/loot-economy.md:342" },
+    { "from": "rented", "to": "expired", "event": "term-elapsed", "doc": "currentDay passes rentalEndDay when the rental term expires.", "src": "docs/gameplay/loot-economy.md:343" },
+    { "from": "expired", "to": "unowned", "event": "cleared", "calls": ["TileEntityVendingMachine::ClearVendingMachine", "TileEntityVendingMachine::ClearOwner"], "doc": "ClearVendingMachine or ClearOwner releases ownership after expiry.", "src": "docs/gameplay/loot-economy.md:344" },
+    { "from": "rented", "to": "selling", "event": "stocks-items", "doc": "The owner stocks items and sets per-item Entry.Markup on the rented machine.", "src": "docs/gameplay/loot-economy.md:345" },
+    { "from": "selling", "to": "rented", "event": "sold", "doc": "Other players buy at the owner-priced rate and the machine remains in its rented cycle.", "src": "docs/gameplay/loot-economy.md:346" }
+  ],
+  "notes": [
+    "TryAutoBuy runs a simulated-customer restock driven by client open and a one-day re-entry; it is not drawn as a separate edge in the diagram.",
+    "CanRent returns 0 when rentable, 1 for another owner, 2 for already renting a different machine, and 3 for insufficient currency."
+  ],
+  "findings": [
+    "UpdateTick clears a rented owner-set machine once rentalEndDay is less than or equal to WorldTimeToDays(worldTime), while the diagram labels the expiry edge currentDay greater than rentalEndDay."
+  ]
+}

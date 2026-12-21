@@ -1,0 +1,59 @@
+{
+  "id": "tile-entities-power-recipe-queue",
+  "title": "Workstation recipe queue and craft timer",
+  "level": 2,
+  "parent": "gameplay-overview",
+  "subsystem": "gameplay",
+  "kind": "fsm",
+  "summary": "TileEntityWorkstation.HandleRecipeQueue advances the active recipe queue slot while burning: it decrements CraftingTimeLeft, emits each finished item through AddCraftComplete and Multiplier, calls cycleRecipeQueue at Multiplier zero to start the next recipe or return to idle, and pauses when fuel runs out or the station is beside water.",
+  "sources": [
+    { "function": "TileEntityWorkstation::HandleRecipeQueue", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "TileEntityWorkstation::cycleRecipeQueue", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" },
+    { "function": "TileEntityWorkstation::AddCraftComplete", "file": "docs/gameplay/tile-entities-power.md", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "multiplier", "role": "internal", "type": "int", "init": 0, "doc": "Queued craft count for the active recipe; AddCraftComplete decrements it and zero triggers cycleRecipeQueue." },
+    { "name": "craftingTimeLeft", "role": "internal", "type": "int", "init": 0, "doc": "Remaining craft time for one item; it starts at OneItemCraftTime, counts down by timePassed and resets per output." },
+    { "name": "isBurning", "role": "internal", "type": "bool", "init": 0, "doc": "Fuel burn flag; with the fuel module off it satisfies the queue start gate and keeps the craft burning." }
+  ],
+  "events": [
+    { "id": "recipe-added", "label": "Recipe added to queue", "doc": "A recipe enters the queue with its Multiplier and CraftingTimeLeft set to OneItemCraftTime." },
+    { "id": "fuel-ready", "label": "Fuel gate satisfied", "doc": "The fuel module is off or isBurning is already true, so the queued recipe can start burning." },
+    { "id": "tick", "label": "HandleRecipeQueue tick", "doc": "HandleRecipeQueue runs for the active slot while not accessed by a user." },
+    { "id": "timer-elapsed", "label": "CraftingTimeLeft reaches zero", "doc": "CraftingTimeLeft becomes zero or below and one item is ready to deliver." },
+    { "id": "more-items", "label": "Multiplier still above zero", "doc": "The finished item is delivered and Multiplier is still above zero, so the timer resets for another item." },
+    { "id": "multiplier-zero", "label": "Multiplier reaches zero", "doc": "The queued recipe count is exhausted and the queue must advance." },
+    { "id": "queue-next", "label": "Next recipe present", "doc": "cycleRecipeQueue shifts the queue down and starts the next recipe that has a multiplier and recipe." },
+    { "id": "queue-empty", "label": "Queue is empty", "doc": "cycleRecipeQueue finds no next recipe and the workstation returns to idle." },
+    { "id": "fuel-out-or-water", "label": "Fuel exhausted or beside water", "doc": "Fuel runs out or the workstation is beside water and the burning craft pauses." },
+    { "id": "fuel-restored", "label": "Fuel replenished", "doc": "Fuel is restored and the paused craft resumes burning." }
+  ],
+  "initial": "idle",
+  "states": [
+    { "id": "idle", "label": "Idle", "doc": "No recipe is burning; the queue may be empty or waiting for the fuel gate." },
+    { "id": "queued", "label": "Queued", "doc": "A recipe is in the queue with Multiplier and CraftingTimeLeft set, waiting for the fuel gate." },
+    { "id": "burning", "label": "Burning", "doc": "The active queue slot is crafting and CraftingTimeLeft counts down by timePassed." },
+    { "id": "itemdone", "label": "Item done", "doc": "One item finished; it is added to output, AddCraftComplete fires and Multiplier determines the next state." },
+    { "id": "advance", "label": "Advance queue", "doc": "Multiplier reached zero and cycleRecipeQueue decides whether a next recipe starts or the station idles." },
+    { "id": "paused", "label": "Paused", "doc": "Crafting is paused because fuel is exhausted or the workstation is beside water." }
+  ],
+  "transitions": [
+    { "from": "idle", "to": "queued", "event": "recipe-added", "doc": "A recipe is added to the queue with its Multiplier and CraftingTimeLeft set to OneItemCraftTime.", "src": "docs/gameplay/tile-entities-power.md:929" },
+    { "from": "queued", "to": "burning", "event": "fuel-ready", "doc": "The queue starts when the fuel module is off or isBurning is already true.", "src": "docs/gameplay/tile-entities-power.md:930" },
+    { "from": "burning", "to": "burning", "event": "tick", "calls": ["TileEntityWorkstation::HandleRecipeQueue"], "doc": "HandleRecipeQueue decrements CraftingTimeLeft by timePassed while the craft is active.", "src": "docs/gameplay/tile-entities-power.md:931" },
+    { "from": "burning", "to": "itemdone", "event": "timer-elapsed", "doc": "CraftingTimeLeft reaches zero or below and one item is ready to deliver.", "src": "docs/gameplay/tile-entities-power.md:932" },
+    { "from": "itemdone", "to": "burning", "event": "more-items", "actions": ["multiplier = multiplier - 1"], "calls": ["TileEntityWorkstation::AddCraftComplete"], "doc": "The output stack is added, AddCraftComplete fires, Multiplier decrements and the timer resets for the next item.", "src": "docs/gameplay/tile-entities-power.md:933" },
+    { "from": "itemdone", "to": "advance", "event": "multiplier-zero", "doc": "Multiplier reaches zero and the queue must advance.", "src": "docs/gameplay/tile-entities-power.md:934" },
+    { "from": "advance", "to": "burning", "event": "queue-next", "calls": ["TileEntityWorkstation::cycleRecipeQueue"], "doc": "cycleRecipeQueue shifts the queue down and marks the next recipe as crafting when it has a multiplier and recipe.", "src": "docs/gameplay/tile-entities-power.md:935" },
+    { "from": "advance", "to": "idle", "event": "queue-empty", "calls": ["TileEntityWorkstation::cycleRecipeQueue"], "doc": "cycleRecipeQueue finds the queue empty and the workstation returns to idle.", "src": "docs/gameplay/tile-entities-power.md:936" },
+    { "from": "burning", "to": "paused", "event": "fuel-out-or-water", "doc": "Fuel is exhausted or the workstation is beside water and crafting pauses.", "src": "docs/gameplay/tile-entities-power.md:937" },
+    { "from": "paused", "to": "burning", "event": "fuel-restored", "doc": "Fuel is replenished and the burning craft resumes.", "src": "docs/gameplay/tile-entities-power.md:938" }
+  ],
+  "notes": [
+    "HandleRecipeQueue is a no-op while bUserAccessing; the active slot is the last non-empty queue entry.",
+    "CheckForCraftComplete delivers finished crafts, cosmetic unlocks and XP to the owner when the workstation UI next opens."
+  ],
+  "findings": [
+    "The diagram start gate matches get_IsCrafting: hasRecipeInQueue() && (isModuleUsed[3] ? isBurning : true), so a workstation without the fuel module crafts regardless of fuel."
+  ]
+}
