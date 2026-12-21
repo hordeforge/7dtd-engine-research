@@ -1,7 +1,7 @@
 import { type CoverageReport, isHub } from "./coverage";
 import { mermaidOf } from "./mermaid";
 import type { Curiosity, Machine } from "./schema";
-import { THEME, esc } from "./svg";
+import { SANS, THEME, esc } from "./svg";
 
 export const SIMULATOR_URL =
   "https://hordeforge.github.io/7dtd-engine-research/";
@@ -225,7 +225,7 @@ export function indexMarkdown(
     .filter((m) => m.level <= 1)
     .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title));
   const L = [
-    "# 7 Days to Die: Dedicated Server State Machine Atlas",
+    "# Schematics: state machine atlas",
     "",
     "State machines, dispatchers and sequenced flows documented for the stock 7 Days to Die dedicated server.",
     "",
@@ -283,12 +283,12 @@ export function indexMarkdown(
 }
 
 const KIND_COLORS: Record<string, string> = {
-  fsm: THEME.teal,
-  sequence: "#e7ad56",
-  dispatcher: "#439565",
-  lifecycle: "#4988aa",
-  protocol: "#a06694",
-  flags: "#ca6653",
+  fsm: THEME.primary,
+  sequence: THEME.accentInk,
+  dispatcher: THEME.warning,
+  lifecycle: THEME.muted,
+  protocol: THEME.line,
+  flags: THEME.destructive,
 };
 
 export function atlasSvg(machines: Machine[], report: CoverageReport): string {
@@ -304,9 +304,9 @@ export function atlasSvg(machines: Machine[], report: CoverageReport): string {
   const H = top + rows * (ch + gap) + 46;
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="7 Days to Die dedicated server state machine atlas">`,
-    `<style>.t{font:600 28px 'Avenir Next','Segoe UI',system-ui,sans-serif;fill:${T.ink}}.k{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.muted};letter-spacing:.12em;text-transform:uppercase}.h{font:600 15px 'Avenir Next','Segoe UI',system-ui,sans-serif;fill:${T.ink}}.n{font:600 22px 'Avenir Next','Segoe UI',system-ui,sans-serif;fill:${T.teal}}.s{font:400 11px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.muted}}</style>`,
+    `<style>.t{font:700 28px ${SANS};fill:${T.ink}}.k{font:500 11px ${SANS};fill:${T.muted}}.h{font:600 15px ${SANS};fill:${T.ink}}.n{font:600 22px ${SANS};fill:${T.ink}}.s{font:400 11px ${SANS};fill:${T.muted}}</style>`,
     `<rect width="${W}" height="${H}" rx="10" fill="${T.bg}"/>`,
-    `<text class="k" x="32" y="36">7 Days to Die</text>`,
+    `<text class="k" x="32" y="36">Schematics · 7 Days to Die dedicated server</text>`,
     `<text class="t" x="32" y="72">State machine atlas</text>`,
     `<text class="s" x="32" y="94">${report.machines} machines · ${report.states} states · ${report.transitions} transitions · ${report.pct.toFixed(1)}% of corpus documents ruled on</text>`,
   ];
@@ -315,7 +315,7 @@ export function atlasSvg(machines: Machine[], report: CoverageReport): string {
     const y = top + Math.floor(i / cols) * (ch + gap);
     const ms = machines.filter((m) => m.subsystem === s.slice);
     out.push(
-      `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="8" fill="${T.panel}" stroke="${T.line}" stroke-width="1"/>`,
+      `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="8" fill="${T.panel}" stroke="${T.border}" stroke-width="1"/>`,
     );
     out.push(
       `<text class="h" x="${x + 14}" y="${y + 26}">${esc(s.slice)}</text>`,

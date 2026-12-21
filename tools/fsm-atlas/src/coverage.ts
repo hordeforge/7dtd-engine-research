@@ -1,6 +1,6 @@
 import { type Candidate, sliceOf } from "./scan";
 import type { LedgerRow, Machine } from "./schema";
-import { THEME, esc } from "./svg";
+import { MONO, SANS, THEME, esc } from "./svg";
 
 export type FileVerdict = {
   file: string;
@@ -203,11 +203,11 @@ export function coverageMarkdown(r: CoverageReport): string {
 }
 
 const COLORS: Record<string, string> = {
-  machine: THEME.teal,
-  "part-of": "#d9745b",
-  lookup: "#37836e",
-  stateless: "#a27d43",
-  unruled: THEME.coral,
+  machine: THEME.primary,
+  "part-of": THEME.warning,
+  lookup: THEME.accentInk,
+  stateless: THEME.muted,
+  unruled: THEME.destructive,
 };
 
 export function coverageSvg(r: CoverageReport): string {
@@ -239,7 +239,7 @@ export function coverageSvg(r: CoverageReport): string {
   const barW = W - 64;
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Corpus document coverage map">`,
-    `<style>.t{font:600 24px 'Bricolage Grotesque','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;fill:${T.ink}}.k{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.muted};letter-spacing:.12em;text-transform:uppercase}.big{font:600 44px 'Bricolage Grotesque','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;fill:${T.teal}}.s{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:${T.ink}}.n{font:400 11px ui-monospace,Menlo,Consolas,monospace;fill:${T.muted}}</style>`,
+    `<style>.t{font:700 24px ${SANS};fill:${T.ink}}.k{font:500 11px ${SANS};fill:${T.muted}}.big{font:700 44px ${SANS};fill:${T.ink}}.s{font:500 12px ${SANS};fill:${T.ink}}.n{font:400 11px ${MONO};fill:${T.muted}}</style>`,
     `<rect width="${W}" height="${H}" rx="10" fill="${T.bg}"/>`,
     `<text class="k" x="32" y="34">Coverage map · one cell per corpus document</text>`,
     `<text class="t" x="32" y="66">${r.machines} machines, ${r.states} states, ${r.transitions} transitions</text>`,

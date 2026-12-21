@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1465 2300" width="1465" height="2300" role="img" aria-labelledby="t d" data-machine="gameplay-overview" data-body="0 74 1465 2226">
 <title id="t">Gameplay slice dispatcher</title><desc id="d">Slice dispatcher for gameplay: routes from idle into each gameplay state machine and returns to idle when that machine completes.</desc>
 <style>
-.fa-bg{fill:#fff7e7}
-.fa-title{font:700 22px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-header .fa-sub{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:#08746b;stroke-width:1;opacity:.45}
-.fa-state rect{fill:#fffdf6;stroke:#547f79;stroke-width:1.2}
-.fa-state text{font:500 13.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#173f3b}
-.fa-state .fa-child{font:500 9.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b;letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:#08746b}
-.fa-state.fa-final rect{stroke:#a74536}
-.fa-state.fa-final .fa-inner{fill:none;stroke:#a74536;stroke-width:1;opacity:.7}
+.fa-bg{fill:#f7f5f0}
+.fa-title{font:700 22px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#1a1d21}
+.fa-header .fa-sub{font:500 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#4d545c}
+.fa-rule{stroke:#cfc8b6;stroke-width:1}
+.fa-state rect{fill:#fffdf8;stroke:#5f686f;stroke-width:1.2}
+.fa-state text{font:500 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#1a1d21}
+.fa-state .fa-child{font:500 10px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#4d545c}
+.fa-state.fa-initial rect{stroke:#0f5c37}
+.fa-state.fa-final rect{stroke:#8a2318}
+.fa-state.fa-final .fa-inner{fill:none;stroke:#8a2318;stroke-width:1;opacity:.7}
 .fa-state.fa-choice rect{stroke-dasharray:5 3}
-.fa-state.fa-sub rect{fill:#ddf2ed}
-.fa-any rect{fill:none;stroke:#496363;stroke-dasharray:3 3}
-.fa-any text{font:italic 500 11px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#496363}
-.fa-dot{fill:#08746b}
-.fa-edge path{fill:none;stroke:#547f79;stroke-width:1.3}
+.fa-state.fa-sub rect{fill:#efece4}
+.fa-any rect{fill:none;stroke:#4d545c;stroke-dasharray:3 3}
+.fa-any text{font:italic 500 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#4d545c}
+.fa-dot{fill:#0f5c37}
+.fa-edge path{fill:none;stroke:#5f686f;stroke-width:1.3}
 .fa-edge .fa-hit{stroke:transparent;stroke-width:12}
-.fa-edge .fa-lbg{fill:#fff7e7;opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px 'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#08746b}
-.fa-edge .fa-gd{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#3e6543;opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px 'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;fill:#173f3b;opacity:.82}
-.fa-head{fill:#547f79}
+.fa-edge .fa-lbg{fill:#f7f5f0;opacity:.92}
+.fa-edge .fa-ev{font:600 11.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#0f5c37}
+.fa-edge .fa-gd{font:400 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;fill:#6b4a00}
+.fa-edge .fa-ac{font:400 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;fill:#1a1d21}
+.fa-head{fill:#5f686f}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <rect class="fa-bg" width="1465" height="2300" rx="10"/>
@@ -281,121 +281,121 @@
 <g class="fa-state fa-sub" data-id="buffs-lifecycle" data-child="buffs-lifecycle">
 <rect x="1079" y="1956" width="229" height="62" rx="31"/>
 <text x="1193.5" y="1983" text-anchor="middle">Buff instance lifecycle</text>
-<text class="fa-child" x="1193.5" y="2001" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1193.5" y="2001" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="combat-damage-application" data-child="combat-damage-application">
 <rect x="1079" y="2140" width="299" height="62" rx="31"/>
 <text x="1228.5" y="2167" text-anchor="middle">Damage response application flow</text>
-<text class="fa-child" x="1228.5" y="2185" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1228.5" y="2185" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="combat-damage-death" data-child="combat-damage-death">
 <rect x="1079" y="116" width="197" height="62" rx="31"/>
 <text x="1177.5" y="143" text-anchor="middle">Death and kill flow</text>
-<text class="fa-child" x="1177.5" y="161" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1177.5" y="161" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="crafting-craft-lifecycle" data-child="crafting-craft-lifecycle">
 <rect x="1079" y="576" width="166" height="62" rx="31"/>
 <text x="1162" y="603" text-anchor="middle">Craft lifecycle</text>
-<text class="fa-child" x="1162" y="621" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1162" y="621" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="crafting-recipe-unlock" data-child="crafting-recipe-unlock">
 <rect x="1079" y="1220" width="244" height="62" rx="31"/>
 <text x="1201" y="1247" text-anchor="middle">Recipe unlock progression</text>
-<text class="fa-child" x="1201" y="1265" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1201" y="1265" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="items-hand-mode" data-child="items-hand-mode">
 <rect x="1079" y="1496" width="362" height="62" rx="31"/>
 <text x="1260" y="1523" text-anchor="middle">Holding and using an item (equip and sw…</text>
-<text class="fa-child" x="1260" y="1541" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="1541" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="items-use-action" data-child="items-use-action">
 <rect x="1079" y="1128" width="362" height="62" rx="31"/>
 <text x="1260" y="1155" text-anchor="middle">Holding and using an item (primary acti…</text>
-<text class="fa-child" x="1260" y="1173" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="1173" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="loot-economy-loot-container-lifecycle" data-child="loot-economy-loot-container-lifecycle">
 <rect x="1079" y="392" width="323" height="62" rx="31"/>
 <text x="1240.5" y="419" text-anchor="middle">Loot container generation lifecycle</text>
-<text class="fa-child" x="1240.5" y="437" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1240.5" y="437" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="loot-economy-trader-inventory-restock" data-child="loot-economy-trader-inventory-restock">
 <rect x="1079" y="852" width="236" height="62" rx="31"/>
 <text x="1197" y="879" text-anchor="middle">Trader inventory restock</text>
-<text class="fa-child" x="1197" y="897" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1197" y="897" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="loot-economy-trader-open-hours" data-child="loot-economy-trader-open-hours">
 <rect x="1079" y="484" width="323" height="62" rx="31"/>
 <text x="1240.5" y="511" text-anchor="middle">Trader open hours and physical area</text>
-<text class="fa-child" x="1240.5" y="529" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1240.5" y="529" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="loot-economy-vending-machine-rental" data-child="loot-economy-vending-machine-rental">
 <rect x="1079" y="208" width="299" height="62" rx="31"/>
 <text x="1228.5" y="235" text-anchor="middle">Vending machine rental lifecycle</text>
-<text class="fa-child" x="1228.5" y="253" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1228.5" y="253" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="progression-perk-purchase" data-child="progression-perk-purchase">
 <rect x="1079" y="1036" width="150" height="62" rx="31"/>
 <text x="1154" y="1063" text-anchor="middle">Perk purchase</text>
-<text class="fa-child" x="1154" y="1081" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1154" y="1081" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="progression-xp-level" data-child="progression-xp-level">
 <rect x="1079" y="668" width="166" height="62" rx="31"/>
 <text x="1162" y="695" text-anchor="middle">XP and level-up</text>
-<text class="fa-child" x="1162" y="713" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1162" y="713" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="spawning-chunk-budget" data-child="spawning-chunk-budget">
 <rect x="1079" y="944" width="307" height="62" rx="31"/>
 <text x="1232.5" y="971" text-anchor="middle">Per-chunk spawn budget accounting</text>
-<text class="fa-child" x="1232.5" y="989" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1232.5" y="989" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="spawning-chunk-heat-horde" data-child="spawning-chunk-heat-horde">
 <rect x="1079" y="1680" width="338" height="62" rx="31"/>
 <text x="1248" y="1707" text-anchor="middle">Chunk-heat scouts and screamer hordes</text>
-<text class="fa-child" x="1248" y="1725" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1248" y="1725" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="spawning-entity-replication" data-child="spawning-entity-replication">
 <rect x="1079" y="1864" width="354" height="62" rx="31"/>
 <text x="1256" y="1891" text-anchor="middle">From spawn decision to entity to client</text>
-<text class="fa-child" x="1256" y="1909" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1256" y="1909" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="tile-entities-power-powered-trap" data-child="tile-entities-power-powered-trap">
 <rect x="1079" y="1588" width="354" height="62" rx="31"/>
 <text x="1256" y="1615" text-anchor="middle">Powered trap armed, firing and cooldown</text>
-<text class="fa-child" x="1256" y="1633" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1256" y="1633" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="tile-entities-power-recipe-queue" data-child="tile-entities-power-recipe-queue">
 <rect x="1079" y="1312" width="362" height="62" rx="31"/>
 <text x="1260" y="1339" text-anchor="middle">Workstation recipe queue and craft timer</text>
-<text class="fa-child" x="1260" y="1357" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="1357" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="tile-entities-power-source-on-off" data-child="tile-entities-power-source-on-off">
 <rect x="1079" y="760" width="362" height="62" rx="31"/>
 <text x="1260" y="787" text-anchor="middle">Power source on/off and distribution cy…</text>
-<text class="fa-child" x="1260" y="805" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="805" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="tile-entities-power-trigger-lifecycle" data-child="tile-entities-power-trigger-lifecycle">
 <rect x="1079" y="24" width="362" height="62" rx="31"/>
 <text x="1260" y="51" text-anchor="middle">Power trigger delay, duration and coold…</text>
-<text class="fa-child" x="1260" y="69" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="69" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="vehicles-drones-turrets-autoturret" data-child="vehicles-drones-turrets-autoturret">
 <rect x="1079" y="1404" width="362" height="62" rx="31"/>
 <text x="1260" y="1431" text-anchor="middle">AutoTurret sleep, awake and overheated …</text>
-<text class="fa-child" x="1260" y="1449" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="1449" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="vehicles-drones-turrets-drone-state-machine" data-child="vehicles-drones-turrets-drone-state-machine">
 <rect x="1079" y="2048" width="362" height="62" rx="31"/>
 <text x="1260" y="2075" text-anchor="middle">Drone follow, sentry, attack and heal s…</text>
-<text class="fa-child" x="1260" y="2093" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1260" y="2093" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="vehicles-drones-turrets-vehicle-mount-drive" data-child="vehicles-drones-turrets-vehicle-mount-drive">
 <rect x="1079" y="300" width="354" height="62" rx="31"/>
 <text x="1256" y="327" text-anchor="middle">Vehicle park, mount and drive lifecycle</text>
-<text class="fa-child" x="1256" y="345" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1256" y="345" text-anchor="middle">sub-machine</text>
 </g>
 <g class="fa-state fa-sub" data-id="weather-environment-storm-lifecycle" data-child="weather-environment-storm-lifecycle">
 <rect x="1079" y="1772" width="276" height="62" rx="31"/>
 <text x="1217" y="1799" text-anchor="middle">Per-biome storm state machine</text>
-<text class="fa-child" x="1217" y="1817" text-anchor="middle">▸ sub-machine</text>
+<text class="fa-child" x="1217" y="1817" text-anchor="middle">sub-machine</text>
 </g>
 </g></svg>

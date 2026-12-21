@@ -1,22 +1,29 @@
 import { createRequire } from "node:module";
 import type { Machine } from "./schema";
 
-// Diagram palette. The SVG carries its own background so it reads the same on any page.
+// Diagram palette. The SVG carries its own paper background so it reads the same on any page.
 export const THEME = {
-  bg: "#fff7e7",
-  panel: "#fffdf6",
-  panelHi: "#ddf2ed",
-  ink: "#173f3b",
-  muted: "#496363",
-  teal: "#08746b",
-  line: "#547f79",
-  coral: "#a74536",
-  guard: "#3e6543",
+  bg: "#f7f5f0",
+  panel: "#fffdf8",
+  panelHi: "#efece4",
+  ink: "#1a1d21",
+  muted: "#4d545c",
+  line: "#5f686f",
+  border: "#e2ddd0",
+  borderStrong: "#cfc8b6",
+  primary: "#0f5c37",
+  accent: "#dcefe1",
+  accentInk: "#0c4a2d",
+  warning: "#6b4a00",
+  warningSoft: "#f2dbaa",
+  destructive: "#8a2318",
+  destructiveSoft: "#f5c9c2",
 };
 
-const SANS =
-  "'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
-const MONO = "'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace";
+export const SANS =
+  "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+export const MONO =
+  "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
 
 export const esc = (s: string): string =>
   s
@@ -231,26 +238,26 @@ export async function renderSvg(m: Machine): Promise<string> {
     `<title id="t">${esc(m.title)}</title><desc id="d">${esc(m.summary)}</desc>`,
     `<style>
 .fa-bg{fill:${T.bg}}
-.fa-title{font:700 22px ${SANS};fill:${T.teal}}
-.fa-header .fa-sub{font:500 10.5px ${SANS};fill:${T.muted};letter-spacing:.12em;text-transform:uppercase}
-.fa-rule{stroke:${T.teal};stroke-width:1;opacity:.45}
+.fa-title{font:700 22px ${SANS};fill:${T.ink}}
+.fa-header .fa-sub{font:500 11px ${SANS};fill:${T.muted}}
+.fa-rule{stroke:${T.borderStrong};stroke-width:1}
 .fa-state rect{fill:${T.panel};stroke:${T.line};stroke-width:1.2}
 .fa-state text{font:500 13.5px ${SANS};fill:${T.ink}}
-.fa-state .fa-child{font:500 9.5px ${SANS};fill:${T.teal};letter-spacing:.1em;text-transform:uppercase}
-.fa-state.fa-initial rect{stroke:${T.teal}}
-.fa-state.fa-final rect{stroke:${T.coral}}
-.fa-state.fa-final .fa-inner{fill:none;stroke:${T.coral};stroke-width:1;opacity:.7}
+.fa-state .fa-child{font:500 10px ${SANS};fill:${T.muted}}
+.fa-state.fa-initial rect{stroke:${T.primary}}
+.fa-state.fa-final rect{stroke:${T.destructive}}
+.fa-state.fa-final .fa-inner{fill:none;stroke:${T.destructive};stroke-width:1;opacity:.7}
 .fa-state.fa-choice rect{stroke-dasharray:5 3}
 .fa-state.fa-sub rect{fill:${T.panelHi}}
 .fa-any rect{fill:none;stroke:${T.muted};stroke-dasharray:3 3}
 .fa-any text{font:italic 500 11px ${SANS};fill:${T.muted}}
-.fa-dot{fill:${T.teal}}
+.fa-dot{fill:${T.primary}}
 .fa-edge path{fill:none;stroke:${T.line};stroke-width:1.3}
 .fa-edge .fa-hit{stroke:transparent;stroke-width:12}
 .fa-edge .fa-lbg{fill:${T.bg};opacity:.92}
-.fa-edge .fa-ev{font:600 11.5px ${SANS};fill:${T.teal}}
-.fa-edge .fa-gd{font:400 10.5px ${MONO};fill:${T.guard};opacity:.85}
-.fa-edge .fa-ac{font:400 10.5px ${MONO};fill:${T.ink};opacity:.82}
+.fa-edge .fa-ev{font:600 11.5px ${SANS};fill:${T.primary}}
+.fa-edge .fa-gd{font:400 10.5px ${MONO};fill:${T.warning}}
+.fa-edge .fa-ac{font:400 10.5px ${MONO};fill:${T.ink}}
 .fa-head{fill:${T.line}}
 </style>`,
     `<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>`,
@@ -331,7 +338,7 @@ export async function renderSvg(m: Machine): Promise<string> {
     );
     if (s.machine)
       out.push(
-        `<text class="fa-child" x="${x + n.width / 2}" y="${y + 45}" text-anchor="middle">▸ sub-machine</text>`,
+        `<text class="fa-child" x="${x + n.width / 2}" y="${y + 45}" text-anchor="middle">sub-machine</text>`,
       );
     out.push("</g>");
   }

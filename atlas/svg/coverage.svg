@@ -1,148 +1,148 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 457" width="980" height="457" role="img" aria-label="Corpus document coverage map">
-<style>.t{font:600 24px 'Bricolage Grotesque','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;fill:#173f3b}.k{font:500 10.5px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:#496363;letter-spacing:.12em;text-transform:uppercase}.big{font:600 44px 'Bricolage Grotesque','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;fill:#08746b}.s{font:500 12px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;fill:#173f3b}.n{font:400 11px ui-monospace,Menlo,Consolas,monospace;fill:#496363}</style>
-<rect width="980" height="457" rx="10" fill="#fff7e7"/>
+<style>.t{font:700 24px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#1a1d21}.k{font:500 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#4d545c}.big{font:700 44px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#1a1d21}.s{font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#1a1d21}.n{font:400 11px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;fill:#4d545c}</style>
+<rect width="980" height="457" rx="10" fill="#f7f5f0"/>
 <text class="k" x="32" y="34">Coverage map · one cell per corpus document</text>
 <text class="t" x="32" y="66">83 machines, 601 states, 841 transitions</text>
 <text class="big" x="948" y="72" text-anchor="end">100.0%</text>
-<rect x="32" y="92" width="916" height="10" rx="5" fill="#ddf2ed"/>
-<rect x="32.0" y="92" width="336.1" height="10" fill="#08746b"/>
-<rect x="368.1" y="92" width="218.5" height="10" fill="#37836e"/>
-<rect x="586.6" y="92" width="361.4" height="10" fill="#a27d43"/>
-<rect x="32" y="116" width="10" height="10" rx="2" fill="#08746b"/><text class="s" x="48" y="125">machine 40</text>
-<rect x="164" y="116" width="10" height="10" rx="2" fill="#d9745b"/><text class="s" x="180" y="125">part-of 0</text>
-<rect x="296" y="116" width="10" height="10" rx="2" fill="#37836e"/><text class="s" x="312" y="125">lookup 26</text>
-<rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 43</text>
-<rect x="560" y="116" width="10" height="10" rx="2" fill="#a74536"/><text class="s" x="576" y="125">unruled 0</text>
+<rect x="32" y="92" width="916" height="10" rx="5" fill="#efece4"/>
+<rect x="32.0" y="92" width="336.1" height="10" fill="#0f5c37"/>
+<rect x="368.1" y="92" width="218.5" height="10" fill="#0c4a2d"/>
+<rect x="586.6" y="92" width="361.4" height="10" fill="#4d545c"/>
+<rect x="32" y="116" width="10" height="10" rx="2" fill="#0f5c37"/><text class="s" x="48" y="125">machine 40</text>
+<rect x="164" y="116" width="10" height="10" rx="2" fill="#6b4a00"/><text class="s" x="180" y="125">part-of 0</text>
+<rect x="296" y="116" width="10" height="10" rx="2" fill="#0c4a2d"/><text class="s" x="312" y="125">lookup 26</text>
+<rect x="428" y="116" width="10" height="10" rx="2" fill="#4d545c"/><text class="s" x="444" y="125">stateless 43</text>
+<rect x="560" y="116" width="10" height="10" rx="2" fill="#8a2318"/><text class="s" x="576" y="125">unruled 0</text>
 <text class="s" x="32" y="159">admin</text>
 <text class="n" x="948" y="159" text-anchor="end">7/7</text>
-<rect x="150" y="150" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/admin/console-commands.md</title></rect>
-<rect x="161" y="150" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/admin/mod-loading.md</title></rect>
-<rect x="172" y="150" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/admin/platform-auth.md</title></rect>
-<rect x="183" y="150" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/admin/server-lifecycle.md</title></rect>
-<rect x="194" y="150" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/admin/webserver.md</title></rect>
-<rect x="205" y="150" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/admin/sandbox-options.md</title></rect>
-<rect x="216" y="150" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/admin/server-browser-prefabs.md</title></rect>
+<rect x="150" y="150" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/admin/console-commands.md</title></rect>
+<rect x="161" y="150" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/admin/mod-loading.md</title></rect>
+<rect x="172" y="150" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/admin/platform-auth.md</title></rect>
+<rect x="183" y="150" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/admin/server-lifecycle.md</title></rect>
+<rect x="194" y="150" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/admin/webserver.md</title></rect>
+<rect x="205" y="150" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/admin/sandbox-options.md</title></rect>
+<rect x="216" y="150" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/admin/server-browser-prefabs.md</title></rect>
 <text class="s" x="32" y="182">content</text>
 <text class="n" x="948" y="182" text-anchor="end">5/5</text>
-<rect x="150" y="173" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/content/game-events.md</title></rect>
-<rect x="161" y="173" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/content/quests-challenges.md</title></rect>
-<rect x="172" y="173" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/content/minevents.md</title></rect>
-<rect x="183" y="173" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/content/npc-dialog.md</title></rect>
-<rect x="194" y="173" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/content/sdcs-character-gear.md</title></rect>
+<rect x="150" y="173" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/content/game-events.md</title></rect>
+<rect x="161" y="173" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/content/quests-challenges.md</title></rect>
+<rect x="172" y="173" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/content/minevents.md</title></rect>
+<rect x="183" y="173" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/content/npc-dialog.md</title></rect>
+<rect x="194" y="173" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/content/sdcs-character-gear.md</title></rect>
 <text class="s" x="32" y="205">entities</text>
 <text class="n" x="948" y="205" text-anchor="end">9/9</text>
-<rect x="150" y="196" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/entities/closed-gaps.md</title></rect>
-<rect x="161" y="196" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/entities/entity-ai.md</title></rect>
-<rect x="172" y="196" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/entities/entity-stats.md</title></rect>
-<rect x="183" y="196" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/entities/raycast-pathing.md</title></rect>
-<rect x="194" y="196" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/entities/stealth-smell.md</title></rect>
-<rect x="205" y="196" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/entities/uai.md</title></rect>
-<rect x="216" y="196" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/entities/aidirector.md</title></rect>
-<rect x="227" y="196" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/entities/entity-movement.md</title></rect>
-<rect x="238" y="196" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/entities/physics-bodies.md</title></rect>
+<rect x="150" y="196" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/entities/closed-gaps.md</title></rect>
+<rect x="161" y="196" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/entities/entity-ai.md</title></rect>
+<rect x="172" y="196" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/entities/entity-stats.md</title></rect>
+<rect x="183" y="196" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/entities/raycast-pathing.md</title></rect>
+<rect x="194" y="196" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/entities/stealth-smell.md</title></rect>
+<rect x="205" y="196" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/entities/uai.md</title></rect>
+<rect x="216" y="196" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/entities/aidirector.md</title></rect>
+<rect x="227" y="196" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/entities/entity-movement.md</title></rect>
+<rect x="238" y="196" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/entities/physics-bodies.md</title></rect>
 <text class="s" x="32" y="228">gameplay</text>
 <text class="n" x="948" y="228" text-anchor="end">14/14</text>
-<rect x="150" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/buffs.md</title></rect>
-<rect x="161" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/combat-damage.md</title></rect>
-<rect x="172" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/crafting-recipes.md</title></rect>
-<rect x="183" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/items.md</title></rect>
-<rect x="194" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/loot-economy.md</title></rect>
-<rect x="205" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/progression.md</title></rect>
-<rect x="216" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/spawning.md</title></rect>
-<rect x="227" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/tile-entities-power.md</title></rect>
-<rect x="238" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/vehicles-drones-turrets.md</title></rect>
-<rect x="249" y="219" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/gameplay/weather-environment.md</title></rect>
-<rect x="260" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/gameplay/controller-input.md</title></rect>
-<rect x="271" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/gameplay/map-objects.md</title></rect>
-<rect x="282" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/gameplay/sandbox-options-page.md</title></rect>
-<rect x="293" y="219" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/gameplay/signs.md</title></rect>
+<rect x="150" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/buffs.md</title></rect>
+<rect x="161" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/combat-damage.md</title></rect>
+<rect x="172" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/crafting-recipes.md</title></rect>
+<rect x="183" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/items.md</title></rect>
+<rect x="194" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/loot-economy.md</title></rect>
+<rect x="205" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/progression.md</title></rect>
+<rect x="216" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/spawning.md</title></rect>
+<rect x="227" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/tile-entities-power.md</title></rect>
+<rect x="238" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/vehicles-drones-turrets.md</title></rect>
+<rect x="249" y="219" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/gameplay/weather-environment.md</title></rect>
+<rect x="260" y="219" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/gameplay/controller-input.md</title></rect>
+<rect x="271" y="219" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/gameplay/map-objects.md</title></rect>
+<rect x="282" y="219" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/gameplay/sandbox-options-page.md</title></rect>
+<rect x="293" y="219" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/gameplay/signs.md</title></rect>
 <text class="s" x="32" y="251">inventories</text>
 <text class="n" x="948" y="251" text-anchor="end">25/25</text>
-<rect x="150" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/block-behaviors.md</title></rect>
-<rect x="161" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/challenge-objectives.md</title></rect>
-<rect x="172" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/console-command-list.md</title></rect>
-<rect x="183" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/coverage-report.md</title></rect>
-<rect x="194" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/dedicated-leaves.md</title></rect>
-<rect x="205" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/deeper.md</title></rect>
-<rect x="216" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/entityclass-props.md</title></rect>
-<rect x="227" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/frame-entries.md</title></rect>
-<rect x="238" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/gamestats-gameprefs.md</title></rect>
-<rect x="249" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/gaps.md</title></rect>
-<rect x="260" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/gmupdate-calls.md</title></rect>
-<rect x="271" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/item-actions.md</title></rect>
-<rect x="282" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/loop-complete.md</title></rect>
-<rect x="293" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/manager-updates.md</title></rect>
-<rect x="304" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/minevent-actions.md</title></rect>
-<rect x="315" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/netpackage-bodies.md</title></rect>
-<rect x="326" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/netpackages.md</title></rect>
-<rect x="337" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/opt-scan.md</title></rect>
-<rect x="348" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/quest-objectives.md</title></rect>
-<rect x="359" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/sequence-actions.md</title></rect>
-<rect x="370" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/sequence-requirements.md</title></rect>
-<rect x="381" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/state-machines.md</title></rect>
-<rect x="392" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/te-features.md</title></rect>
-<rect x="403" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/v3.5.0-delta-ledger.md</title></rect>
-<rect x="414" y="242" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/inventories/xmlsToLoad.md</title></rect>
+<rect x="150" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/block-behaviors.md</title></rect>
+<rect x="161" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/challenge-objectives.md</title></rect>
+<rect x="172" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/console-command-list.md</title></rect>
+<rect x="183" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/coverage-report.md</title></rect>
+<rect x="194" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/dedicated-leaves.md</title></rect>
+<rect x="205" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/deeper.md</title></rect>
+<rect x="216" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/entityclass-props.md</title></rect>
+<rect x="227" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/frame-entries.md</title></rect>
+<rect x="238" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/gamestats-gameprefs.md</title></rect>
+<rect x="249" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/gaps.md</title></rect>
+<rect x="260" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/gmupdate-calls.md</title></rect>
+<rect x="271" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/item-actions.md</title></rect>
+<rect x="282" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/loop-complete.md</title></rect>
+<rect x="293" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/manager-updates.md</title></rect>
+<rect x="304" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/minevent-actions.md</title></rect>
+<rect x="315" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/netpackage-bodies.md</title></rect>
+<rect x="326" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/netpackages.md</title></rect>
+<rect x="337" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/opt-scan.md</title></rect>
+<rect x="348" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/quest-objectives.md</title></rect>
+<rect x="359" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/sequence-actions.md</title></rect>
+<rect x="370" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/sequence-requirements.md</title></rect>
+<rect x="381" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/state-machines.md</title></rect>
+<rect x="392" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/te-features.md</title></rect>
+<rect x="403" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/v3.5.0-delta-ledger.md</title></rect>
+<rect x="414" y="242" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/inventories/xmlsToLoad.md</title></rect>
 <text class="s" x="32" y="274">loop</text>
 <text class="n" x="948" y="274" text-anchor="end">3/3</text>
-<rect x="150" y="265" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/loop/loop.md</title></rect>
-<rect x="161" y="265" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/loop/managers.md</title></rect>
-<rect x="172" y="265" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/loop/loop-gmupdate.md</title></rect>
+<rect x="150" y="265" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/loop/loop.md</title></rect>
+<rect x="161" y="265" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/loop/managers.md</title></rect>
+<rect x="172" y="265" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/loop/loop-gmupdate.md</title></rect>
 <text class="s" x="32" y="297">meta</text>
 <text class="n" x="948" y="297" text-anchor="end">13/13</text>
-<rect x="150" y="288" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/meta/architecture-map.md</title></rect>
-<rect x="161" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/INDEX.md</title></rect>
-<rect x="172" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/client-side-surface.md</title></rect>
-<rect x="183" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/completion-bar.md</title></rect>
-<rect x="194" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/coverage.md</title></rect>
-<rect x="205" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/dedicated-leftovers.md</title></rect>
-<rect x="216" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/dedicated-misc-systems.md</title></rect>
-<rect x="227" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/engine-limitations.md</title></rect>
-<rect x="238" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/full-surface.md</title></rect>
-<rect x="249" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/out-of-scope-surface.md</title></rect>
-<rect x="260" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/re-methodology.md</title></rect>
-<rect x="271" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/residuals.md</title></rect>
-<rect x="282" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/meta/threat-model.md</title></rect>
+<rect x="150" y="288" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/meta/architecture-map.md</title></rect>
+<rect x="161" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/INDEX.md</title></rect>
+<rect x="172" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/client-side-surface.md</title></rect>
+<rect x="183" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/completion-bar.md</title></rect>
+<rect x="194" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/coverage.md</title></rect>
+<rect x="205" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/dedicated-leftovers.md</title></rect>
+<rect x="216" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/dedicated-misc-systems.md</title></rect>
+<rect x="227" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/engine-limitations.md</title></rect>
+<rect x="238" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/full-surface.md</title></rect>
+<rect x="249" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/out-of-scope-surface.md</title></rect>
+<rect x="260" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/re-methodology.md</title></rect>
+<rect x="271" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/residuals.md</title></rect>
+<rect x="282" y="288" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/meta/threat-model.md</title></rect>
 <text class="s" x="32" y="320">network</text>
 <text class="n" x="948" y="320" text-anchor="end">4/4</text>
-<rect x="150" y="311" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/network/network.md</title></rect>
-<rect x="161" y="311" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/network/protocol.md</title></rect>
-<rect x="172" y="311" width="9" height="9" rx="1.5" fill="#37836e"><title>docs/network/protocol-packages.md</title></rect>
-<rect x="183" y="311" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/network/protocol-frames.md</title></rect>
+<rect x="150" y="311" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/network/network.md</title></rect>
+<rect x="161" y="311" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/network/protocol.md</title></rect>
+<rect x="172" y="311" width="9" height="9" rx="1.5" fill="#0c4a2d"><title>docs/network/protocol-packages.md</title></rect>
+<rect x="183" y="311" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/network/protocol-frames.md</title></rect>
 <text class="s" x="32" y="343">releases</text>
 <text class="n" x="948" y="343" text-anchor="end">10/10</text>
-<rect x="150" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/changelog-3.0.0.md</title></rect>
-<rect x="161" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/changelog-3.1.0.md</title></rect>
-<rect x="172" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/changelog-3.2.0.md</title></rect>
-<rect x="183" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/changelog-3.3.0.md</title></rect>
-<rect x="194" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/changelog-3.4.0.md</title></rect>
-<rect x="205" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/changelog-3.5.0.md</title></rect>
-<rect x="216" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/release-contract.md</title></rect>
-<rect x="227" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/release-v3.3.0.md</title></rect>
-<rect x="238" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/release-v3.4.0.md</title></rect>
-<rect x="249" y="334" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/releases/release-v3.5.0.md</title></rect>
+<rect x="150" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/changelog-3.0.0.md</title></rect>
+<rect x="161" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/changelog-3.1.0.md</title></rect>
+<rect x="172" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/changelog-3.2.0.md</title></rect>
+<rect x="183" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/changelog-3.3.0.md</title></rect>
+<rect x="194" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/changelog-3.4.0.md</title></rect>
+<rect x="205" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/changelog-3.5.0.md</title></rect>
+<rect x="216" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/release-contract.md</title></rect>
+<rect x="227" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/release-v3.3.0.md</title></rect>
+<rect x="238" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/release-v3.4.0.md</title></rect>
+<rect x="249" y="334" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/releases/release-v3.5.0.md</title></rect>
 <text class="s" x="32" y="366">social</text>
 <text class="n" x="948" y="366" text-anchor="end">3/3</text>
-<rect x="150" y="357" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/social/chat.md</title></rect>
-<rect x="161" y="357" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/social/parties-factions.md</title></rect>
-<rect x="172" y="357" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/social/twitch-integration.md</title></rect>
+<rect x="150" y="357" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/social/chat.md</title></rect>
+<rect x="161" y="357" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/social/parties-factions.md</title></rect>
+<rect x="172" y="357" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/social/twitch-integration.md</title></rect>
 <text class="s" x="32" y="389">world</text>
 <text class="n" x="948" y="389" text-anchor="end">16/16</text>
-<rect x="150" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/block-shapes.md</title></rect>
-<rect x="161" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/blocks.md</title></rect>
-<rect x="172" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/chunk-providers.md</title></rect>
-<rect x="183" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/dynamic-mesh.md</title></rect>
-<rect x="194" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/light-mesh-water.md</title></rect>
-<rect x="205" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/save-persistence.md</title></rect>
-<rect x="216" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/save-region.md</title></rect>
-<rect x="227" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/world-chunks.md</title></rect>
-<rect x="238" y="380" width="9" height="9" rx="1.5" fill="#08746b"><title>docs/world/world-generation.md</title></rect>
-<rect x="249" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/hot-patch-height.md</title></rect>
-<rect x="260" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/rwg-stamps.md</title></rect>
-<rect x="271" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/shader-subprogram-blob.md</title></rect>
-<rect x="282" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/stability.md</title></rect>
-<rect x="293" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/terrain-height.md</title></rect>
-<rect x="304" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/texture-atlas-unityfs.md</title></rect>
-<rect x="315" y="380" width="9" height="9" rx="1.5" fill="#a27d43"><title>docs/world/texture-atlas.md</title></rect>
+<rect x="150" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/block-shapes.md</title></rect>
+<rect x="161" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/blocks.md</title></rect>
+<rect x="172" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/chunk-providers.md</title></rect>
+<rect x="183" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/dynamic-mesh.md</title></rect>
+<rect x="194" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/light-mesh-water.md</title></rect>
+<rect x="205" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/save-persistence.md</title></rect>
+<rect x="216" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/save-region.md</title></rect>
+<rect x="227" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/world-chunks.md</title></rect>
+<rect x="238" y="380" width="9" height="9" rx="1.5" fill="#0f5c37"><title>docs/world/world-generation.md</title></rect>
+<rect x="249" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/hot-patch-height.md</title></rect>
+<rect x="260" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/rwg-stamps.md</title></rect>
+<rect x="271" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/shader-subprogram-blob.md</title></rect>
+<rect x="282" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/stability.md</title></rect>
+<rect x="293" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/terrain-height.md</title></rect>
+<rect x="304" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/texture-atlas-unityfs.md</title></rect>
+<rect x="315" y="380" width="9" height="9" rx="1.5" fill="#4d545c"><title>docs/world/texture-atlas.md</title></rect>
 <text class="k" x="32" y="435">109 of 109 corpus documents with a ledger ruling</text>
 </svg>

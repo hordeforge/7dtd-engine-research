@@ -1,4 +1,4 @@
-# 7 Days to Die: Dedicated Server State Machine Atlas
+# Schematics: state machine atlas
 
 State machines, dispatchers and sequenced flows documented for the stock 7 Days to Die dedicated server.
 

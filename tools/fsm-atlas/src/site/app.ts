@@ -26,19 +26,26 @@ type Attrs = Record<
 const REPO = "https://github.com/hordeforge/7dtd-engine-research/blob/main/";
 const LEVELS = ["Process", "Slice overview", "Feature", "Component", "Micro"];
 const KIND_COLORS: Record<string, string> = {
-  fsm: "#ffbf3c",
-  sequence: "#ffdc7e",
-  dispatcher: "#2fd3c1",
-  lifecycle: "#7fa2ff",
-  protocol: "#c58cff",
-  flags: "#98a2c6",
+  fsm: "var(--primary)",
+  sequence: "var(--accent-foreground)",
+  dispatcher: "var(--warning)",
+  lifecycle: "var(--muted-foreground)",
+  protocol: "var(--input)",
+  flags: "var(--destructive)",
 };
 const VERDICT_COLORS: Record<string, string> = {
-  machine: "#ffbf3c",
-  "part-of": "#c98a3c",
-  lookup: "#2fd3c1",
-  stateless: "#2f6f80",
-  unruled: "#ff6f59",
+  machine: "var(--primary)",
+  "part-of": "var(--warning)",
+  lookup: "var(--accent-foreground)",
+  stateless: "var(--muted-foreground)",
+  unruled: "var(--destructive)",
+};
+const VERDICT_TONES: Record<string, string> = {
+  machine: "ok",
+  "part-of": "warning",
+  lookup: "neutral",
+  stateless: "neutral",
+  unruled: "bad",
 };
 
 function h(tag: string, attrs: Attrs = {}, ...kids: Child[]): HTMLElement {
@@ -336,7 +343,7 @@ function machineList(list: Entry[]): HTMLElement {
           " ",
           h("span", { class: "tag" }, `L${e.level}`),
           " ",
-          e.reviewed ? h("span", { class: "tag teal" }, "reviewed") : null,
+          e.reviewed ? h("span", { class: "tag ok" }, "reviewed") : null,
         ),
         h(
           "small",
@@ -371,12 +378,6 @@ function srcLink(src: string): HTMLElement {
 
 // ---------- home ----------
 
-function heroArt(): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.innerHTML = `<svg viewBox="0 0 1200 190" class="hero-art" role="img" aria-label="Abstract state machine with states and transitions"><defs><linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c3342"/><stop offset="0.55" stop-color="#05202b"/><stop offset="1" stop-color="#123d32"/></linearGradient><linearGradient id="hero-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6f59"/><stop offset="0.5" stop-color="#ffbf3c"/><stop offset="1" stop-color="#3fe6c8"/></linearGradient><pattern id="hero-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#18485a" stroke-width="1"/></pattern></defs><rect width="1200" height="190" rx="18" fill="url(#hero-bg)"/><rect width="1200" height="190" rx="18" fill="url(#hero-grid)" opacity="0.55"/><rect x="1" y="1" width="1198" height="188" rx="17" fill="none" stroke="url(#hero-line)" stroke-width="2" opacity="0.7"/><path d="M120 128 C260 40 360 150 500 86 S760 34 900 106 S1060 148 1120 70" fill="none" stroke="url(#hero-line)" stroke-width="2.5" opacity="0.55"/><circle cx="120" cy="128" r="20" fill="#082a37" stroke="#ff6f59" stroke-width="2.4"/><circle cx="120" cy="128" r="6" fill="#ff6f59"/><text x="120" y="166" text-anchor="middle" fill="#cfe6e4" font-family="JetBrains Mono, monospace" font-size="11">boot</text><circle cx="360" cy="112" r="20" fill="#082a37" stroke="#ffbf3c" stroke-width="2.4"/><circle cx="360" cy="112" r="6" fill="#ffbf3c"/><text x="360" y="150" text-anchor="middle" fill="#cfe6e4" font-family="JetBrains Mono, monospace" font-size="11">load</text><circle cx="560" cy="76" r="20" fill="#082a37" stroke="#3fe6c8" stroke-width="2.4"/><circle cx="560" cy="76" r="6" fill="#3fe6c8"/><text x="560" y="114" text-anchor="middle" fill="#cfe6e4" font-family="JetBrains Mono, monospace" font-size="11">tick</text><circle cx="760" cy="98" r="20" fill="#082a37" stroke="#7fa2ff" stroke-width="2.4"/><circle cx="760" cy="98" r="6" fill="#7fa2ff"/><text x="760" y="136" text-anchor="middle" fill="#cfe6e4" font-family="JetBrains Mono, monospace" font-size="11">dispatch</text><circle cx="960" cy="120" r="20" fill="#082a37" stroke="#c58cff" stroke-width="2.4"/><circle cx="960" cy="120" r="6" fill="#c58cff"/><text x="960" y="158" text-anchor="middle" fill="#cfe6e4" font-family="JetBrains Mono, monospace" font-size="11">persist</text><circle cx="1120" cy="70" r="20" fill="#082a37" stroke="#ff6f59" stroke-width="2.4"/><circle cx="1120" cy="70" r="6" fill="#ff6f59"/><text x="1120" y="108" text-anchor="middle" fill="#cfe6e4" font-family="JetBrains Mono, monospace" font-size="11">stop</text><text x="40" y="44" fill="#ffdc7e" font-family="IBM Plex Sans, sans-serif" font-size="13" letter-spacing="3">DEDICATED SERVER</text><text x="40" y="70" fill="#8db5b6" font-family="JetBrains Mono, monospace" font-size="11">V3.5.0 b16 · stock behavior</text></svg>`;
-  return wrap.firstElementChild as unknown as HTMLElement;
-}
-
 async function viewHome(): Promise<void> {
   const cov = await loadCoverage();
   const total = (f: (e: Entry) => number): number =>
@@ -387,15 +388,14 @@ async function viewHome(): Promise<void> {
     .filter((e) => e.level === 0)
     .sort((a, b) => a.title.localeCompare(b.title));
   page(
-    heroArt(),
     h(
       "section",
       { class: "hero" },
       h(
         "h1",
         {},
-        h("em", {}, "Dedicated server: states, events, guards"),
-        "State Machine Atlas",
+        h("em", {}, "7 Days to Die dedicated server"),
+        "State machine atlas",
       ),
       h(
         "p",
@@ -425,7 +425,6 @@ async function viewHome(): Promise<void> {
           "Explore the slices",
         ),
       ),
-      h("div", { class: "orn", "aria-hidden": "true" }),
     ),
     h(
       "div",
@@ -515,7 +514,7 @@ function viewSlice(slice: string): void {
     h(
       "div",
       { class: "section-h" },
-      h("h1", { style: "font-size:40px" }, slice),
+      h("h1", { class: "page-title" }, slice),
       kindLegend(),
     ),
     h(
@@ -554,14 +553,13 @@ async function viewCoverage(): Promise<void> {
   const c = 2 * Math.PI * r;
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   ring.setAttribute("viewBox", "0 0 170 170");
-  const mk = (stroke: string, dash: string): SVGCircleElement => {
+  const mk = (dash: string): SVGCircleElement => {
     const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     for (const [k, v] of Object.entries({
       cx: "85",
       cy: "85",
       r: String(r),
       fill: "none",
-      stroke,
       "stroke-width": "14",
       "stroke-dasharray": dash,
       transform: "rotate(-90 85 85)",
@@ -575,18 +573,15 @@ async function viewCoverage(): Promise<void> {
     x: "85",
     y: "95",
     "text-anchor": "middle",
-    fill: "#ffdc7e",
-    "font-family": "IBM Plex Sans, system-ui, sans-serif",
-    "font-size": "30",
-    "font-weight": "700",
   }))
     txt.setAttribute(k, v);
+  txt.setAttribute("class", "ring-pct");
   txt.textContent = `${cov.pct.toFixed(1)}%`;
-  ring.append(
-    mk("#134456", `${c} ${c}`),
-    mk("#ffbf3c", `${(c * cov.pct) / 100} ${c}`),
-    txt,
-  );
+  const track = mk(`${c} ${c}`);
+  track.setAttribute("class", "ring-track");
+  const value = mk(`${(c * cov.pct) / 100} ${c}`);
+  value.setAttribute("class", "ring-value");
+  ring.append(track, value, txt);
   const p = (a: number, b: number): string =>
     b ? `${((100 * a) / b).toFixed(1)}%` : "n/a";
   const rows = cov.slices
@@ -601,6 +596,7 @@ async function viewCoverage(): Promise<void> {
         const cellEl = h("i", {
           style: `background:${VERDICT_COLORS[f.verdict]}`,
           tabindex: f.machine ? 0 : undefined,
+          title: `${f.file} · ${f.verdict}`,
         });
         cellEl.addEventListener("mouseenter", (ev) => {
           tip.replaceChildren(
@@ -649,7 +645,7 @@ async function viewCoverage(): Promise<void> {
     h(
       "div",
       { class: "section-h" },
-      h("h1", { style: "font-size:40px" }, "Coverage map"),
+      h("h1", { class: "page-title" }, "Coverage map"),
     ),
     h(
       "div",
@@ -688,7 +684,7 @@ async function viewCoverage(): Promise<void> {
     ),
     h(
       "p",
-      { class: "empty", style: "margin-top:18px;max-width:80ch" },
+      { class: "empty prose" },
       "Counted are all Markdown documents under docs/. One is ruled on when the ledger names its machine or the reason why it has none. The percentage measures the ledger, not the completeness of each machine; unverified parts are listed in each machine's notes.",
     ),
     h(
@@ -702,8 +698,12 @@ async function viewCoverage(): Promise<void> {
           h(
             "span",
             {},
-            h("i", { style: `background:${col}` }),
-            `${k} ${cov.files.filter((f) => f.verdict === k).length}`,
+            h(
+              "span",
+              { class: `pill ${VERDICT_TONES[k] ?? "neutral"}` },
+              h("i", { style: `background:${col}` }),
+              `${k} ${cov.files.filter((f) => f.verdict === k).length}`,
+            ),
           ),
         ),
       ),
@@ -776,11 +776,11 @@ async function viewFunctions(): Promise<void> {
     h(
       "div",
       { class: "section-h" },
-      h("h1", { style: "font-size:40px" }, "Function index"),
+      h("h1", { class: "page-title" }, "Function index"),
     ),
     h(
       "p",
-      { class: "empty", style: "margin-bottom:14px" },
+      { class: "empty prose" },
       `${unique} baseline methods are cited as sources of a machine. ${verified} of ${unique} resolve in workspace/outputs/baseline/methods.txt. Pick a machine to open it.`,
     ),
     h("input", {
@@ -840,11 +840,11 @@ async function viewQuestions(): Promise<void> {
     h(
       "div",
       { class: "section-h" },
-      h("h1", { style: "font-size:40px" }, "Open questions"),
+      h("h1", { class: "page-title" }, "Open questions"),
     ),
     h(
       "p",
-      { class: "empty", style: "max-width:80ch" },
+      { class: "empty prose" },
       "What the atlas does not claim. Findings record verified differences and oddities. Notes list parts of a machine that were not traced line by line.",
     ),
     h(
@@ -887,10 +887,10 @@ const CURIOSITY_LABELS: Record<Curiosity["category"], string> = {
   odd: "Odd",
 };
 const CURIOSITY_TAGS: Record<Curiosity["category"], string> = {
-  exploit: "tag gold",
-  bug: "tag seal",
+  exploit: "tag warning",
+  bug: "tag bad",
   dead: "tag",
-  odd: "tag teal",
+  odd: "tag ok",
 };
 const BASIS_TEXT: Record<Curiosity["basis"], string> = {
   native: "read in the shipped game's code",
@@ -990,11 +990,11 @@ async function viewCuriosities(): Promise<void> {
     h(
       "div",
       { class: "section-h" },
-      h("h1", { style: "font-size:40px" }, "Curiosities"),
+      h("h1", { class: "page-title" }, "Curiosities"),
     ),
     h(
       "p",
-      { class: "empty", style: "max-width:80ch;margin-bottom:18px" },
+      { class: "empty prose" },
       "Strange, dead or broken things found in the dedicated server while building the atlas. Every entry cites the corpus document that shows it. Exploits name only the steps the corpus documents; none was tried in a running server unless its basis says so.",
     ),
     chips,
@@ -1016,11 +1016,11 @@ async function viewGlossary(): Promise<void> {
     h(
       "div",
       { class: "section-h" },
-      h("h1", { style: "font-size:40px" }, "Glossary"),
+      h("h1", { class: "page-title" }, "Glossary"),
     ),
     h(
       "p",
-      { class: "empty", style: "max-width:80ch;margin-bottom:22px" },
+      { class: "empty prose" },
       "Terms used in the 7 Days to Die dedicated-server corpus and in state, event and function names.",
     ),
     terms.length
@@ -1462,7 +1462,7 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
     return h(
       "div",
       { class: "sel" },
-      h("span", { class: "eyebrow" }, "Selected state"),
+      h("span", { class: "pill neutral" }, "Selected state"),
       h("b", {}, s.label),
       s.doc ? h("p", {}, s.doc) : null,
       path === null
@@ -1596,7 +1596,7 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
         { class: "now", "aria-live": "polite" },
         h(
           "span",
-          { class: "eyebrow" },
+          { class: `pill ${cur.kind === "final" ? "bad" : "ok"}` },
           cur.kind === "final" ? "Final state" : "Current state",
         ),
         h("b", {}, cur.label),
@@ -1605,7 +1605,7 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
           "div",
           { class: "row" },
           cur.value !== undefined
-            ? h("span", { class: "tag gold" }, `value ${cur.value}`)
+            ? h("span", { class: "tag warning" }, `value ${cur.value}`)
             : null,
           cur.machine && byId.has(cur.machine)
             ? h(
@@ -1668,7 +1668,12 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
           "button",
           { class: "event", type: "button", onclick: () => fire(undefined) },
           "Continue (automatic)",
-          h("span", { class: "to" }, `→ ${label(t.to)}`),
+          h(
+            "span",
+            { class: "to" },
+            h("span", { class: "pill ok" }, "enabled"),
+            `→ ${label(t.to)}`,
+          ),
           t.guard ? h("small", {}, h("code", {}, t.guard)) : null,
         ),
       );
@@ -1688,7 +1693,12 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
               title: def?.doc,
             },
             def?.label ?? ev.id,
-            h("span", { class: "to" }, `→ ${label(t.to)}`),
+            h(
+              "span",
+              { class: "to" },
+              h("span", { class: "pill ok" }, "enabled"),
+              `→ ${label(t.to)}`,
+            ),
             t.doc ? h("small", {}, t.doc) : null,
             t.guard ? h("small", {}, h("code", {}, `[${t.guard}]`)) : null,
           ),
@@ -1705,7 +1715,11 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
             "button",
             { class: "event", type: "button", disabled: true },
             def?.label ?? ev.id,
-            h("span", { class: "to" }, "blocked"),
+            h(
+              "span",
+              { class: "to" },
+              h("span", { class: "pill bad" }, "blocked"),
+            ),
             h("small", {}, "Needs ", h("code", {}, guards.join("  or  "))),
           ),
         );
@@ -1970,7 +1984,7 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
               {},
               eventLabel(t.event),
               t.guard ? h("div", {}, h("code", {}, `[${t.guard}]`)) : null,
-              t.doc ? h("div", { style: "color:var(--ink-2)" }, t.doc) : null,
+              t.doc ? h("div", { class: "muted" }, t.doc) : null,
             ),
           ),
         ),
@@ -2045,7 +2059,7 @@ async function viewMachine(id: string, query: URLSearchParams): Promise<void> {
     h(
       "div",
       { class: "mmeta" },
-      h("span", { class: "tag gold" }, m.kind),
+      h("span", { class: "tag" }, m.kind),
       h("span", { class: "tag" }, `Level ${m.level} · ${LEVELS[m.level]}`),
       h("span", { class: "tag" }, `${m.states.length} states`),
       h("span", { class: "tag" }, `${m.transitions.length} transitions`),
@@ -2184,8 +2198,8 @@ async function route(): Promise<void> {
   }
   document.title =
     kind === "m" && arg && byId.has(arg)
-      ? `${byId.get(arg)?.title} · 7 Days to Die State Machine Atlas`
-      : "7 Days to Die: Dedicated Server State Machine Atlas";
+      ? `${byId.get(arg)?.title} · Schematics state machine atlas`
+      : "Schematics: state machine atlas";
 }
 
 async function boot(): Promise<void> {

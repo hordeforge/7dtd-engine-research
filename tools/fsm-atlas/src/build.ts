@@ -239,32 +239,24 @@ async function buildSite(): Promise<string> {
     for (const l of result.logs) console.error(l);
     process.exit(1);
   }
+  cpSync(join(site, "tokens.css"), join(dist, "tokens.css"));
   cpSync(join(site, "style.css"), join(dist, "style.css"));
   // Pages caches assets for 10 minutes; content-hashed URLs keep a new page from loading an old script.
   const html = readFileSync(join(site, "index.html"), "utf8")
+    .replace('href="tokens.css"', `href="tokens.css?v=${hash("tokens.css")}"`)
     .replace('href="style.css"', `href="style.css?v=${hash("style.css")}"`)
     .replace('src="app.js"', `src="app.js?v=${hash("app.js")}"`);
-  if (!html.includes("style.css?v=") || !html.includes("app.js?v="))
-    throw new Error("index.html: style.css or app.js reference not found");
+  if (
+    !html.includes("tokens.css?v=") ||
+    !html.includes("style.css?v=") ||
+    !html.includes("app.js?v=")
+  )
+    throw new Error(
+      "index.html: tokens.css, style.css or app.js reference not found",
+    );
   writeFileSync(join(dist, "index.html"), html);
   cpSync(join(site, "favicon.svg"), join(dist, "favicon.svg"));
   writeFileSync(join(dist, ".nojekyll"), "");
-  const mods = join(ROOT, "tools/fsm-atlas/node_modules");
-  const fontFiles: [string, string][] = [
-    [
-      "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2",
-      "plex-sans.woff2",
-    ],
-    ["@fontsource-variable/ibm-plex-sans/LICENSE", "plex-sans-LICENSE.txt"],
-    [
-      "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
-      "mono.woff2",
-    ],
-    ["@fontsource-variable/jetbrains-mono/LICENSE", "mono-LICENSE.txt"],
-  ];
-  mkdirSync(join(dist, "fonts"), { recursive: true });
-  for (const [src, dst] of fontFiles)
-    cpSync(join(mods, src), join(dist, "fonts", dst));
   return dist;
 }
 
