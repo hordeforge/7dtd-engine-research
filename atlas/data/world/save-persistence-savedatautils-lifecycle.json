@@ -16,16 +16,6 @@
       "function": "SaveDataUtils::UpdatePaths",
       "file": "docs/world/save-persistence.md",
       "basis": "source"
-    },
-    {
-      "function": "SaveDataPrefsFile::Save",
-      "file": "docs/world/save-persistence.md",
-      "basis": "source"
-    },
-    {
-      "function": "SaveDataPrefsUnity::Save",
-      "file": "docs/world/save-persistence.md",
-      "basis": "source"
     }
   ],
   "variables": [],
@@ -195,18 +185,12 @@
     {
       "from": "prefs-file",
       "to": "done",
-      "calls": [
-        "SaveDataPrefsFile::Save"
-      ],
       "doc": "SaveDataPrefsFile binds prefs.cfg and the initialization completes.",
       "src": "docs/world/save-persistence.md:232"
     },
     {
       "from": "prefs-unity",
       "to": "done",
-      "calls": [
-        "SaveDataPrefsUnity::Save"
-      ],
       "doc": "SaveDataPrefsUnity is installed and the initialization completes.",
       "src": "docs/world/save-persistence.md:233"
     }

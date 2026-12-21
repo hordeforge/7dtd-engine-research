@@ -8,11 +8,6 @@
   "summary": "The ModEvents static hook surface traces server startup through game start, world creation and running, with per-frame update hooks, player join and disconnect hooks, and the shutdown sequence.",
   "sources": [
     {
-      "function": "ModEvents::.cctor",
-      "file": "docs/loop/managers.md",
-      "basis": "source"
-    },
-    {
       "function": "GameManager::gmUpdate",
       "file": "docs/loop/managers.md",
       "basis": "source"

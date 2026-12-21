@@ -14,27 +14,27 @@
       "basis": "source"
     },
     {
-      "function": "ConnectionManager::SendLogin",
-      "file": "docs/network/protocol.md",
-      "basis": "source"
-    },
-    {
       "function": "NetPackagePackageIds::ProcessPackage",
       "file": "docs/network/protocol.md",
       "basis": "source"
     },
     {
-      "function": "NetPackagePlayerLogin::ProcessPackage",
+      "function": "NetPackagePlayerLoginAnswer::write",
       "file": "docs/network/protocol.md",
       "basis": "source"
     },
     {
-      "function": "NetPackageRequestToSpawnPlayer::ProcessPackage",
+      "function": "GameManager::RequestToSpawnPlayer",
       "file": "docs/network/protocol.md",
       "basis": "source"
     },
     {
-      "function": "NetPackagePlayerSpawnedInWorld::ProcessPackage",
+      "function": "GameManager::PlayerSpawnedInWorld",
+      "file": "docs/network/protocol.md",
+      "basis": "source"
+    },
+    {
+      "function": "NetPackagePlayerSpawnedInWorld::write",
       "file": "docs/network/protocol.md",
       "basis": "source"
     }
@@ -223,7 +223,7 @@
     }
   ],
   "notes": [
-    "The server sends PackageIds immediately in Net_PlayerConnected; client-side login stages mirror this sequence from UdpOpen through Joined."
+    "The live join order sends PackageIds (id 0) before PlayerLogin and the auth/PlayerLoginAnswer exchange, and the client login stages mirror this sequence from UdpOpen through Joined."
   ],
   "findings": [
     "The PackageIds map is the first packet a joining client gets, after the raw challenge echo and before PlayerLogin."
