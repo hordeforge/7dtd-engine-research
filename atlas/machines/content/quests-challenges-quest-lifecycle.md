@@ -8,6 +8,8 @@ A quest clones from its QuestClass into a QuestJournal with state NotStarted, st
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/quests-challenges-quest-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 7 | `Quest.CurrentState` |

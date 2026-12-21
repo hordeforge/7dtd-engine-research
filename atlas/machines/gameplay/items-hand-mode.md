@@ -8,6 +8,8 @@ The Hand holding mode selects which inventory instance is held: no slot, Current
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/items-hand-mode)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 8 |  |

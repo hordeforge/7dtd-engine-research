@@ -8,6 +8,8 @@ NetEntityDistributionEntry.updatePlayerList selects one replication package per 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/closed-gaps-net-interest)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | dispatcher | 2 (Feature) | 7 | 6 | `encoded pos/motion delta and sendFullUpdateAfterTicks` |

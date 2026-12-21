@@ -8,6 +8,8 @@ A decided spawn is created by EntityFactory, registered in world entity lists, t
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/spawning-entity-replication)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 8 | 9 |  |

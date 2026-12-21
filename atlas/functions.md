@@ -2,7 +2,7 @@
 
 Generated. Do not edit.
 
-Baseline methods cited as the source of a machine. 350 of 350 cited functions resolve in `workspace/outputs/baseline/methods.txt`.
+Baseline methods cited as the source of a machine. 345 of 345 cited functions resolve in `workspace/outputs/baseline/methods.txt`.
 
 | Function | Machine | Document | Verified |
 | --- | --- | --- | --- |
@@ -85,7 +85,6 @@ Baseline methods cited as the source of a machine. 350 of 350 cited functions re
 | `ChunkProviderGenerateWorld::SaveRandomChunks` | [Chunk provider lifecycle](machines/world/chunk-providers-lifecycle.md) | [`docs/world/chunk-providers.md`](../docs/world/chunk-providers.md) | yes |
 | `ChunkProviderGenerateWorld::tryToDecorate` | [Chunk provider lifecycle](machines/world/chunk-providers-lifecycle.md) | [`docs/world/chunk-providers.md`](../docs/world/chunk-providers.md) | yes |
 | `ChunkProviderGenerateWorld::UnloadChunk` | [Chunk provider lifecycle](machines/world/chunk-providers-lifecycle.md) | [`docs/world/chunk-providers.md`](../docs/world/chunk-providers.md) | yes |
-| `ConnectionManager::SendLogin` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
 | `ConnectionManager::ServerConsoleCommand` | [Console command dispatch](machines/admin/console-commands-dispatch.md) | [`docs/admin/console-commands.md`](../docs/admin/console-commands.md) | yes |
 | `CraftingManager::LockRecipe` | [Recipe unlock progression](machines/gameplay/crafting-recipe-unlock.md) | [`docs/gameplay/crafting-recipes.md`](../docs/gameplay/crafting-recipes.md) | yes |
 | `CraftingManager::UnlockRecipe` | [Recipe unlock progression](machines/gameplay/crafting-recipe-unlock.md) | [`docs/gameplay/crafting-recipes.md`](../docs/gameplay/crafting-recipes.md) | yes |
@@ -183,8 +182,10 @@ Baseline methods cited as the source of a machine. 350 of 350 cited functions re
 | `GameManager::gmUpdate` | [gmUpdate phases (A to J)](machines/loop/loop-gmupdate-phases.md) | [`docs/loop/loop.md`](../docs/loop/loop.md) | yes |
 | `GameManager::gmUpdate` | [Loop slice dispatcher](machines/loop/loop-overview.md) | [`docs/loop/loop.md`](../docs/loop/loop.md) | yes |
 | `GameManager::gmUpdate` | [ModEvents lifecycle hooks](machines/loop/managers-modevents.md) | [`docs/loop/managers.md`](../docs/loop/managers.md) | yes |
+| `GameManager::PlayerSpawnedInWorld` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
 | `GameManager::PlayerSpawnedInWorld` | [Player join and persistence](machines/admin/server-lifecycle-player-join.md) | [`docs/admin/server-lifecycle.md`](../docs/admin/server-lifecycle.md) | yes |
 | `GameManager::RequestToEnterGame` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
+| `GameManager::RequestToSpawnPlayer` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
 | `GameManager::RequestToSpawnPlayer` | [Player join and persistence](machines/admin/server-lifecycle-player-join.md) | [`docs/admin/server-lifecycle.md`](../docs/admin/server-lifecycle.md) | yes |
 | `GameManager::SaveAndCleanupWorld` | [Dedicated server boot sequence](machines/admin/server-lifecycle-boot.md) | [`docs/admin/server-lifecycle.md`](../docs/admin/server-lifecycle.md) | yes |
 | `GameManager::SaveAndCleanupWorld` | [Dedicated server boot to first tick](machines/meta/architecture-map-boot.md) | [`docs/meta/architecture-map.md`](../docs/meta/architecture-map.md) | yes |
@@ -236,7 +237,6 @@ Baseline methods cited as the source of a machine. 350 of 350 cited functions re
 | `Mod::LoadAssemblies` | [Mod load pipeline](machines/admin/mod-loading-load-state.md) | [`docs/admin/mod-loading.md`](../docs/admin/mod-loading.md) | yes |
 | `Mod::LoadDefinitionFromFolder` | [Mod load pipeline](machines/admin/mod-loading-load-state.md) | [`docs/admin/mod-loading.md`](../docs/admin/mod-loading.md) | yes |
 | `Mod::LoadMod` | [Mod load pipeline](machines/admin/mod-loading-load-state.md) | [`docs/admin/mod-loading.md`](../docs/admin/mod-loading.md) | yes |
-| `ModEvents::.cctor` | [ModEvents lifecycle hooks](machines/loop/managers-modevents.md) | [`docs/loop/managers.md`](../docs/loop/managers.md) | yes |
 | `ModManager::LoadMods` | [Mod load pipeline](machines/admin/mod-loading-load-state.md) | [`docs/admin/mod-loading.md`](../docs/admin/mod-loading.md) | yes |
 | `NetEntityDistribution::Add` | [From spawn decision to entity to client](machines/gameplay/spawning-entity-replication.md) | [`docs/gameplay/spawning.md`](../docs/gameplay/spawning.md) | yes |
 | `NetEntityDistribution::OnUpdateEntities` | [Entity replication from UpdateTick](machines/network/network-entity-replication.md) | [`docs/network/network.md`](../docs/network/network.md) | yes |
@@ -250,9 +250,8 @@ Baseline methods cited as the source of a machine. 350 of 350 cited functions re
 | `NetPackageChat::ProcessPackage` | [Social slice dispatcher](machines/social/social-overview.md) | [`docs/social/chat.md`](../docs/social/chat.md) | yes |
 | `NetPackageChat::write` | [Chat server routing](machines/social/chat-server-routing.md) | [`docs/social/chat.md`](../docs/social/chat.md) | yes |
 | `NetPackagePackageIds::ProcessPackage` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
-| `NetPackagePlayerLogin::ProcessPackage` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
-| `NetPackagePlayerSpawnedInWorld::ProcessPackage` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
-| `NetPackageRequestToSpawnPlayer::ProcessPackage` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
+| `NetPackagePlayerLoginAnswer::write` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
+| `NetPackagePlayerSpawnedInWorld::write` | [Join sequence server responsibilities](machines/network/protocol-join-sequence.md) | [`docs/network/protocol.md`](../docs/network/protocol.md) | yes |
 | `NetPackageTwitchVoteScheduling::ProcessPackage` | [Twitch voting and action execution](machines/social/twitch-integration-voting.md) | [`docs/social/twitch-integration.md`](../docs/social/twitch-integration.md) | yes |
 | `Party::AddPlayer` | [Party membership lifecycle](machines/social/parties-factions-membership-lifecycle.md) | [`docs/social/parties-factions.md`](../docs/social/parties-factions.md) | yes |
 | `Party::Disband` | [Party membership lifecycle](machines/social/parties-factions-membership-lifecycle.md) | [`docs/social/parties-factions.md`](../docs/social/parties-factions.md) | yes |
@@ -317,8 +316,6 @@ Baseline methods cited as the source of a machine. 350 of 350 cited functions re
 | `Recipe::GetCraftingTier` | [Recipe unlock progression](machines/gameplay/crafting-recipe-unlock.md) | [`docs/gameplay/crafting-recipes.md`](../docs/gameplay/crafting-recipes.md) | yes |
 | `Recipe::IsUnlocked` | [Recipe unlock progression](machines/gameplay/crafting-recipe-unlock.md) | [`docs/gameplay/crafting-recipes.md`](../docs/gameplay/crafting-recipes.md) | yes |
 | `RecipeQueueItem::Write` | [Craft lifecycle](machines/gameplay/crafting-craft-lifecycle.md) | [`docs/gameplay/crafting-recipes.md`](../docs/gameplay/crafting-recipes.md) | yes |
-| `SaveDataPrefsFile::Save` | [SaveDataUtils lifecycle: manager and prefs selection](machines/world/save-persistence-savedatautils-lifecycle.md) | [`docs/world/save-persistence.md`](../docs/world/save-persistence.md) | yes |
-| `SaveDataPrefsUnity::Save` | [SaveDataUtils lifecycle: manager and prefs selection](machines/world/save-persistence-savedatautils-lifecycle.md) | [`docs/world/save-persistence.md`](../docs/world/save-persistence.md) | yes |
 | `SaveDataUtils::InitStaticCoroutine` | [SaveDataUtils lifecycle: manager and prefs selection](machines/world/save-persistence-savedatautils-lifecycle.md) | [`docs/world/save-persistence.md`](../docs/world/save-persistence.md) | yes |
 | `SaveDataUtils::UpdatePaths` | [SaveDataUtils lifecycle: manager and prefs selection](machines/world/save-persistence-savedatautils-lifecycle.md) | [`docs/world/save-persistence.md`](../docs/world/save-persistence.md) | yes |
 | `SdtdConsole::executeCommand` | [Admin slice dispatcher](machines/admin/admin-overview.md) | [`docs/admin/console-commands.md`](../docs/admin/console-commands.md) | yes |

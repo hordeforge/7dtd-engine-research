@@ -8,6 +8,8 @@ AllyStore.ComputeTransition turns a client AllyUpdateRequest or server ProcessAl
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/parties-factions-ally-handshake)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 8 | `AllyStore.AllyStatus` |

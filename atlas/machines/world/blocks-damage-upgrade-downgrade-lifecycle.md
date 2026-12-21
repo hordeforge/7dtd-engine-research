@@ -8,6 +8,8 @@ OnBlockDamaged applies damage or repair to a block voxel and branches on the new
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/blocks-damage-upgrade-downgrade-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 9 | 13 | `BlockValue.damage + damagePoints` |

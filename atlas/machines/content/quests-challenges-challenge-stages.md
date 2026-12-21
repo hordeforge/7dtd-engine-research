@@ -8,6 +8,8 @@ A staged challenge holds a BaseRequirementObjectiveGroup with an ordered PhaseLi
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/quests-challenges-challenge-stages)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 5 | `Challenges.BaseRequirementObjectiveGroup.currentIndex` |

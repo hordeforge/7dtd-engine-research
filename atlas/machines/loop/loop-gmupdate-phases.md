@@ -8,6 +8,8 @@ Each frame enters gmUpdate and runs ordered phases A to J. The dedicated server 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/loop-gmupdate-phases)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | sequence | 2 (Feature) | 12 | 12 |  |

@@ -8,6 +8,8 @@ BaseAction is the single action node contract inside a sequence. Each tick an ar
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/game-events-action-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 10 | 16 | `GameEvent.SequenceActions.BaseAction.ActionCompleteStates` |

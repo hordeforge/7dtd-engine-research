@@ -8,6 +8,8 @@ Each accepted telnet client moves from connected through optional password authe
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/console-commands-telnet)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | protocol | 2 (Feature) | 7 | 11 |  |

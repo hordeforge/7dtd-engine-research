@@ -8,6 +8,8 @@ A learnable recipe starts locked by skill, perk, or schematic requirements and b
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/crafting-recipe-unlock)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 2 | 3 |  |

@@ -8,6 +8,8 @@ Web requests are handled anonymously or through userpass, Steam OpenID or userId
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/webserver-auth-session)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | protocol | 2 (Feature) | 6 | 13 |  |

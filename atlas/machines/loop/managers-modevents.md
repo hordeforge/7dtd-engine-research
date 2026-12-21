@@ -8,6 +8,8 @@ The ModEvents static hook surface traces server startup through game start, worl
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/managers-modevents)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 16 | 17 |  |
@@ -111,7 +113,6 @@ stateDiagram-v2
 
 | Function | Evidence | Document |
 | --- | --- | --- |
-| `ModEvents::.cctor` | source | [`docs/loop/managers.md`](../../../docs/loop/managers.md) |
 | `GameManager::gmUpdate` | source | [`docs/loop/managers.md`](../../../docs/loop/managers.md) |
 
 ## Findings

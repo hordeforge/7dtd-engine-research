@@ -8,6 +8,8 @@ The GameStateManager world clock alternates day and night, and on a blood moon d
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/server-lifecycle-rounds)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 5 |  |

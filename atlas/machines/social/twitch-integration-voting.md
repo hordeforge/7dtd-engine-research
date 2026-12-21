@@ -8,6 +8,8 @@ For voting integrations the server schedules a vote window, viewers vote through
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/twitch-integration-voting)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 7 | 8 |  |

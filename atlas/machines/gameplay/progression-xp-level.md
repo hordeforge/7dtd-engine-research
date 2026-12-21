@@ -8,6 +8,8 @@ AddLevelExp applies XP bonuses and accumulates XP; crossing the next-level thres
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/progression-xp-level)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 5 | 7 |  |

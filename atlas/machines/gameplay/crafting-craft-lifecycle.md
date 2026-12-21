@@ -8,6 +8,8 @@ A craft request is validated by CanCraft, queued as a RecipeQueueItem, accumulat
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/crafting-craft-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 7 | 7 |  |

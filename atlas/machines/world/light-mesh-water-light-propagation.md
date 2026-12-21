@@ -8,6 +8,8 @@ A chunk needing light runs light spreading and the stock 255 downward sunlight w
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/light-mesh-water-light-propagation)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 5 |  |

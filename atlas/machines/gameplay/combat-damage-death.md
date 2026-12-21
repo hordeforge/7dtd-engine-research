@@ -8,6 +8,8 @@ When health reaches zero the entity dies, runs OnEntityDeath to award kill XP, r
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/combat-damage-death)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 9 | 10 |  |

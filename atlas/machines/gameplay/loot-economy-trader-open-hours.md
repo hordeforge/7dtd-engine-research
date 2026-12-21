@@ -8,6 +8,8 @@ EntityTrader.OnUpdateLive samples TraderInfo.IsOpen and IsWarningTime against wo
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/loot-economy-trader-open-hours)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 3 | 5 |  |

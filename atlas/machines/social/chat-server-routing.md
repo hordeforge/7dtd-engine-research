@@ -8,6 +8,8 @@ GameManager.ChatMessageServer handles an incoming NetPackageChat by escaping BB 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/chat-server-routing)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 4 |  |

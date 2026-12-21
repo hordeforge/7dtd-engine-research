@@ -8,6 +8,8 @@ AutoTurretFireController.Update runs a TurretState machine: it sleeps with no ta
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/vehicles-drones-turrets-autoturret)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 3 | 6 |  |
@@ -40,12 +42,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Asleep | target-acquired |  | Awake | findTarget acquires an enemy in range and wakes the turret. |  | `AutoTurretFireController::findTarget` | [`docs/gameplay/vehicles-drones-turrets.md:1329`](../../../docs/gameplay/vehicles-drones-turrets.md#L1329) |
-| 1 | Awake | track-and-fire |  | Awake | trackTarget aims at the enemy and Fire shoots while the turret is aligned and cool. |  | `AutoTurretFireController::trackTarget` `AutoTurretFireController::Fire` | [`docs/gameplay/vehicles-drones-turrets.md:1330`](../../../docs/gameplay/vehicles-drones-turrets.md#L1330) |
-| 2 | Awake | heat-cap |  | Overheated | Sustained fire drives the turret to its heat cap and Overheated begins. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:1331`](../../../docs/gameplay/vehicles-drones-turrets.md#L1331) |
-| 3 | Overheated | cooldown-elapsed |  | Asleep | The cooldown elapses, heat vents and the turret returns to Asleep. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:1332`](../../../docs/gameplay/vehicles-drones-turrets.md#L1332) |
-| 4 | Awake | target-lost |  | Asleep | The target is lost or out of range and the turret sleeps again. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:1333`](../../../docs/gameplay/vehicles-drones-turrets.md#L1333) |
-| 5 | Asleep | powered-off |  | Asleep | Power off runs OnPoweredOff and returns the turret home while it stays asleep. |  | `AutoTurretFireController::OnPoweredOff` | [`docs/gameplay/vehicles-drones-turrets.md:1334`](../../../docs/gameplay/vehicles-drones-turrets.md#L1334) |
+| 0 | Asleep | target-acquired |  | Awake | findTarget acquires an enemy in range and wakes the turret. |  | `AutoTurretFireController::findTarget` | [`docs/gameplay/vehicles-drones-turrets.md:1331`](../../../docs/gameplay/vehicles-drones-turrets.md#L1331) |
+| 1 | Awake | track-and-fire |  | Awake | trackTarget aims at the enemy and Fire shoots while the turret is aligned and cool. |  | `AutoTurretFireController::trackTarget` `AutoTurretFireController::Fire` | [`docs/gameplay/vehicles-drones-turrets.md:1332`](../../../docs/gameplay/vehicles-drones-turrets.md#L1332) |
+| 2 | Awake | heat-cap |  | Overheated | Sustained fire drives the turret to its heat cap and Overheated begins. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:1333`](../../../docs/gameplay/vehicles-drones-turrets.md#L1333) |
+| 3 | Overheated | cooldown-elapsed |  | Asleep | The cooldown elapses, heat vents and the turret returns to Asleep. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:1334`](../../../docs/gameplay/vehicles-drones-turrets.md#L1334) |
+| 4 | Awake | target-lost |  | Asleep | The target is lost or out of range and the turret sleeps again. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:1335`](../../../docs/gameplay/vehicles-drones-turrets.md#L1335) |
+| 5 | Asleep | powered-off |  | Asleep | Power off runs OnPoweredOff and returns the turret home while it stays asleep. |  | `AutoTurretFireController::OnPoweredOff` | [`docs/gameplay/vehicles-drones-turrets.md:1336`](../../../docs/gameplay/vehicles-drones-turrets.md#L1336) |
 
 ## Events
 

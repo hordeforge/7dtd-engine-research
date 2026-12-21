@@ -8,6 +8,8 @@ The SaveDataUtils InitStatic coroutine selects the save manager from the platfor
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/save-persistence-savedatautils-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 10 | 12 |  |
@@ -71,8 +73,8 @@ stateDiagram-v2
 | 7 | RealManager | automatic |  | ManagerInit | The real SaveDataManager is constructed and proceeds to manager Init. |  |  | [`docs/world/save-persistence.md:229`](../../../docs/world/save-persistence.md#L229) |
 | 8 | ManagerInit | prefs-file-enabled |  | PrefsFile | LaunchPrefs.PlayerPrefsFile true selects the SaveDataPrefsFile implementation. |  |  | [`docs/world/save-persistence.md:230`](../../../docs/world/save-persistence.md#L230) |
 | 9 | ManagerInit | prefs-file-disabled |  | PrefsUnity | LaunchPrefs.PlayerPrefsFile false selects the Unity PlayerPrefs implementation. |  |  | [`docs/world/save-persistence.md:231`](../../../docs/world/save-persistence.md#L231) |
-| 10 | PrefsFile | automatic |  | Done | SaveDataPrefsFile binds prefs.cfg and the initialization completes. |  | `SaveDataPrefsFile::Save` | [`docs/world/save-persistence.md:232`](../../../docs/world/save-persistence.md#L232) |
-| 11 | PrefsUnity | automatic |  | Done | SaveDataPrefsUnity is installed and the initialization completes. |  | `SaveDataPrefsUnity::Save` | [`docs/world/save-persistence.md:233`](../../../docs/world/save-persistence.md#L233) |
+| 10 | PrefsFile | automatic |  | Done | SaveDataPrefsFile binds prefs.cfg and the initialization completes. |  |  | [`docs/world/save-persistence.md:232`](../../../docs/world/save-persistence.md#L232) |
+| 11 | PrefsUnity | automatic |  | Done | SaveDataPrefsUnity is installed and the initialization completes. |  |  | [`docs/world/save-persistence.md:233`](../../../docs/world/save-persistence.md#L233) |
 
 ## Events
 
@@ -92,8 +94,6 @@ stateDiagram-v2
 | --- | --- | --- |
 | `SaveDataUtils::InitStaticCoroutine` | source | [`docs/world/save-persistence.md`](../../../docs/world/save-persistence.md) |
 | `SaveDataUtils::UpdatePaths` | source | [`docs/world/save-persistence.md`](../../../docs/world/save-persistence.md) |
-| `SaveDataPrefsFile::Save` | source | [`docs/world/save-persistence.md`](../../../docs/world/save-persistence.md) |
-| `SaveDataPrefsUnity::Save` | source | [`docs/world/save-persistence.md`](../../../docs/world/save-persistence.md) |
 
 ## Findings
 

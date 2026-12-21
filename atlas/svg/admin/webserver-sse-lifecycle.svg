@@ -74,12 +74,14 @@
 <rect x="202" y="84" width="104" height="44" rx="22"/>
 <text x="254" y="111" text-anchor="middle">Opening</text>
 </g>
-<g class="fa-state" data-id="bad-request">
+<g class="fa-state fa-final" data-id="bad-request">
 <rect x="34" y="236" width="127" height="44" rx="22"/>
+<rect class="fa-inner" x="37.5" y="239.5" width="120" height="37" rx="18.5"/>
 <text x="97.5" y="263" text-anchor="middle">BadRequest</text>
 </g>
-<g class="fa-state" data-id="not-found">
+<g class="fa-state fa-final" data-id="not-found">
 <rect x="191" y="236" width="111" height="44" rx="22"/>
+<rect class="fa-inner" x="194.5" y="239.5" width="104" height="37" rx="18.5"/>
 <text x="246.5" y="263" text-anchor="middle">NotFound</text>
 </g>
 <g class="fa-state" data-id="subscribed">

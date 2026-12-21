@@ -8,6 +8,8 @@ AuthorizationManager.Authorize walks ordered authorizers for a joining player, s
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/platform-auth-authorizer-chain)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | protocol | 2 (Feature) | 7 | 12 |  |

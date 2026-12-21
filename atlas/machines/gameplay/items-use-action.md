@@ -8,6 +8,8 @@ The hand draws a selected toolbelt item, accepts Execute press and release aroun
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/items-use-action)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | sequence | 2 (Feature) | 8 | 11 |  |

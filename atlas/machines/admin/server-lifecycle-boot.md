@@ -8,6 +8,8 @@ The dedicated process boots through StartGame and startGameCo, reads the EAC adv
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/server-lifecycle-boot)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 10 | 10 |  |

@@ -8,6 +8,8 @@ EntityBuffs.AddBuff creates or refreshes a BuffValue per entity; EntityBuffs.Tic
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/buffs-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 6 | 8 |  |

@@ -8,6 +8,8 @@ A joining client passes the LiteNet accept, raw 0xCA challenge echo, PackageIds 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/protocol-join-sequence)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | protocol | 2 (Feature) | 12 | 12 | `join stage on the server connection` |
@@ -95,11 +97,11 @@ stateDiagram-v2
 | Function | Evidence | Document |
 | --- | --- | --- |
 | `GameManager::RequestToEnterGame` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
-| `ConnectionManager::SendLogin` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
 | `NetPackagePackageIds::ProcessPackage` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
-| `NetPackagePlayerLogin::ProcessPackage` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
-| `NetPackageRequestToSpawnPlayer::ProcessPackage` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
-| `NetPackagePlayerSpawnedInWorld::ProcessPackage` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
+| `NetPackagePlayerLoginAnswer::write` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
+| `GameManager::RequestToSpawnPlayer` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
+| `GameManager::PlayerSpawnedInWorld` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
+| `NetPackagePlayerSpawnedInWorld::write` | source | [`docs/network/protocol.md`](../../../docs/network/protocol.md) |
 
 ## Findings
 
@@ -109,4 +111,4 @@ Verified differences and oddities recorded by the corpus.
 
 ## Notes
 
-- The server sends PackageIds immediately in Net_PlayerConnected; client-side login stages mirror this sequence from UdpOpen through Joined.
+- The live join order sends PackageIds (id 0) before PlayerLogin and the auth/PlayerLoginAnswer exchange, and the client login stages mirror this sequence from UdpOpen through Joined.

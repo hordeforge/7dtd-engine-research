@@ -8,6 +8,8 @@ When a biome-sourced entity unloads, OnEntityUnloaded classifies the removal rea
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/spawning-chunk-budget)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | dispatcher | 2 (Feature) | 5 | 6 |  |

@@ -8,6 +8,8 @@ A changed dynamic mesh item is queued, built by the processor pool, collected on
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/dynamic-mesh-server-send-loop)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | protocol | 2 (Feature) | 9 | 10 |  |

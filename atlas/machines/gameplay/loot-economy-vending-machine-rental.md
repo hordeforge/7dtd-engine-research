@@ -8,6 +8,8 @@ A TileEntityVendingMachine starts unowned, becomes rented for 30 in-game days wh
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/loot-economy-vending-machine-rental)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 4 | 6 |  |

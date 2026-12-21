@@ -8,6 +8,8 @@ A power source turns on when switched, generates while CurrentPower is below Max
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/tile-entities-power-source-on-off)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 7 |  |

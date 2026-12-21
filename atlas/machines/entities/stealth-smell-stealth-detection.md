@@ -8,6 +8,8 @@ PlayerStealth.TickServer turns light level and decaying noise events into a stea
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/stealth-smell-stealth-detection)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 7 | `_lightlevel, _noiselevel, and isAlert` |

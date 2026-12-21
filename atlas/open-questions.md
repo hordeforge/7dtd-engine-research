@@ -335,7 +335,7 @@ Findings record verified differences and oddities. Notes record unresolved behav
 
 ### [Join sequence server responsibilities](machines/network/protocol-join-sequence.md)
 
-- The server sends PackageIds immediately in Net_PlayerConnected; client-side login stages mirror this sequence from UdpOpen through Joined.
+- The live join order sends PackageIds (id 0) before PlayerLogin and the auth/PlayerLoginAnswer exchange, and the client login stages mirror this sequence from UdpOpen through Joined.
 
 ### [Ally request handshake](machines/social/parties-factions-ally-handshake.md)
 

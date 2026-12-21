@@ -8,6 +8,8 @@ OnUpdateEntities and updatePlayerList run after TickEntities in UpdateTick, chec
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/network-entity-replication)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 8 | 8 | `encoded position delta, sendFullUpdateAfterTicks, and motion delta` |

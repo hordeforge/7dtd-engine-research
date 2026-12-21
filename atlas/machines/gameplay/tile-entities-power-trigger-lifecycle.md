@@ -8,6 +8,8 @@ A PowerTrigger driven by PowerManager.CachedUpdateCall records lastPowerTime whe
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/tile-entities-power-trigger-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 6 |  |
@@ -45,12 +47,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Idle | triggered |  | Armed | A motion, plate or wire trigger records lastPowerTime and starts the delay timer. |  | `PowerTrigger::CachedUpdateCall` | [`docs/gameplay/tile-entities-power.md:1338`](../../../docs/gameplay/tile-entities-power.md#L1338) |
-| 1 | Armed | delay-elapsed |  | Active | Time.time minus lastPowerTime reaches delayStartTime, isActive becomes true and SetupDurationTime starts the duration. | `isActive = 1` | `PowerTrigger::SetupDurationTime` | [`docs/gameplay/tile-entities-power.md:1339`](../../../docs/gameplay/tile-entities-power.md#L1339) |
-| 2 | Active | still-triggered |  | Active | A still-triggered parentTriggered signal holds the trigger active. |  |  | [`docs/gameplay/tile-entities-power.md:1340`](../../../docs/gameplay/tile-entities-power.md#L1340) |
-| 3 | Active | power-time-elapsed |  | Cooldown | The duration elapses with no hold and the trigger enters cooldown. |  |  | [`docs/gameplay/tile-entities-power.md:1341`](../../../docs/gameplay/tile-entities-power.md#L1341) |
-| 4 | Cooldown | automatic |  | Idle | isActive clears, HandleDisconnectChildren cuts downstream power and the trigger returns to idle. | `isActive = 0` | `PowerTrigger::HandleDisconnectChildren` | [`docs/gameplay/tile-entities-power.md:1342`](../../../docs/gameplay/tile-entities-power.md#L1342) |
-| 5 | Active | single-use-consumed |  | Single-use disabled | A single-use trigger is consumed and disables itself permanently. |  |  | [`docs/gameplay/tile-entities-power.md:1343`](../../../docs/gameplay/tile-entities-power.md#L1343) |
+| 0 | Idle | triggered |  | Armed | A motion, plate or wire trigger records lastPowerTime and starts the delay timer. |  | `PowerTrigger::CachedUpdateCall` | [`docs/gameplay/tile-entities-power.md:1339`](../../../docs/gameplay/tile-entities-power.md#L1339) |
+| 1 | Armed | delay-elapsed |  | Active | Time.time minus lastPowerTime reaches delayStartTime, isActive becomes true and SetupDurationTime starts the duration. | `isActive = 1` | `PowerTrigger::SetupDurationTime` | [`docs/gameplay/tile-entities-power.md:1340`](../../../docs/gameplay/tile-entities-power.md#L1340) |
+| 2 | Active | still-triggered |  | Active | A still-triggered parentTriggered signal holds the trigger active. |  |  | [`docs/gameplay/tile-entities-power.md:1341`](../../../docs/gameplay/tile-entities-power.md#L1341) |
+| 3 | Active | power-time-elapsed |  | Cooldown | The duration elapses with no hold and the trigger enters cooldown. |  |  | [`docs/gameplay/tile-entities-power.md:1342`](../../../docs/gameplay/tile-entities-power.md#L1342) |
+| 4 | Cooldown | automatic |  | Idle | isActive clears, HandleDisconnectChildren cuts downstream power and the trigger returns to idle. | `isActive = 0` | `PowerTrigger::HandleDisconnectChildren` | [`docs/gameplay/tile-entities-power.md:1343`](../../../docs/gameplay/tile-entities-power.md#L1343) |
+| 5 | Active | single-use-consumed |  | Single-use disabled | A single-use trigger is consumed and disables itself permanently. |  |  | [`docs/gameplay/tile-entities-power.md:1344`](../../../docs/gameplay/tile-entities-power.md#L1344) |
 
 ## Events
 

@@ -8,6 +8,8 @@ PlayerStealth.SmellTickServer grows a smell radius from carried items, bleeding,
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/stealth-smell-smell-attraction)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 6 | `smellRadius and smellRadiusTarget` |

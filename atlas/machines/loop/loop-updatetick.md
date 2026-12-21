@@ -8,6 +8,8 @@ GameManager.UpdateTick branches between a slice-only entity tick when the game t
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/loop-updatetick)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | dispatcher | 2 (Feature) | 12 | 12 |  |

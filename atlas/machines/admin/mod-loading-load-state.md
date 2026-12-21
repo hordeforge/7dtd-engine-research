@@ -8,6 +8,8 @@ Mod discovery parses ModInfo.xml, then either skips EAC-incompatible code mods, 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/mod-loading-load-state)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 8 | 10 |  |

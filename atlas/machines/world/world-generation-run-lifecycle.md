@@ -8,6 +8,8 @@ WorldBuilder.GenerateFromServer drives RWG init, the worker GenerateTask poll lo
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/world-generation-run-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 8 | 12 |  |

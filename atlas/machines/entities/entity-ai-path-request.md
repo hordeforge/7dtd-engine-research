@@ -8,6 +8,8 @@ An entity path request moves from NoPath through the ASPPathFinderThread queue t
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/entity-ai-path-request)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 6 | 9 | `PathInfo per entity id` |

@@ -8,6 +8,8 @@ A clean chunk becomes dirty on SetBlock, branches through lighting or stability 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/world-chunks-dirty-mesh-cycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 5 | 7 |  |

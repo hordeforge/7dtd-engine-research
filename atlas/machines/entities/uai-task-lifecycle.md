@@ -8,6 +8,8 @@ UAIBase.updateAction drives an action task list through Init, Start, per-pulse U
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/uai-task-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 7 | 10 | `ActionData flags and TaskIndex` |

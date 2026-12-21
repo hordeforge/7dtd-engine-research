@@ -8,6 +8,8 @@ EntityAlive.OnUpdateLive applies the AI gates before updateTasks; passing gates 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/entity-ai-update-chain)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 11 | 17 | `aiActiveScale and aiActiveDelay` |

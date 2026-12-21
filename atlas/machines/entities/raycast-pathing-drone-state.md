@@ -8,6 +8,8 @@ EntityDrone.SetState drives the junk drone through Idle, Follow, Sentry, Heal, A
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/raycast-pathing-drone-state)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 8 | 17 | `EntityDrone.state` |

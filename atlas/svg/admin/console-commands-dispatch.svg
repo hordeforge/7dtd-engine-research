@@ -142,8 +142,9 @@
 <rect x="2444" y="110" width="166" height="44" rx="22"/>
 <text x="2527" y="137" text-anchor="middle">Output produced</text>
 </g>
-<g class="fa-state" data-id="errored">
+<g class="fa-state fa-final" data-id="errored">
 <rect x="2668" y="173" width="166" height="44" rx="22"/>
+<rect class="fa-inner" x="2671.5" y="176.5" width="159" height="37" rx="18.5"/>
 <text x="2751" y="200" text-anchor="middle">Command errored</text>
 </g>
 <g class="fa-state" data-id="denied">

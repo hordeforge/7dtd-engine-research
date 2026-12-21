@@ -8,6 +8,8 @@ EntityDrone.updateState dispatches on a staged State value among Idle, Follow, S
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/vehicles-drones-turrets-drone-state-machine)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 7 | 16 | `state` |
@@ -59,22 +61,22 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Idle | follow-needed |  | Follow | Owner is beyond FollowDistance plus two or an enemy is in range, so idleState requests Follow. |  | `EntityDrone::idleState` | [`docs/gameplay/vehicles-drones-turrets.md:698`](../../../docs/gameplay/vehicles-drones-turrets.md#L698) |
-| 1 | Idle | enemy-detected |  | Attack | Drone sensors report an enemy in range and idleState moves to Attack. |  | `EntityDrone::idleState` | [`docs/gameplay/vehicles-drones-turrets.md:699`](../../../docs/gameplay/vehicles-drones-turrets.md#L699) |
-| 2 | Follow | in-range-no-enemy |  | Idle | Within follow distance and with no enemy, followState returns the drone to Idle. |  | `EntityDrone::followState` | [`docs/gameplay/vehicles-drones-turrets.md:700`](../../../docs/gameplay/vehicles-drones-turrets.md#L700) |
-| 3 | Follow | enemy-acquired |  | Attack | CanAttack confirms an acquired enemy and Follow moves to Attack. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:701`](../../../docs/gameplay/vehicles-drones-turrets.md#L701) |
-| 4 | Attack | target-lost |  | Follow | The target is dead or lost and exitAttackState returns the drone to Follow. |  | `EntityDrone::exitAttackState` | [`docs/gameplay/vehicles-drones-turrets.md:702`](../../../docs/gameplay/vehicles-drones-turrets.md#L702) |
-| 5 | Idle | ally-needs-medical |  | Heal | Heal mode is on and an ally needs medical attention. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:703`](../../../docs/gameplay/vehicles-drones-turrets.md#L703) |
-| 6 | Follow | ally-needs-medical |  | Heal | While following, an ally needs medical attention and Heal begins. |  | `EntityDrone::healState` | [`docs/gameplay/vehicles-drones-turrets.md:704`](../../../docs/gameplay/vehicles-drones-turrets.md#L704) |
-| 7 | Heal | heal-done |  | Follow | onHealDone fires when the heal beam finishes and the drone returns to Follow. |  | `EntityDrone::healState` | [`docs/gameplay/vehicles-drones-turrets.md:705`](../../../docs/gameplay/vehicles-drones-turrets.md#L705) |
-| 8 | Idle | order-stay |  | Sentry | The player orders Stay and SentryMode records SentryPos and the owner position. |  | `EntityDrone::sentryState` | [`docs/gameplay/vehicles-drones-turrets.md:706`](../../../docs/gameplay/vehicles-drones-turrets.md#L706) |
-| 9 | Follow | order-stay |  | Sentry | The player orders Stay while following and the drone takes up Sentry. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:707`](../../../docs/gameplay/vehicles-drones-turrets.md#L707) |
-| 10 | Sentry | order-follow |  | Follow | The player orders Follow and FollowMode returns the drone to Follow. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:708`](../../../docs/gameplay/vehicles-drones-turrets.md#L708) |
-| 11 | Sentry | pushed-away |  | Sentry | The drone is pushed more than five meters and DoMoveIntoFollowPos returns it to SentryPos. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:709`](../../../docs/gameplay/vehicles-drones-turrets.md#L709) |
-| 12 | Follow | owner-teleports |  | Follow | The owner teleports and TeleportIfFollowing repositions the follower. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:710`](../../../docs/gameplay/vehicles-drones-turrets.md#L710) |
-| 13 | Idle | shutdown-requested |  | Shutdown | No owner or powered off sends the drone toward Shutdown. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:711`](../../../docs/gameplay/vehicles-drones-turrets.md#L711) |
-| 14 | Sentry | shutdown-requested |  | Shutdown | No owner or powered off while in Sentry sends the drone toward Shutdown. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:712`](../../../docs/gameplay/vehicles-drones-turrets.md#L712) |
-| 15 | Shutdown | automatic |  | Stopped | performShutdown completes the shutdown; the Shutdown state itself has no tick handler. |  | `EntityDrone::performShutdown` | [`docs/gameplay/vehicles-drones-turrets.md:713`](../../../docs/gameplay/vehicles-drones-turrets.md#L713) |
+| 0 | Idle | follow-needed |  | Follow | Owner is beyond FollowDistance plus two or an enemy is in range, so idleState requests Follow. |  | `EntityDrone::idleState` | [`docs/gameplay/vehicles-drones-turrets.md:700`](../../../docs/gameplay/vehicles-drones-turrets.md#L700) |
+| 1 | Idle | enemy-detected |  | Attack | Drone sensors report an enemy in range and idleState moves to Attack. |  | `EntityDrone::idleState` | [`docs/gameplay/vehicles-drones-turrets.md:701`](../../../docs/gameplay/vehicles-drones-turrets.md#L701) |
+| 2 | Follow | in-range-no-enemy |  | Idle | Within follow distance and with no enemy, followState returns the drone to Idle. |  | `EntityDrone::followState` | [`docs/gameplay/vehicles-drones-turrets.md:702`](../../../docs/gameplay/vehicles-drones-turrets.md#L702) |
+| 3 | Follow | enemy-acquired |  | Attack | CanAttack confirms an acquired enemy and Follow moves to Attack. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:703`](../../../docs/gameplay/vehicles-drones-turrets.md#L703) |
+| 4 | Attack | target-lost |  | Follow | The target is dead or lost and exitAttackState returns the drone to Follow. |  | `EntityDrone::exitAttackState` | [`docs/gameplay/vehicles-drones-turrets.md:704`](../../../docs/gameplay/vehicles-drones-turrets.md#L704) |
+| 5 | Idle | ally-needs-medical |  | Heal | Heal mode is on and an ally needs medical attention. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:705`](../../../docs/gameplay/vehicles-drones-turrets.md#L705) |
+| 6 | Follow | ally-needs-medical |  | Heal | While following, an ally needs medical attention and Heal begins. |  | `EntityDrone::healState` | [`docs/gameplay/vehicles-drones-turrets.md:706`](../../../docs/gameplay/vehicles-drones-turrets.md#L706) |
+| 7 | Heal | heal-done |  | Follow | onHealDone fires when the heal beam finishes and the drone returns to Follow. |  | `EntityDrone::healState` | [`docs/gameplay/vehicles-drones-turrets.md:707`](../../../docs/gameplay/vehicles-drones-turrets.md#L707) |
+| 8 | Idle | order-stay |  | Sentry | The player orders Stay and SentryMode records SentryPos and the owner position. |  | `EntityDrone::sentryState` | [`docs/gameplay/vehicles-drones-turrets.md:708`](../../../docs/gameplay/vehicles-drones-turrets.md#L708) |
+| 9 | Follow | order-stay |  | Sentry | The player orders Stay while following and the drone takes up Sentry. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:709`](../../../docs/gameplay/vehicles-drones-turrets.md#L709) |
+| 10 | Sentry | order-follow |  | Follow | The player orders Follow and FollowMode returns the drone to Follow. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:710`](../../../docs/gameplay/vehicles-drones-turrets.md#L710) |
+| 11 | Sentry | pushed-away |  | Sentry | The drone is pushed more than five meters and DoMoveIntoFollowPos returns it to SentryPos. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:711`](../../../docs/gameplay/vehicles-drones-turrets.md#L711) |
+| 12 | Follow | owner-teleports |  | Follow | The owner teleports and TeleportIfFollowing repositions the follower. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:712`](../../../docs/gameplay/vehicles-drones-turrets.md#L712) |
+| 13 | Idle | shutdown-requested |  | Shutdown | No owner or powered off sends the drone toward Shutdown. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:713`](../../../docs/gameplay/vehicles-drones-turrets.md#L713) |
+| 14 | Sentry | shutdown-requested |  | Shutdown | No owner or powered off while in Sentry sends the drone toward Shutdown. |  |  | [`docs/gameplay/vehicles-drones-turrets.md:714`](../../../docs/gameplay/vehicles-drones-turrets.md#L714) |
+| 15 | Shutdown | automatic |  | Stopped | performShutdown completes the shutdown; the Shutdown state itself has no tick handler. |  | `EntityDrone::performShutdown` | [`docs/gameplay/vehicles-drones-turrets.md:715`](../../../docs/gameplay/vehicles-drones-turrets.md#L715) |
 
 ## Events
 

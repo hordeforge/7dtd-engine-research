@@ -8,6 +8,8 @@ A conceptual chunk lifecycle walks queue to ready, dirty relight or restab, save
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/world-chunks-progress-flags-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | flags | 2 (Feature) | 11 | 15 |  |

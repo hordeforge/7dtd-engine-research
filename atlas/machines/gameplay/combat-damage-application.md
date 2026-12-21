@@ -8,6 +8,8 @@ An incoming damage hit is rejected for dead or invulnerable targets, otherwise r
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/combat-damage-application)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | sequence | 2 (Feature) | 11 | 11 |  |

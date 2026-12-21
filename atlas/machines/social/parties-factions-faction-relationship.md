@@ -8,6 +8,8 @@ Each faction stores a continuous 0 to 1000 float standing toward every other fac
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/parties-factions-faction-relationship)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 6 | 9 | `Faction.Relationships` |

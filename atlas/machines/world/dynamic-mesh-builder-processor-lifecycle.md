@@ -8,6 +8,8 @@ A DynamicMeshChunkProcessor starts from Ready into one of four jobs, runs the bu
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/dynamic-mesh-builder-processor-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 10 | 13 |  |

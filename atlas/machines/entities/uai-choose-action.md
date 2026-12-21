@@ -8,6 +8,8 @@ UAIBase.Update gates action choice behind the 0.2 second updateTimer, gathers en
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/uai-choose-action)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 7 | 9 | `Context.updateTimer and ActionData` |

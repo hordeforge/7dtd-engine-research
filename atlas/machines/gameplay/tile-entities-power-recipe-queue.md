@@ -8,6 +8,8 @@ TileEntityWorkstation.HandleRecipeQueue advances the active recipe queue slot wh
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/tile-entities-power-recipe-queue)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 6 | 10 |  |

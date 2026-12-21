@@ -8,6 +8,8 @@ Whole-system boot path from GameManager.StartGame through the EAC advisory, XML 
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/architecture-map-boot)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 10 | 10 |  |

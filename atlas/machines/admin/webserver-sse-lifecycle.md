@@ -8,6 +8,8 @@ An SSE request validates the events query parameter and event name, subscribes a
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/webserver-sse-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | protocol | 2 (Feature) | 7 | 8 |  |
@@ -32,6 +34,8 @@ stateDiagram-v2
     s4 --> s5: client-disconnect
     s4 --> s5: handler-failure
     s5 --> s6
+    s1 --> [*]
+    s2 --> [*]
     s6 --> [*]
 ```
 
@@ -40,8 +44,8 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Sub-machine |
 | --- | --- | --- | --- | --- |
 | Opening |  | initial | An SSE request GET /sse with an events query parameter is opening. |  |
-| BadRequest |  | normal | The request was missing the events query parameter and received HTTP 400. |  |
-| NotFound |  | normal | The requested event name is not in the SSE handler event dictionary and received HTTP 400. |  |
+| BadRequest |  | final | The request was missing the events query parameter and received HTTP 400. |  |
+| NotFound |  | final | The requested event name is not in the SSE handler event dictionary and received HTTP 400. |  |
 | Subscribed |  | normal | The SseClient is added as a listener on the named AbsEvent. |  |
 | Streaming |  | normal | The queue thread flushes enqueued events to the subscribed SSE client stream. |  |
 | Closed |  | normal | The SSE stream has closed after client disconnect, handler failure or shutdown. |  |

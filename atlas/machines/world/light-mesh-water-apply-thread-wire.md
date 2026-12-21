@@ -8,6 +8,8 @@ The water apply worker thread waits for changes, writes changed voxels into chun
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/light-mesh-water-apply-thread-wire)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | sequence | 2 (Feature) | 7 | 7 |  |

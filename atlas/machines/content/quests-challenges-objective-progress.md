@@ -8,6 +8,8 @@ Update-loop quest objectives switch on currentValue as a mini state machine thro
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/quests-challenges-objective-progress)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 4 | `BaseObjective.currentValue` |

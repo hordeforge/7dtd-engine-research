@@ -40,6 +40,7 @@ oss-tools/         survey notes on third-party server tools/mods
 | 6 | [`residuals.md`](meta/residuals.md) | What IL cannot close |
 | 6a | [`threat-model.md`](meta/threat-model.md) | What can be attacked in this repo's own tooling: entry points, boundaries, ranked risks |
 | 6b | [`completion-bar.md`](meta/completion-bar.md) | What "100% documented" means (tiers A-D) |
+| 7 | [State machine atlas](https://hordeforge.github.io/7dtd-engine-research/) | Browse and simulate the 83 documented state machines; coverage ledger of every corpus document |
 
 Campaign audit (V3.2.0 evidence + residual map): [`../workspace/outputs/docs-research-audit-20260803.md`](../workspace/outputs/docs-research-audit-20260803.md).
 

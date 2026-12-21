@@ -8,6 +8,8 @@ Console input from networked clients, the web API, telnet, stdin or the local co
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/console-commands-dispatch)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | dispatcher | 2 (Feature) | 14 | 18 |  |
@@ -50,6 +52,7 @@ stateDiagram-v2
     s10 --> s13
     s11 --> s13
     s12 --> s13
+    s8 --> [*]
     s13 --> [*]
 ```
 
@@ -65,7 +68,7 @@ stateDiagram-v2
 | Device and menu gate |  | normal | The resolved command is checked against CanExecuteForDevice and AllowedInMainMenu. |  |
 | Executing command |  | normal | The command Execute method is running with the parsed parameters and sender info. |  |
 | Output produced |  | normal | The command executed normally and produced output for the originating connection. |  |
-| Command errored |  | normal | Execute threw an exception and the exception was logged rather than producing normal output. |  |
+| Command errored |  | final | Execute threw an exception and the exception was logged rather than producing normal output. |  |
 | Denied |  | normal | The remote permission gate rejected the command with a permission error. |  |
 | Blocked by run gate |  | normal | The command was resolved but the device or main-menu gate refused to run it. |  |
 | Unknown command |  | normal | The command name was not present in the registry and an unknown command output was returned. |  |

@@ -8,6 +8,8 @@ One GameEventActionSequence instance runs from XML template to a result: HandleA
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/game-events-sequence-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 8 | 10 | `GameEventActionSequence.CurrentPhase` |

@@ -8,6 +8,8 @@ A powered trap arms when HandlePowerReceived supplies the full RequiredPower, fi
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/tile-entities-power-powered-trap)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 5 | 8 |  |
@@ -46,14 +48,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unpowered | full-power |  | Armed | HandlePowerReceived supplies the full RequiredPower and sets isPowered true. | `isPowered = 1` | `PowerItem::HandlePowerReceived` | [`docs/gameplay/tile-entities-power.md:1359`](../../../docs/gameplay/tile-entities-power.md#L1359) |
-| 1 | Armed | target-in-range |  | Firing | A target enters range and matches the trap target mask. |  |  | [`docs/gameplay/tile-entities-power.md:1360`](../../../docs/gameplay/tile-entities-power.md#L1360) |
-| 2 | Firing | automatic |  | Cooldown | A shot fires and DecrementAmmo consumes ranged ammo, or a blade swing finishes. |  | `TileEntityPoweredRangedTrap::DecrementAmmo` | [`docs/gameplay/tile-entities-power.md:1361`](../../../docs/gameplay/tile-entities-power.md#L1361) |
-| 3 | Cooldown | interval-elapsed |  | Armed | The attack interval elapses while the trap stays powered. |  |  | [`docs/gameplay/tile-entities-power.md:1362`](../../../docs/gameplay/tile-entities-power.md#L1362) |
-| 4 | Firing | ammo-empty |  | Out of ammo | A ranged trap has no ammo left after firing and stops firing. |  |  | [`docs/gameplay/tile-entities-power.md:1363`](../../../docs/gameplay/tile-entities-power.md#L1363) |
-| 5 | Out of ammo | reloaded |  | Armed | Ammo is reloaded and the trap returns to armed. |  |  | [`docs/gameplay/tile-entities-power.md:1364`](../../../docs/gameplay/tile-entities-power.md#L1364) |
-| 6 | Armed | power-cut |  | Unpowered | Trigger inactive or source off cuts power and isPowered clears. | `isPowered = 0` | `PowerTrigger::HandlePowerUpdate` | [`docs/gameplay/tile-entities-power.md:1365`](../../../docs/gameplay/tile-entities-power.md#L1365) |
-| 7 | Firing | power-cut |  | Unpowered | Power is cut mid-fire and the trap returns to unpowered. | `isPowered = 0` |  | [`docs/gameplay/tile-entities-power.md:1366`](../../../docs/gameplay/tile-entities-power.md#L1366) |
+| 0 | Unpowered | full-power |  | Armed | HandlePowerReceived supplies the full RequiredPower and sets isPowered true. | `isPowered = 1` | `PowerItem::HandlePowerReceived` | [`docs/gameplay/tile-entities-power.md:1360`](../../../docs/gameplay/tile-entities-power.md#L1360) |
+| 1 | Armed | target-in-range |  | Firing | A target enters range and matches the trap target mask. |  |  | [`docs/gameplay/tile-entities-power.md:1361`](../../../docs/gameplay/tile-entities-power.md#L1361) |
+| 2 | Firing | automatic |  | Cooldown | A shot fires and DecrementAmmo consumes ranged ammo, or a blade swing finishes. |  | `TileEntityPoweredRangedTrap::DecrementAmmo` | [`docs/gameplay/tile-entities-power.md:1362`](../../../docs/gameplay/tile-entities-power.md#L1362) |
+| 3 | Cooldown | interval-elapsed |  | Armed | The attack interval elapses while the trap stays powered. |  |  | [`docs/gameplay/tile-entities-power.md:1363`](../../../docs/gameplay/tile-entities-power.md#L1363) |
+| 4 | Firing | ammo-empty |  | Out of ammo | A ranged trap has no ammo left after firing and stops firing. |  |  | [`docs/gameplay/tile-entities-power.md:1364`](../../../docs/gameplay/tile-entities-power.md#L1364) |
+| 5 | Out of ammo | reloaded |  | Armed | Ammo is reloaded and the trap returns to armed. |  |  | [`docs/gameplay/tile-entities-power.md:1365`](../../../docs/gameplay/tile-entities-power.md#L1365) |
+| 6 | Armed | power-cut |  | Unpowered | Trigger inactive or source off cuts power and isPowered clears. | `isPowered = 0` | `PowerTrigger::HandlePowerUpdate` | [`docs/gameplay/tile-entities-power.md:1366`](../../../docs/gameplay/tile-entities-power.md#L1366) |
+| 7 | Firing | power-cut |  | Unpowered | Power is cut mid-fire and the trap returns to unpowered. | `isPowered = 0` |  | [`docs/gameplay/tile-entities-power.md:1367`](../../../docs/gameplay/tile-entities-power.md#L1367) |
 
 ## Events
 

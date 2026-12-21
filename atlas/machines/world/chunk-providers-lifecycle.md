@@ -8,6 +8,8 @@ A chunk moves from queue or region load through generation, decoration, and live
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/chunk-providers-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 8 | 12 |  |

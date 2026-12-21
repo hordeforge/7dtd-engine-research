@@ -44,6 +44,10 @@ facts (constants + LiteNetLib wire + XML data) live in
   tick chain split by subsystem.
 - **RE method + tooling** ([`docs/meta/re-methodology.md`](docs/meta/re-methodology.md),
   [`tools/`](tools/)): the Mono.Cecil dumpers and the dump-to-wire-layout process.
+- **State machine atlas** ([live site](https://hordeforge.github.io/7dtd-engine-research/)):
+  83 machines (73 documented flows plus dispatchers), 601 states, 841 transitions
+  with an interactive simulator; every corpus document is ruled in the ledger
+  (109 of 109) and every cited function resolves in the V3.5.0 baseline (350 of 350).
 - The named bottlenecks, scaling laws, and optimization levers are cross-linked
   into the companion optimizer docs (e.g. `7dtd-server-optimizer/docs/bottlenecks.md`).
 
@@ -56,6 +60,8 @@ docs/<subsystem>/  engine narratives, one folder per subsystem: meta, releases, 
 docs/meta/re-methodology.md  how to RE: toolchain, dumping, reading IL into wire layouts
 docs/inventories/  raw method/call inventories backing the narratives
 tools/             tracked Mono.Cecil dump tooling (build.sh + general dumpers)
+tools/fsm-atlas/   Bun/TypeScript generator and simulator for the state machine atlas
+atlas/             atlas model, coverage ledger, generated pages and diagrams
 oss-tools/         survey notes on third-party server tools and mods
 workspace/         research artifacts: lab notebook, session notes, audits
 il/                regenerable IL dump output (local only, never committed)

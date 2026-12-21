@@ -8,6 +8,8 @@ BlockTrigger.OnTriggered latches the pulsed channel, evaluates the OR or AND cha
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/block-shapes-trigger-firing)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 3 | 3 | `BlockTrigger.TriggeredValues` |

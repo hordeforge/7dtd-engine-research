@@ -8,6 +8,8 @@ A challenge clones from its ChallengeClass into a journal, tracks objective coun
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/quests-challenges-challenge-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 3 | 4 | `Challenges.Challenge.ChallengeState` |

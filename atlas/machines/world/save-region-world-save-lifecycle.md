@@ -8,6 +8,8 @@ WorldState save and load run through SetFrom or load setup, a locked SaveLoad st
 
 [Open in the simulator](https://hordeforge.github.io/7dtd-engine-research/#/m/save-region-world-save-lifecycle)
 
+Reviewed: a second reader compared every transition with the corpus document.
+
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 7 | 10 |  |
