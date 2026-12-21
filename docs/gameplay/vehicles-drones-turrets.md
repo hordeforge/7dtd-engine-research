@@ -393,9 +393,11 @@ unconditionally; `IsDedicatedServer` only selects the copy time budget
 out of `m_ViewingChunkPositions`
 (`ChunkManager.DetermineChunksToLoad` IL_027C,
 `il/full-v3.5.0/_global/ChunkManager.il.txt:2571`) and are copied through the
-collision-position list (`IL_016D`, `ChunkManager.il.txt:1538`). The copy calls
+collision-position list (`IL_016D`,
+`il/full-v3.5.0/_global/ChunkManager.il.txt:1538`). The copy calls
 `Chunk.OnDisplay` and `Chunk.OnDisplayBlockEntities`
-(`ChunkManager.il.txt:911`, `:927`); `OnDisplayBlockEntities` sets
+(`il/full-v3.5.0/_global/ChunkManager.il.txt:911`, `:927`);
+`OnDisplayBlockEntities` sets
 `BlockEntityData.bHasTransform = true` (`il/full-v3.5.0/_global/Chunk.il.txt:8655`)
 and invokes `Block.OnBlockEntityTransformAfterActivated` (`:8735`), which
 reaches `TileEntityComposite.SetBlockEntityData`

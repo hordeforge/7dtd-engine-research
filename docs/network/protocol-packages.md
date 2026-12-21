@@ -275,6 +275,13 @@ requires `EqualsMinor` and disconnects on mismatch
 join a V3.5.0 server; a mixed pair that bypassed auth would desynchronize on
 the first `NetPackageAddRemoveBuff`.
 
+No stock middleware or rewrite layer exists for this package. A proxy that
+rewrites buff packets must preserve both the declared content length and the
+new trailing `instigatorItemName` string; forwarding a V3.4.0 six-field body
+to a V3.5.0 reader (or the reverse) fails the same
+`NetConnectionSimple` length check even when the version gate is bypassed.
+The server has no field-level negotiation for `instigatorItemName`.
+
 ### 1.5.0.1 V3.3.0 (b18) -> V3.4.0 (b10) wire delta (history)
 
 The V3.4.0 registry holds **190** ids (0..189), measured from a live join

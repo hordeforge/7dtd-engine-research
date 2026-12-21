@@ -1256,7 +1256,8 @@ selected from `collisionChunkPositionsCopy` (`ChunkManager.il.txt:1538`).
 (`il/full-v3.5.0/_global/Chunk.il.txt:8655`) and calls
 `Block.OnBlockEntityTransformAfterActivated` (`:8735`), reaching
 `TEFeatureDoor.SetBlockEntityData` and its
-`TraderDoorController.AddTraderDoorController` call (`:491`). The controller is
+`TraderDoorController.AddTraderDoorController` call
+(`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:491`). The controller is
 then removed by `TEFeatureDoor.OnUnload` / `OnRemove` / `OnDestroy`,
 `Chunk.poolBlockEntityTransform`, `EntityVehicle.OnEntityUnload` and
 `World.UnloadWorld` as described above.

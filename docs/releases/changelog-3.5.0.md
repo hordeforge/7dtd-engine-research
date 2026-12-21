@@ -166,9 +166,11 @@ This explains the TFP fixes: honk opens the nearest gate, the prompt survives
 overlapping or multi-part vehicles, and honk keeps working after travel or
 save load. Honk eligibility moved from a precomputed placement check at load
 to `TEFeatureDoor.CanHonkOpen(player)` per honk. The server-side reach is
-limited to the cleanup calls in `World.UnloadWorld`, `EntityVehicle.OnEntityUnload`
-and `Chunk.poolBlockEntityTransform`; the path is driven from the local
-player.
+the shared cleanup calls in `World.UnloadWorld`, `EntityVehicle.OnEntityUnload`
+and `Chunk.poolBlockEntityTransform`, plus controller construction during
+dedicated collision-chunk copying; see
+[vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2.
+The horn path is driven from the local player.
 
 ### 6.4 Log and error-code migration
 
@@ -187,16 +189,51 @@ TFP lists a possible NRE in chunk decoration generation on new games. No body
 change matches it: `tryToDecorate`, `decorate`,
 `updateDecosAllowedForChunk`, `updateDecorationsWherePossible` and
 `OnChunkSyncedAndDecorated` hash the same in both builds, and `DecoManager`
-has no changed bodies. The issue remains in the shipped server DLL.
+has no changed bodies. A fresh V3.5.0 b16 Navezgane new game driven with
+chunk observers at `0,0`, `190,-144` and `941,-1566` loaded 81 chunks and two
+trader POI areas without a decoration NRE in the server log
+(`.scratch/v350/deco-run/server.log`); the issue remains in the shipped server
+DLL and the exact trigger was not found. The strongest unchanged-code
+candidate is the unchecked `PrefabCache.GetPrefab` result before
+`Prefab::CopyIntoLocal` in
+`WorldDecoratorPOIFromImage.DecorateChunkOverlapping`
+(`il/full-v3.5.0/_global/WorldDecoratorPOIFromImage.il.txt:626-636`); see
+[chunk-providers.md](../world/chunk-providers.md) §3.3.
 
-### 6.6 Gameplay fixes with code changes
+### 6.6 Official-note item ledger
 
-From the official notes: campfire inventory item consumption, bow and arrow
-display when equipped, greenhouse light, no simultaneous broken and sprained
-arm, Euthanizer, stun baton not hitting unaimed players, server browser
-totals, White River quest distance, armor scrapping real-time update, honk
-fixes. The data side of these is section 5; the code side is in the body diff
-under the relevant types.
+Every item in the saved TFP notes
+(`.scratch/v350/tfp-changelog-3.5.0.md`) is classified below. "Not located"
+means no matching change exists in the dedicated `Assembly-CSharp.dll`,
+`Data/Config`, prefab XML or dedicated install assets; those items are
+client-only or outside the dedicated artifacts.
+
+| Official item | Evidence and status | Owning doc |
+|---|---|---|
+| Past Twitch Drops granted to all linked players | No data grant row: drop items already at `Data/Config/items.xml:18562`, `:18582`, `:18642`, `:18730`, `:18748`; `twitch.xml` and `twitch_events.xml` unchanged; grant is external `Platform.Kraken` account side, skipped on dedicated by `Factory.CreateInstances` | [twitch-integration.md](../social/twitch-integration.md) §3 |
+| Crops grow behind windows | 106 `<shape>` elements gain `LightOpacity="0"` (example `Data/Config/shapes.xml:15866`); 49 `Windows`-category shapes remain unset | [blocks.md](../world/blocks.md) § Light opacity |
+| Honk opens nearest gate | `EntityVehicle.UpdateHornActivation(EntityPlayer)` scans `hornTriggerCounts` for the nearest `CanActivate` controller; `UseHorn` refreshes at IL=65 | [vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2, [tile-entities-power.md](../gameplay/tile-entities-power.md) § TEFeatureDoor |
+| Updated game mode icons | Not located: no changed Config, prefab, UI XML or IL reference in the dedicated install; client art asset | none |
+| Server browser list totals add up | Client-only `Platform.EOS.SessionsClient` gains `SessionsResult`/`SessionsGroup`/`SessionGrouping`; `searchFinishedCallback` (IL=416) groups by IP+port (`GameInfoString` 7, `GameInfoInt` 0), sets `HasServerKey` and `SessionCount` (IL_03DD, `SessionsClient.il.txt:1252`) | [server-browser-prefabs.md](../admin/server-browser-prefabs.md) §5 |
+| Stun baton no longer kills players it was not aimed at | `progression.xml:3220-3240` one roll, `AddBuff target="other" buffPhysicianEuthanized` with `IsAlive` and victim tag `zombie,animal,bandit`; old self buff kill removed | [progression.md](../gameplay/progression.md) § V3.5.0, [buffs.md](../gameplay/buffs.md) §1.3 |
+| Euthanizer perk works properly | `buffs.xml:3445-3472` splits feedback-only `buffPhysicianEuthanizer` from hidden victim `buffPhysicianEuthanized` (Health `-25000`) | [buffs.md](../gameplay/buffs.md) §1.3 |
+| Steam invites work on Linux | `JoinSessionGameInviteListener.Init` IL=25 adds `GameRichPresenceJoinRequested`; `Friends_RichPresenceJoinRequested` IL=33 parses `+connect_lobby <id>` via `tryParseConnectLobby` IL=36; `LobbyHost.LobbyCreated_Callback` IL=162 sets rich-presence connect string; `RichPresence.updateConnectRichPresence` IL=23 | none (platform/client path) |
+| Arrows appear correctly with a bow equipped | `ItemActionLauncher.StartHolding` IL=26 finds missing `ProjectileJoint` on the model and calls `TryToAddProjectiles` IL=40; new `OnHoldingUpdate` IL=10 retries while `projectileTs.Count==0` and `Meta!=0`; `ItemActionCatapult.OnHoldingUpdate` IL=19 delegates | [items.md](../gameplay/items.md) § V3.5.0 b16 item code delta |
+| White River quest shows its distance | Not located in dedicated artifacts: `quests.xml`, `gameevents.xml` and quest localization unchanged; `ObjectiveGoto`, `QuestClass`, `XUiC_QuestEntry` and quest window bodies identical | [quests-challenges.md](../content/quests-challenges.md) § V3.5.0 b16 |
+| No broken and sprained arm at the same time | `buffs.xml:4646` leg trigger and `:5135` arm trigger add the matching sprained buff to the `!HasBuff` list | [buffs.md](../gameplay/buffs.md) §1.3 |
+| Scrapping armor updates parts in real time | `ItemActionEntryScrap.OnActivated` IL=244 resolves `XUiC_ItemStack.Source` (IL=54) and writes `ItemStackGrid.SetItem` or `Inventory.SetItem` instead of controller-only `set_ItemStack` | [items.md](../gameplay/items.md) § V3.5.0 b16 armor scrapping and workstation/campfire consumption |
+| Items consumed from campfire inventory | Campfire uses `BlockCampfire : BlockWorkstation` and `XUiC_WorkstationGrid` location 7; item-use coroutine IL=133 detects null source + location 7, builds a one-item `ItemStackGrid` and calls `Inventory.SimulateActionExecution`; `XUiC_ItemActionList` guards the workstation entry | [items.md](../gameplay/items.md) § V3.5.0 b16 armor scrapping and workstation/campfire consumption |
+| Quest rally marker appears on Bert Englund Residence | `Data/Prefabs/POIs/house_old_gambrel_04.xml:119-121` adds `Rally` `20, 5, 5`, `:40` adds `AllowDecorations=True`; `Localization.csv:401` maps the prefab to Bert Englund Residence | [quests-challenges.md](../content/quests-challenges.md) § V3.5.0 b16 |
+| Honk to open trader/gate doors keeps working after travel or save load | `EntityVehicle.OnEntityUnload` calls `ClearHornTriggers` IL=9427; `World.UnloadWorld` calls `TraderDoorController.OnWorldUnloaded` IL=384; `Chunk.poolBlockEntityTransform` calls `RemoveTraderDoorController` IL=9318 | [vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2, [world-chunks.md](../world/world-chunks.md) |
+| Honking no longer opens the wrong door | `TraderDoorController.ControllerDictionary` keyed by `Transform`; `Add` removes an existing entry first; `TEFeatureDoor.RemoveHonkController` removes only its own controller | [tile-entities-power.md](../gameplay/tile-entities-power.md) § TEFeatureDoor |
+| Honk prompt survives overlapping gates and multi-part vehicles | `EntityVehicle.hornTriggerCounts` refcount per controller and `vehiclesInside` list; enter increments, exit decrements and removes at zero; activation keeps the nearest eligible controller | [vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2 |
+| Censored zombie Boe cap texture | Client asset delta: `Data/Addressables/Standalone/zombies_assets_entities/zombies/boe.bundle` sha256 `a0217167...` to `c70fe493...`; `Data/Bundles/Standalone/Entities/Entities` and `trees` plus manifests differ; `entityclasses.xml` and DLL code unchanged | none (client texture asset) |
+| Rare error joining when friend and party invites arrived early | Not isolated. The only invite-path delta is the Steam rich-presence listener above; `InviteManager` and party invite code are unchanged; the `StartAsClient`/`NetPackageWorldTime` flag is analytics-only | none |
+| Steam overlay still does not work on Linux | Not located: `Platform.Steam.User.GameOverlayActivated` IL=6 unchanged; no managed overlay path change; client/Steam runtime | none |
+| Loot all while consuming item leaves a lootable empty container | No matching change in loot-all/container UI code or data; remains open in b16 | [items.md](../gameplay/items.md) (item framework) |
+| Possible NRE when generating chunk decorations (new games only) | Decoration bodies unchanged; fresh Navezgane run with 81 chunks and trader POIs produced no NRE; candidate unchecked `PrefabCache.GetPrefab` result before `Prefab::CopyIntoLocal` in `WorldDecoratorPOIFromImage.DecorateChunkOverlapping` IL_0497/IL_04B4 | [chunk-providers.md](../world/chunk-providers.md) §3.3, [world-generation.md](../world/world-generation.md) |
+| Cannot join p2p or server on Mac with French client language | Not located in dedicated DLL or data; no matching language/join/network body or config change | none |
+| Changing Language options on macOS freezes the game with an exception | Not located: only `GameIO.OpenExplorerOnMac` and `ModManager.LoadLocalizations` change, both log/error-code only; client platform issue | none |
 
 ## 7. Where each fact lives
 
@@ -229,14 +266,46 @@ under the relevant types.
   successful`, `PlayerLogin: <V 3.5.0>`, id-0 payload `ver=1 3.50.16 count=190`
   with the same 190 names and order as V3.4.0, 52 ids observed on the wire
   ([protocol-packages.md](../network/protocol-packages.md) §1.6.1).
+- Fresh Navezgane new-game runtime check: headless V3.5.0 b16 dedicated server
+  with `chunkobserver` at `0,0`, `190,-144` and `941,-1566` loaded 81 chunks
+  and two trader POI areas without a decoration NRE
+  (`.scratch/v350/deco-run/server.log`,
+  `.scratch/v350/deco-run/evidence.txt`).
+- Client server-browser totals path verified in IL: new
+  `SessionsResult`/`SessionsGroup`/`SessionGrouping` types and
+  `SessionsClient.searchFinishedCallback` set `HasServerKey` and
+  `SessionCount`; no dedicated entry point calls it
+  ([server-browser-prefabs.md](../admin/server-browser-prefabs.md) §5).
+- Dedicated `TraderDoorController` construction verified in IL:
+  `GameManager.Update` calls `ChunkManager.CopyChunksToUnity` on dedicated,
+  collision chunks reach `Chunk.OnDisplayBlockEntities`, `bHasTransform` is
+  set, and `TEFeatureDoor.SetBlockEntityData` registers the controller
+  ([vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md) §4.2).
+- `LogCurrentChunkGeneration` end-chunk X/Z defect confirmed: the no-argument
+  `lcg` command routes locally from telnet and server console, and the end
+  line reuses the start chunk's X/Z (`IL_00E9`/`IL_00F8` rather than the
+  discarded `extractXZ` result at `IL_00B4`).
+- `NetPackageAddRemoveBuff` compatibility confirmed: the trailing string fails
+  `NetConnectionSimple`'s declared-length check on a mixed peer, and the
+  `VersionAuthorizer`/`EqualsMinor` gates reject a V3.4.0 peer before that;
+  there is no field-level negotiation for a middleware rewrite.
 
 ## 9. Unknowns left open
 
 - Where the chunk-decoration NRE is thrown: the decoration bodies did not
-  change, so it is data-triggered or in an unchanged helper.
-- Whether a dedicated server ever creates a `TraderDoorController` (it needs a
-  render transform).
-- Whether `NetPackageAddRemoveBuff`'s new string is compatible with any
-  middleware that rewrites buff packets.
-- The `LogCurrentChunkGeneration` end-chunk X/Z defect: harmless in logs, not
-  fixed upstream.
+  change, and a fresh Navezgane run with 81 chunks and two trader POI areas
+  did not reproduce it. The trigger needs another biome, POI or RWG world, or
+  the failing stack trace; the unchecked `PrefabCache.GetPrefab` result before
+  `Prefab::CopyIntoLocal` in `WorldDecoratorPOIFromImage.DecorateChunkOverlapping`
+  is the leading candidate.
+- Client-only TFP items not located in dedicated artifacts: updated game mode
+  icons, White River quest distance, the rare early friend/party invite join
+  error (only the Steam invite listener changed; no party or early-queue code
+  changed), joining a p2p/server on Mac with French language, the macOS
+  Language-options freeze, and Steam overlay on Linux. Client-only assets and
+  UI were not re-dumped; the Boe cap fix exists only as a changed client asset
+  bundle (`boe.bundle` and `Entities`/`trees`).
+- The loot-all container bug remains open in b16: no matching loot-all or
+  container UI body or data changed.
+- Purpose of the new `GameInfoString.SessionId = 20`: no stock IL reader or
+  writer was found in the dump, and `BuildGameServerInfo` does not publish it.

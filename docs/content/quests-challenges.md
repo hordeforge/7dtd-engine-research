@@ -1292,6 +1292,31 @@ usedPOILocations, player.entityId)` runs; on failure
 `QuestPacketEntry` the client gets for a listed quest already carries the real
 `QuestLocation` (center at height), `QuestSize` (bbox size) and `POIName`.
 
+### V3.5.0 b16 rally marker prefab and White River distance
+
+- **Bert Englund Residence rally marker.** `Data/Prefabs/POIs/house_old_gambrel_04.xml`
+  gains `<property class="Rally"><property name="0" value="20, 5, 5" /></property>`
+  at lines 119-121, changes `AllowDecorations` to `True` at line 40, and updates
+  the `Stats` block. `house_old_gambrel_04.blocks.nim` and
+  `house_old_gambrel_04.tts` also differ between the V3.4.0 and V3.5.0
+  installs; `.ins`, `.jpg` and `.mesh` are byte-identical.
+  `Data/Config/Localization.csv:401` maps `house_old_gambrel_04` to
+  `Bert Englund Residence`. This is the data side of the "quest rally marker
+  appears on the Tier 2 POI Bert Englund Residence" fix; no quest objective IL
+  change is needed because `ObjectiveRallyPoint` already consumes the prefab's
+  `Rally` marker class.
+- **White River quest distance is not located in the dedicated artifacts.**
+  `Data/Config/quests.xml` (including `quest_WhiteRiverCitizen1` at lines
+  62-84), `gameevents.xml` and the quest rows of `Localization.csv` are
+  unchanged between V3.4.0 b10 and V3.5.0 b16. `ObjectiveGoto`, `QuestClass`,
+  `XUiC_QuestEntry`, `XUiC_QuestOfferWindow`, `XUiC_QuestTrackerWindow` and
+  `MapObjectQuest` are body-identical in the dedicated assemblies, and
+  `ObjectiveGoto::get_StatusText` (IL=40,
+  `il/full-v3.5.0/_global/ObjectiveGoto.il.txt:82`) still returns
+  `ValueDisplayFormatters.Distance(currentDistance)` for an active objective.
+  The fix is therefore in client-only UI/assets or outside the dedicated
+  install, not in the dedicated server code or data.
+
 ## Related docs
 
 | Doc | Role |
