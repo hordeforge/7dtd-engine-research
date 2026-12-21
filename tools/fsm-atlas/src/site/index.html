@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>7 Days to Die: Dedicated Server State Machine Atlas</title>
+    <meta
+      name="description"
+      content="State machines documented for the stock 7 Days to Die dedicated server, with an interactive simulator."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#05202b" />
+    <link
+      rel="preload"
+      href="fonts/plex-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="top-row">
+        <a class="brand" href="#/" aria-label="Atlas home">
+          <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+            <circle
+              cx="20"
+              cy="20"
+              r="18"
+              fill="#0c3342"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M11 24 L20 11 L29 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <circle cx="11" cy="24" r="3.2" fill="#ff7f66" />
+            <circle cx="20" cy="11" r="3.2" fill="#ffbf3c" />
+            <circle cx="29" cy="24" r="3.2" fill="#3fe6c8" />
+            <path
+              d="M14 27 q6 4 12 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              opacity="0.7"
+            />
+          </svg>
+          <span
+            ><b>7 Days to Die</b
+            ><i>Dedicated Server State Machine Atlas</i></span
+          >
+        </a>
+        <div class="search">
+          <input
+            id="q"
+            type="search"
+            placeholder="Search machines, functions, states"
+            aria-label="Search machines"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <kbd>/</kbd>
+          <ul id="results" class="results" hidden></ul>
+        </div>
+        <nav class="nav" aria-label="Sections">
+          <a href="#/" data-nav="home">Atlas</a>
+          <a href="#/coverage" data-nav="coverage">Coverage</a>
+          <a href="#/functions" data-nav="functions">Functions</a>
+          <a href="#/questions" data-nav="questions">Open questions</a>
+          <a href="#/curiosities" data-nav="curiosities">Curiosities</a>
+          <a href="#/glossary" data-nav="glossary">Glossary</a>
+          <a
+            href="https://github.com/hordeforge/7dtd-engine-research/tree/main/docs"
+            rel="noopener"
+            >Docs</a
+          >
+          <button
+            id="menu"
+            class="menu"
+            type="button"
+            aria-label="Toggle machine tree"
+            aria-expanded="false"
+          >
+            Tree
+          </button>
+        </nav>
+      </div>
+    </header>
+    <div class="frame">
+      <aside id="side" class="side" aria-label="Machine tree"></aside>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
