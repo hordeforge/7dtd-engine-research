@@ -1,0 +1,255 @@
+[
+  {
+    "title": "Carry capacity is flattened to 96 across V3.4.0 sources",
+    "category": "odd",
+    "machine": "buffs-lifecycle",
+    "text": "Four flat CarryCapacity sources that b18 set to 27, 45, 48, and 50 all set 96 in V3.4.0, matching the buffDrugSteroids base_set of 96 and the two item displays. The player class still seeds capacity from a 32 carryCapacityBase, and the bag cap MaxBagSize 96 is a separate value.",
+    "evidence": [
+      "docs/gameplay/progression.md:280-305",
+      "docs/gameplay/items.md:1766-1771"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Dynamic mesh subsystem is compiled but inert on dedicated",
+    "category": "dead",
+    "machine": "dynamic-mesh-builder-processor-lifecycle",
+    "machines": [
+      "dynamic-mesh-server-send-loop"
+    ],
+    "text": "V3.4.0 b10 deleted the twelve server call sites that dirtied, saved, and tore down dynamic mesh geometry, and removed the world-start pref load and Init call. The manager bodies, background thread, disk cache, and both wire packages remain, but no stock server path starts or feeds them.",
+    "evidence": [
+      "docs/world/dynamic-mesh.md:21-37",
+      "docs/world/dynamic-mesh.md:450-485"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Trailing buff instigator string breaks mixed-version peers",
+    "category": "bug",
+    "machine": "buffs-lifecycle",
+    "text": "NetPackageAddRemoveBuff gained a trailing instigatorItemName string in V3.5.0, but the server has no field-level negotiation for it. A V3.4.0 reader stops after six fields and a V3.5.0 reader expects a final string, so a mixed pair fails the NetConnectionSimple declared-length check and disconnects even if the version gate is bypassed.",
+    "evidence": [
+      "docs/network/protocol-packages.md:202-288"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "lcg reports start chunk X/Z on the end-chunk line",
+    "category": "bug",
+    "machine": "chunk-providers-lifecycle",
+    "text": "LogCurrentChunkGeneration extracts X/Z from lastGenerationStartChunk once and then calls extractXZ(lastGenerationEndChunk) while discarding the result. The end-chunk log line therefore reuses the start chunk's X/Z, though generation, decoration, and region-load decisions are unchanged.",
+    "evidence": [
+      "docs/world/chunk-providers.md:236-245"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Dedicated server still creates TraderDoorController",
+    "category": "odd",
+    "machine": "vehicles-drones-turrets-vehicle-mount-drive",
+    "text": "A dedicated server calls ChunkManager.CopyChunksToUnity and reaches Chunk.OnDisplayBlockEntities, which sets bHasTransform and calls TEFeatureDoor.SetBlockEntityData. That registers a TraderDoorController through AddTraderDoorController even though the horn interaction itself is a client path.",
+    "evidence": [
+      "docs/gameplay/tile-entities-power.md:1246-1265",
+      "docs/releases/release-v3.5.0.md"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Drone recovery actionId is read but ignored",
+    "category": "dead",
+    "machine": "vehicles-drones-turrets-drone-state-machine",
+    "text": "NetPackageDroneRecoveryRequest carries playerId and an actionId string, but ProcessPackage reads only playerId and attaches no server decision to actionId. The client triggers recovery through the drone_commands_unstuck dialog action, and the server scans active, unloaded, then ownerless drone lists with no automatic sweep.",
+    "evidence": [
+      "docs/gameplay/vehicles-drones-turrets.md:829-905"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Ally standing tops out at 1000 while Leader requires 1001",
+    "category": "odd",
+    "machine": "parties-factions-faction-relationship",
+    "text": "ModifyRelationship clamps a standing to the range 0 through 1000 and SetAlly pins a cell to 1000, yet GetRelationshipTier assigns Leader only at 1001 or above. The state diagram shows Love reaching Leader when SetAlly sets 1000, so the documented cutoffs are inconsistent.",
+    "evidence": [
+      "docs/social/parties-factions.md:295-330"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Challenge stage diagram and prose disagree on method name",
+    "category": "odd",
+    "machine": "quests-challenges-challenge-stages",
+    "text": "The challenge stages section prose says HandleCheckStatus walks the phases and advances currentIndex, while its state diagram labels the same advance CheckPhaseStatus. Both methods exist in the baseline inventory, so this reads as documentation drift rather than a missing method.",
+    "evidence": [
+      "docs/content/quests-challenges.md:564-584"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Chunk regeneration diagnostics dropped the dedicated early return",
+    "category": "odd",
+    "machine": "world-chunks-progress-flags-lifecycle",
+    "machines": [
+      "chunk-providers-lifecycle"
+    ],
+    "text": "V3.5.0 replaced the per-chunk timestamp dictionaries and ChunkState history with a per-cluster ChunkRegenerationState cell and timestamp under a monitor. Removing the old dedicated early return means the dedicated server now takes the lock and calls UtcNow on every state transition of each regenerated chunk layer, while mesh decisions are unchanged.",
+    "evidence": [
+      "docs/world/world-chunks.md:745-760",
+      "docs/releases/changelog-3.5.0.md:124-148"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "ftw command survives only as an lcg subcommand",
+    "category": "odd",
+    "machine": "console-commands-dispatch",
+    "text": "ConsoleCmdLogFellThroughWorldDebugInfo (ftw, fellthroughworld) is gone in V3.5.0 and ConsoleCmdLogChunkGenerationDebugInfo (lcg, logChunkGenerationState) replaces it. The ftw and fellthroughworld names still work as lcg subcommands, and lcg is client-executable so a remote admin's invocation routes to the admin's client. The command registry still has 190 rows and no permission level changed.",
+    "evidence": [
+      "docs/admin/console-commands.md:66-80",
+      "docs/admin/console-commands.md:185"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Vehicle horn opens only the nearest admissible door and refcounts triggers",
+    "category": "odd",
+    "machine": "tile-entities-power-trigger-lifecycle",
+    "machines": [
+      "vehicles-drones-turrets-vehicle-mount-drive"
+    ],
+    "text": "V3.5.0 EntityVehicle tracks per-controller trigger counts in hornTriggerCounts and picks the nearest controller whose CanActivate(driver) returns true at honk time. Permission is evaluated per driver through TEFeatureDoor.CanHonkOpen instead of being precomputed when the block entity loads, and trigger exits refcount so overlapping triggers do not clear each other.",
+    "evidence": [
+      "docs/gameplay/vehicles-drones-turrets.md:316-360",
+      "docs/gameplay/tile-entities-power.md:1211-1225"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Dedicated EAC check is an advisory log",
+    "category": "odd",
+    "machine": "server-lifecycle-boot",
+    "text": "On a dedicated server startGameCo reads GameServerInfo.EACEnabled and logs an eacWarning, then proceeds with no managed abort. The eacIntegrityViolation and eacUnableToPlayOnProtected strings live only in a client-only gmUpdate block, so managed EAC on dedicated is the native anticheat plus the advisory.",
+    "evidence": [
+      "docs/admin/server-lifecycle.md:38-52"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Mod loading runs in two separate passes",
+    "category": "odd",
+    "machine": "mod-loading-load-state",
+    "machines": [
+      "managers-modevents"
+    ],
+    "text": "ModManager.LoadMods first loads every mod's assemblies, then runs a second pass calling InitModCode on all mods, so InitMod can reference types from other mods' already loaded assemblies. Content patching through LoadPatchStuff, UI atlases, and localization is not part of LoadMods; it runs later from GameManager.Awake or startGameCo.",
+    "evidence": [
+      "docs/admin/mod-loading.md:17-45"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Web sessions are bound to the client IP",
+    "category": "odd",
+    "machine": "webserver-auth-session",
+    "text": "The web server keys its session dictionary by a sid cookie and validates each request against the client IP through IsLoggedIn(sessionId, ip). A valid sid from a different client IP drops the request back to anonymous re-authentication, and the sid cookie is set HttpOnly with path /.",
+    "evidence": [
+      "docs/admin/webserver.md:94-124"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "World load falls back through primary, .bak, then .ext.bak",
+    "category": "odd",
+    "machine": "save-region-world-save-lifecycle",
+    "text": "WorldState.Load tries the primary main.ttw, copies a failed file to .loadFailed, then tries .bak and finally .ext.bak. The .ext.bak file is written after a successful load and holds the previous session's file, while the regular .bak is the save-time rotation copy.",
+    "evidence": [
+      "docs/world/save-region.md:290-308"
+    ],
+    "basis": "observed"
+  },
+  {
+    "title": "SaveDataManager_Minimal has no callers",
+    "category": "dead",
+    "machine": "save-persistence-savedatautils-lifecycle",
+    "text": "The dedicated save path runs SaveDataUtils with the placeholder manager and SaveDataPrefsUnity, not the real SaveDataManager. SaveDataManager_Minimal has no callers at all in the assembly.",
+    "evidence": [
+      "docs/world/save-persistence.md:405-416"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "UAI chooseAction lets the last positive package win",
+    "category": "bug",
+    "machine": "uai-choose-action",
+    "text": "In chooseAction the local best score starts at 0 and is never reassigned, so the check reduces to weighted score above zero and the last positive package in the entity's list wins each decision pulse. UAIAction.GetScore also uses integer division for 1 minus 1 over n, making the compensation factor 0 for one consideration and 1 for two or more.",
+    "evidence": [
+      "docs/entities/uai.md:124-163"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Spawned-entity aggressive flag is dropped, leaving re-aggro dead",
+    "category": "dead",
+    "machine": "game-events-spawn-action",
+    "text": "RegisterSpawnedEntity accepts isAggressive but stores only four fields, and nothing in the assembly writes SpawnEntry.IsAggressive even though all five callers pass a value. The 500 m re-aggro branch of SpawnEntry.HandleUpdate is therefore structurally dead, and its SetAttackTarget reaction time is never used.",
+    "evidence": [
+      "docs/content/game-events.md:495-515"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "NetPackageSleeperPose is dead code",
+    "category": "dead",
+    "machine": "network-entity-replication",
+    "text": "No GetPackage for NetPackageSleeperPose exists anywhere in the V3.2.0 b9 dump. Sleeper pose data travels in the EntitySpawn flags instead of a dedicated pose package.",
+    "evidence": [
+      "docs/network/protocol-packages.md:2730-2732"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Block placeholder no-op replacement removes the block",
+    "category": "bug",
+    "machine": "blocks-damage-upgrade-downgrade-lifecycle",
+    "text": "BlockPlaceholderMap.Replace collapses a replacement equal to its input into BlockValue.Air. In that case a placeholder substitution that picks the same block removes the block instead of leaving it alone.",
+    "evidence": [
+      "docs/world/blocks.md:745-747"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "LiteNetLib join-churn race drops connections",
+    "category": "bug",
+    "machine": "protocol-join-sequence",
+    "machines": [
+      "network-entity-replication"
+    ],
+    "text": "NetworkCommonLiteNetLib.InitConfig enables UnsyncedEvents, so ConnectionRequestCheck enumerates ConnectionManager.Clients on the socket-receive thread while the main thread mutates the list. Under more than 12 bot join churn this throws Collection was modified and causes RemoteConnectionClose bursts, with 302 drops in one 28-bot run. Staggering joins with 24 bots at 3 s produced zero drops.",
+    "evidence": [
+      "docs/meta/engine-limitations.md:200-208",
+      "docs/network/network.md"
+    ],
+    "basis": "observed"
+  },
+  {
+    "title": "NetPackageMinEventFire write throws on null itemValue",
+    "category": "bug",
+    "machine": "network-entity-replication",
+    "text": "The ItemEvent branch of NetPackageMinEventFire.write calls ItemValue.Write with no null guard at IL_0048. EntityZombieCop explosions pass a null itemValue, which triggers a serialize-thread NRE and drops the MinEvent package while the connection survives, with 108 lost events measured in one run.",
+    "evidence": [
+      "docs/meta/engine-limitations.md:200-208",
+      "docs/network/protocol-packages.md"
+    ],
+    "basis": "observed"
+  },
+  {
+    "title": "Quest faction credit needs a ReturnToNPC completion stamp",
+    "category": "odd",
+    "machine": "quests-challenges-quest-lifecycle",
+    "text": "QuestProgressDay starts at int.MinValue and is stamped only by HandleQuestCompleteToday, whose one caller is ObjectiveReturnToNPC.OnStart. A quest that completes in the field or through InteractWithNPC never stamps the day and credits no faction points, while the daily limit defaults to four credited completions.",
+    "evidence": [
+      "docs/content/quests-challenges.md:708-724"
+    ],
+    "basis": "source"
+  }
+]
