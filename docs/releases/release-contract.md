@@ -55,7 +55,7 @@ new number.
 
 ## Unreleased
 
-**5 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
+**6 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
 section described is published under the tag and in
 [`release-v3.5.0.md`](release-v3.5.0.md); what follows is post-cut bookkeeping.
 
