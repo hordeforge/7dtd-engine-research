@@ -457,6 +457,28 @@ The `SendSharedKey` signature (params XML + hash + signed hash) is exactly the
 (`ClientInfo.SetAntiCheatEncryption`) and accepts; on failure it kicks with
 `EKickReason.EncryptionAgreement*` (33 / 34) or `EncryptionFailure` (19).
 
+### 4.5 EOS server-list session grouping (client only)
+
+`Platform.EOS.SessionsClient` implements `IServerListInterface` for the client
+server browser. `Platform.EOS.Factory.CreateInstances` creates it only past the
+`AsServerOnly` / `IsDedicatedServer` branch (IL_0043 through IL_0053), so a
+dedicated server never constructs it. Its three nested result helpers group one
+EOS search's `GameServerInfo` rows:
+
+| Nested type | Structure and behaviour |
+|---|---|
+| `SessionGrouping` | Value-type key `(IP, Port)` built from `GameServerInfo.GetValue`; equality compares IP case-insensitively then port, and `GetHashCode` combines the two |
+| `SessionsGroup` | Holds the matching session list exposed as a read-only list; `AddSession` appends and sets `AnyWithClientId` when any row has `HasServerKey` |
+| `SessionsResult` | `Dictionary<SessionGrouping, SessionsGroup>` with `AddSession(GameServerInfo)` (lookup or create the group, then add) and `Clear()`; used only by `SessionsClient::searchFinishedCallback` |
+
+`searchFinishedCallback` clears the result, adds every parsed session, and
+iterates the groups to fire the found callback; the same callback records the
+client analytics event `DuplicateServerSessionEventData`
+([server-lifecycle.md](../admin/server-lifecycle.md) §7.2b). `Platform.Steam`
+has the matching Steam query path, while the dedicated server only runs the
+listener/announcer side (`SessionsHost` on EOS, `MasterServerAnnouncer` on
+Steam).
+
 ---
 
 ## 5. The managed / native boundary

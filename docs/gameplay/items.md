@@ -338,6 +338,17 @@ entry (null slots stay null). `get_HasModSlots` (IL=6) is
 `Modifications.Length > 0` (slot capacity, not occupancy); `HasMods` (IL=30)
 and `HasCosmetics` (IL=30) scan for any non-null, non-empty entry.
 
+The array helpers behind the clone paths are `ItemValueExtensions`:
+`CloneItemValueArray(ItemValue[])` (IL=35) returns null for a null input,
+otherwise a same-length array with each non-null element cloned through
+`ItemValue.Clone()`; `ClearItemValueArray(ItemValue[])` (IL=20) is a no-op on
+null and otherwise fills every slot with `ItemValue.None`. `ItemValue.Clone`
+(IL=105) and `ItemValue.MergeBest` (IL=132) call the clone helper for the
+`Modifications` / `CosmeticMods` arrays, and `PreferenceTracker.Clear` (IL=10)
+uses the clear helper on its preference array. All three are server code: they
+run when item stacks are cloned, merged, split, or cleared during inventory
+operations.
+
 **`createDefaultModItems(ic, random, modsToInstall, modInstallDescendingChance)`
 (IL=187)** rolls the pre-installed mods: for each requested mod name (or tag
 via `GetDesiredItemModWithAnyTags`) it rolls `RandomFloat <= chance` to install

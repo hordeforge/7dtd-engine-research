@@ -104,6 +104,13 @@ new, pos)` (IL=10) fires `BlockChange(Block, Block, Vector3i)`, `ItemAdded`
 `ContainerOpened(Vector3i, ITileEntityLootable)`; each early-returns when its
 delegate field is null.
 
+`ContainerOpened` is the `QuestEvent_ContainerOpened` delegate type;
+`ObjectiveFetchAnyContainer` and `ObjectiveModifierSupplyBox` subscribe and
+unsubscribe their handler through `QuestEventManager.ContainerOpened`. Quest
+origins are tracked by the nested enum `QuestSource` (`Debug`,
+`ChallengeSystem`, `QuestSystem`, `TreasureMap`, `Trader`, `PartyShare`,
+`Load`), passed to `Quest.StartQuest` and `QuestJournal.AddQuest`.
+
 **`CheckResetQuestTrader(playerEntityID, npcEntityID)` (IL=24)** is the
 quest-reset gate: false when `ForceResetQuestTrader` has no entry for the
 player, else it logs `CheckResetQuestTrader {0}` and returns

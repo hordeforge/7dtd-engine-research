@@ -678,6 +678,17 @@ labels read: `TabSelected` (`tab_selected`), `TabName` (`tab_name`), `TabNameLoc
 bindings. The button does **not** resize its cell: the cell is the XML's rectangle, and the label
 inside it is the one that overflows (`overflow="resizefreely"`, `overflow_width`).
 
+Client-only delegates and interfaces reached through shared signatures:
+`MatchesFiltersDelegate` and `SearchFiltersChangedDelegate` are the filter
+callbacks declared on `XUiC_ContainerStandardControls` (the container filter
+bar wires them to `XUiC_ItemStackGrid.MatchesFiltersFunc` and fires them when
+the filter text or category changes); `XuiBindingBoxWriterDelegate` is the
+boxing writer passed to `BindingItemStandard` from `BindingMethodCache` to turn
+a bound value into the reusable boxed object; `IItemStackController` is the
+interface client item-stack action entries (for example
+`ItemActionEntryDrop` and `ItemActionEntryEquip`) cast to before reading or
+writing `ItemStack`.
+
 ## Infrastructure / utility / DTOs (366)
 
 Generic infrastructure, collections, DTOs, and delegates used across the game (client and server sides). Reachable from the dedicated boot graph through shared helpers.

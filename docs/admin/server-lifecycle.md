@@ -837,9 +837,9 @@ in `BhvrAnalytics.dll` (shipped beside `Assembly-CSharp.dll` on a dedicated
 install) with the generated HTTP client in `BhvrAnalyticsMS.dll`. Call sites and
 DTOs live in `Assembly-CSharp`: `Services.Analytics.Events.*` are the payload
 types, `Services.Analytics.EventTypes.VersionDictionary` maps event name to
-payload schema version (14 entries), `Services.Analytics.Helper` supplies
+payload schema version (21 entries), `Services.Analytics.Helper` supplies
 ServerId/SaveId and the edit/playtest gate, and
-`Services.Analytics.TruncateStringSerializerConverter` truncates every string
+`TruncateStringSerializerConverter` (in `Services.Analytics`) truncates every string
 field at **50** characters.
 
 ### 7.1 Transport, outside the game wire
@@ -874,19 +874,98 @@ Every DTO derives from `BaseEventData`, so each payload also carries
 
 | Event (schema version) | DTO | Send site | On dedicated | Notable payload |
 |---|---|---|---|---|
-| `server_start` (3) | `ServerStartEventData` | `GameManager::LogServerStartEventAnalytics` IL=271, called from boot | yes | server id/save, timestamp, `ServerType` (Dedicated/Listen/Offline), sandbox seed, sandbox-settings delta, world name, ~25-pref `GeneralSettings` dict, truncated mod list |
-| `player_join_server` (3, was 2) | `PlayerJoinServerEventData` | `<LogPlayerJoinServerEventAnalyticsCoroutine>d__168`, started from `GameManager::PlayerId` IL=162 (no dedicated gate, so this is the dedicated send site). `LogServerStartEventAnalytics` also starts it, but only inside `if (!IsDedicatedServer)` (IL_037B) | yes, once per player | server/save id, join timestamp, online players, join source, local mods, `HasModifiedXML`, elapsed player time, in-game days, character level, deaths, personal game stage (modified and unmodified), `GameStagesJson`, total mods. The b18 DTO drops `ElapsedWorldSaveTime` |
-| `player_death` (2) | `PlayerDeathEventData` | `EntityPlayer::Kill` IL=414, `LogEvent` at IL_04E9, guarded only by `IsEditingOrPlaytesting` | yes, per player death | position, biome id/name, POI id/name, cause of death + provider id, damage taken, engaged foes, active (debuff) conditions, health/food/water/stamina/temperature, and **the player's inventory**: toolbelt, bag and equipment as item name, quantity, slot, durability, encumbered flag |
-| `quest_added` (3) | `QuestAddedEventData` | `Quest::StartQuest` IL=606, `LogEvent` at IL_071D | yes | quest id/name/group/category/tier/tags, instance id, add source, giver entity id, owner provider id, assignable POI, objective and completed counts |
-| `quest_progression` (4) | `QuestProgressionEventData` | `Quest::refreshQuestCompletion` IL=228, `LogEvent` at IL_0160 | yes | quest identity, progress type, objective type and parameters |
-| `quest_removed` (2) | `QuestRemovedEventData` | `Quest::CloseQuest` IL=522, two sites (IL_0080 and IL_0644) | yes | quest identity, owner provider id, remove reason |
+| `server_start` (4) | `ServerStartEventData` | `GameManager::LogServerStartEventAnalytics` IL=271, called from boot | yes | server id/save, timestamp, `ServerType` (Dedicated/Listen/Offline), sandbox seed, sandbox-settings delta, world name, ~25-pref `GeneralSettings` dict, truncated mod list |
+| `player_join_server` (4, was 3) | `PlayerJoinServerEventData` | `<LogPlayerJoinServerEventAnalyticsCoroutine>d__168`, started from `GameManager::PlayerId` IL=162 (no dedicated gate, so this is the dedicated send site). `LogServerStartEventAnalytics` also starts it, but only inside `if (!IsDedicatedServer)` (IL_037B) | yes, once per player | server/save id, join timestamp, online players, join source, local mods, `HasModifiedXML`, elapsed player time, in-game days, character level, deaths, personal game stage (modified and unmodified), `GameStagesJson`, total mods. The b18 DTO drops `ElapsedWorldSaveTime` |
+| `player_death` (5, was 2) | `PlayerDeathEventData` | `EntityPlayer::Kill` IL=414, `LogEvent` at IL_0552, guarded only by `IsEditingOrPlaytesting` | yes, per player death | position, biome id/name, POI id/name, cause of death + provider id, damage taken, engaged foes, active (debuff) conditions, health/food/water/stamina/temperature, and **the player's inventory**: toolbelt, bag and equipment as item name, quantity, slot, durability, encumbered flag. `EntityPlayer::Kill` builds the nested payload records listed in 7.2b |
+| `quest_added` (4) | `QuestAddedEventData` | `Quest::StartQuest` IL=606, `LogEvent` at IL_071D | yes | quest id/name/group/category/tier/tags, instance id, add source, giver entity id, owner provider id, assignable POI, objective and completed counts; nested `OfferedQuest` carries `quest_id`, `quest_tier` and `distance` |
+| `quest_progression` (5) | `QuestProgressionEventData` | `Quest::refreshQuestCompletion` IL=228, `LogEvent` at IL_0160 | yes | quest identity, progress type, objective type and parameters |
+| `quest_removed` (3) | `QuestRemovedEventData` | `Quest::CloseQuest` IL=522, two sites (IL_0080 and IL_0644) | yes | quest identity, owner provider id, remove reason |
 | `equipment_usage` (0) | `EquipmentUsageEventData` | `Equipment::LogEquipmentUsageEvent` IL=317, `LogEvent` at IL_0342 | **no** | returns immediately unless `m_entity is EntityPlayerLocal`, and a dedicated server has no local player |
-| `heartbeat` (5) | `HeartbeatEventData` | `ConnectionManager::Update` IL=263 | **no** | `IsDedicatedServer` early-out, see 7.4 |
+| `heartbeat` (6) | `HeartbeatEventData` | `ConnectionManager::Update` IL=263 | **no** | `IsDedicatedServer` early-out, see 7.4 |
 
 `login`, `hardware_info`, `challenge_claimed`, `challenge_completed`,
 `cosmetic_usage` and `dlc_ownership` exist in the same table; their b18 send sites
 were not re-walked here (b10 evidence put them on the login coroutine and client
 UI paths).
+
+#### 7.2b V3.5.0 payload DTOs and GameLog records
+
+The V3.5.0 `VersionDictionary` adds the progression, state, reward and toolbelt
+events below (`player_skill_points` 1, `player_crafting_skill_progression` 1,
+`player_perk_progression` 3, `quest_reward` 0, `toolbelt_usage` 2,
+`player_state` 0, `camera_toggle` 0). Their constructors and send sites are in
+`Assembly-CSharp`; `Events` payloads derive from
+`Services.Analytics.Events.BaseEventData` (carries `ProviderUserId`,
+`EasyAntiCheatEnabled`, `Platform`, `Provider`, `SessionBuild`, `GameVersion`,
+`SteamBranchName`), while GameLog records derive from
+`Services.Analytics.GameLog.BaseEventData` (carries `SessionID`, `BuildVersion`,
+`Platform`).
+
+| DTO | Event type | Field payload | Constructed in | Dedicated send |
+|---|---|---|---|---|
+| `PlayerSkillPointEventData` | `player_skill_points` | `ServerId`, `SaveId`, `TransactionTimestamp`, `ElapsedTime`, `PlayerLevel`, `InGameDays`, `TransactionType`, `Amount`, `BalanceBefore`, `BalanceAfter`, `TotalSpent`, `SPSource`, `SPTarget`, `SPTargetDetail`, `SPTargerLevel` | `Progression::AddLevelExp` IL_01A3 (logged IL_027F), `Progression::SpendSkillPoints` IL_0049 (logged IL_011D), `Progression::ResetProgression` IL_0253 (logged IL_0342), `ActionAddSkillPoints::OnClientPerform` IL_0049, `XUiC_SkillAttributeLevel::btnBuy_OnPress` IL_0147, `XUiC_SkillPerkLevel::btnBuy_OnPress` IL_0173 | no: every site is `EntityPlayerLocal`-guarded, a client UI handler, or `OnClientPerform` |
+| `PlayerPerkProgressionEventData` | `player_perk_progression` | `ServerId`, `SaveId`, `ProgressionEventTS`, `ElapsedTime`, `PlayerLevel`, `InGameDays`, `PerkSection`, `PerkSubSection`, `PerkParent`, `PerkName`, `ChangeType`, `ChangeSource`; nested enum `changeTypes` (`Learn`, `Unlearn`) | `Progression::ResetProgression` IL_00F5 (logged IL_01D6), `MinEventActionSetProgressionLevel::Execute` IL_0169 (logged IL_023F), `XUiC_SkillPerkLevel::btnBuy_OnPress` IL_02CA | no: `ResetProgression` reads the parent cast to `EntityPlayerLocal`, `SetProgressionLevel` reads the target cast to `EntityPlayerLocal`, the rest is client UI |
+| `PlayerCraftingSkillEventData` | `player_crafting_skill_progression` | `ServerId`, `SaveId`, `TransactionTimestamp`, `ElapsedTime`, `PlayerLevel`, `InGameDays`, `CraftingSkill`, `SourceType`, `SkillLevelBefore`, `SkillLevelAfter` | `MinEventActionAddProgressionLevel::Execute` IL_0142 (logged IL_01EE) | no: the block requires a target cast to `EntityPlayerLocal` |
+| `PlayerStateEventData` | `player_state` | `ServerId`, `SaveId`, `StateTimestamp`, `ElapsedTime`, `TriggerReason`, `TriggerSource`, `ConditionsAdded`, `ConditionsRemoved`, `ActiveConditions`; nested `ActiveConditionData` (`ConditionName`) and enum `triggerReasons` (`ServerStartState`, `ConditionAquired`, `ConditionRemoved`, `ConditionReset`, `PlayerDeath`) | `PlayerEntityStats::EntityBuffAdded` IL_00E0 and `EntityBuffRemoved` IL_00EA, `MinEventActionAddBuff::Execute` IL_029E | no: the sites are `EntityPlayerLocal`-guarded and each method drops the built object without calling `LogEvent` |
+| `QuestRewardEventData` | `quest_reward` | `ServerId`, `SaveId`, `QuestRewardTimestamp`, `QuestInstanceId`, `QuestId`, `QuestName`, `QuestGroup`, `QuestCategory`, `QuestTier`, `Items`, `AvailableRewards`, `CountChoices`, `RewardsChosen`; nested `RewardData` (`reward_type`, `reward_id`, `reward_count`) | `XUiC_QuestTurnInRewardsWindow::BtnAccept_OnPress` IL_00F4 (logged IL_02BF); `BaseRewardToRewardData` maps `BaseReward` subclasses to `XP`/`Item` reward rows | no: client turn-in window |
+| `ToolBeltUsageEventData` | `toolbelt_usage` | `ServerId`, `SaveId`, `ToolbeltChangeTimestamp`, `PlayerLevel`, `PersonalGameStage`, `ToolbeltSlot`, `ItemName`, `StatsEnhanced`, `PassiveEffects`, `Quality`, `ModSlots`, `Tags`, `CurrentDegradation`, `ItemType`, `StackSize`, `PreviousItemName`, `Groups`, `Properties`, `ChangeType`; nested `StatsData` (`StatName`), `ModificationData` (`Name`, `Quality`), enum `ChangeTypes` (`RemovedCrafting`, `AddedCrafting`, `RemovedConsumedStack`, `RemovedDropped`, `AddedInventory`, `RemovedInventory`, `ChangedMod`, `TwitchAction`, `RemovedScrap`, `AddedLoot`, `RemovedWear`, `ChangeDye`) | `Inventory::LogToolBeltUsageEvent` IL_039A (logged IL_0634) | no: the method returns unless the inventory entity is `EntityPlayerLocal` |
+| `HeartbeatEventData` nested `ContextDataType` | `heartbeat` | `InEditingMode`, `IsPlayTesting`, `InWorld`, `IsPaused`, `InMenu`, `MenuType` | `ConnectionManager::Update` heartbeat block IL_027F | no: the block is skipped by the `IsDedicatedServer` early-out (7.4) |
+
+`EquipmentUsageEventData/ModificationData` (`Name`, `Quality`) is built in
+`Equipment::LogEquipmentUsageEvent` IL_007B (logged IL_035D); that method also
+returns unless `m_entity` is `EntityPlayerLocal`, so the nested record is
+client-only too.
+
+The nested payload records on `PlayerDeathEventData` are the server-emitted
+exception: `EntityPlayer::Kill` builds them at IL_0153 through IL_0552 and logs
+the event at IL_0552 on dedicated. They are boxed as the parent's `Object` fields.
+`PlayerDeathEventData/PlayerStateData` carries `MaxStamina`, `CurrentStamina`,
+`MaxHealth`, `CurrentHealth`, `MaxWater`, `CurrentWater`, `MaxFood`,
+`CurrentFood`, `Temperature`. `PlayerDeathEventData/EngagedEnemyData` carries
+`EntityId` and `Count`. `PlayerDeathEventData/ActiveConditionData` carries
+`ConditionName`; it is a different nested type from
+`PlayerStateEventData/ActiveConditionData`, which has the same field.
+`PlayerDeathEventData/InventoryItemData` carries `Slot`, `IsEncumberedSlot`,
+`ObjectName`, `Quantity`, `Durability`, and
+`PlayerInventoryData` carries the `Inventory`, `Toolbelt` and `Gear` arrays of
+those records. The other nested record types are `PlayerStateData`,
+`EngagedEnemyData` and `InventoryItemData` on `PlayerDeathEventData`.
+
+**GameLog records (`LogGameLogEvent`).** `Services.Analytics.GameLog.Utils`
+registers `LogOnLogCallbacksGameLog` unconditionally from
+`GameEntrypoint::FirstFrameInit` IL_00C9 and enables the SDK game-log flag. The
+callback emits `LoggerEventData` (event type `Logger.` + `LogType`; fields
+`Message`, `Trace`, `LogType`, `Data` with `ErrorCode` and `Context`) only for
+Unity `LogType` 4 (Exception) and only outside the editor (IL_0020). The same DTO
+is emitted directly by `GameEntrypoint::LogHealthCheck` IL_003D, which
+`PerformKrakenHealthCheck` reaches from `EntrypointCoroutineInternal` IL_00F0 at
+boot; a dedicated host therefore emits one health-check logger record
+(`LogType` 3 on failure, 2 on success; error code 700100 on failure or missing
+service) plus one per exception log.
+
+`PlatformLoginsEventData` (event type `PlatformLoginsEvent`) holds four
+`PlatformLoginResult` records (`NativePlatformLoginResult`,
+`MultiPlatformLoginResult`, `CrossPlatformLoginResult`,
+`BackendPlatformLoginResult`); `CreatePlatformLoginResult` fills `PlatformId` and
+`LoginStatus`, and `PlatformLoginResult.IsLoggedIn` is `LoginStatus == 0`.
+`Platform.Kraken.User::OnKrakenLoginComplete` IL_0042 constructs and logs it at
+IL_0049. `KrakenAuthEventData` (event type `KrakenAuth`; fields `Provider`,
+`BasePath`, `Message`, `ErrorCode`, with `Provider` filled from
+`NativePlatform.PlatformIdentifier`) is built by
+`Platform.Kraken.User::SendKrakenAuthGameLog` IL_000A and logged at IL_0035 on
+login failure. `Platform.Kraken.Factory.CreateInstances` skips dedicated
+([twitch-integration.md](../social/twitch-integration.md) §3), so both are
+client-only.
+
+`DuplicateServerSessionEventData` (event type `Sessions.Duplicate`; fields
+`ServerJoined`, `SessionCount`, `HasEosClientId`, `DedicatedServer`,
+`ServerAddress`, `ServerPort`, `ServerSessionId`, `UniqueId`, `ServerName`) is
+built in `Platform.EOS.SessionsClient::searchFinishedCallback` IL_03B6 (logged
+IL_03BB) and `XUiC_ServerBrowser::BtnConnect_OnPressed` IL_00C5 (logged IL_00CA).
+`GenderType` (`Male`, `Female`) is the enum nested in `Services.Analytics.Helper`,
+and `EntitlementData` (`Name`, `ID`, `AcquiredDate`) is the `DlcOwnershipEventData`
+record. `changeTypes`, `ChangeTypes` and `triggerReasons` are the nested enums
+listed above.
 
 ### 7.3 Server-start payload detail
 

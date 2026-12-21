@@ -113,6 +113,9 @@ validates every purchase; the client only requests it.
 
 `ResetProgression(resetSkills, resetBooks, resetCrafting)` is the respec path
 (e.g. from a consumable), clearing the chosen categories and refunding points.
+The nested enum `SkillTransactionType` lists the three point transactions
+(`Earn`, `Spend`, `Refund`); it has no IL reference beyond its own definition
+in V3.5.0.
 
 ---
 

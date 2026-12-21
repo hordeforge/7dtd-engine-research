@@ -123,10 +123,11 @@ generation, and the server slice of Twitch. See the ledger table above.
 **Caveat (not "every method"), with the honest numbers.** The reachability pass
 reaches ~47k methods / 3,748 game types in the RE surface, far more than any per-method narration could
 cover. As of the current [coverage report](../inventories/coverage-report.md):
-**3,703 of the 3,748 reached types (98.8%) are narrated** in a narrative doc,
-**2 are catalogued only, 8 are classified out of scope, and 35 are unaccounted**.
+**3,741 of the 3,748 reached types (99.8%) are narrated** in a narrative doc,
+**0 are catalogued only, 7 are classified out of scope, and 0 are unaccounted**.
 (A larger whole-assembly base of 7,585 types incl. nested/third-party is
-partitioned separately.) Server-side support and
+partitioned separately: 6042/6042 accounted game types, 0 unreached game types
+without a doc mention.) Server-side support and
 utility code that the reachable set includes but no narrative singles out
 (e.g. `Configuration.*` parsing, `StringParsers`, `TEFeatureAbs` helpers) is
 captured at the framework level, not with a dedicated section each.

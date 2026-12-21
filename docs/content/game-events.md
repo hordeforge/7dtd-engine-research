@@ -341,6 +341,11 @@ not read them all; the bases carry the behavior:
 | `ActionBaseTeleport` | Position resolution + teleport | `ActionTeleport`, `ActionTeleportNearby`, `ActionRandomTeleport`, `ActionTeleportToSpecial` |
 | `BaseWait` | Condition-holding wait (§5) | `WaitUntil`, `WaitWhile`, plus `ActionWaitForDead` |
 
+`ActionBlockDoorState` (the `ActionBaseBlockAction` leaf for
+`setOpen`) parses its `setOpen` property into the nested enum `OpenDoorStates`
+(`Open`, `Close`, `Toggle`) through `DynamicProperties::ParseEnum`, alongside
+`setLocked`, `traderOnly`, `animate` and `handleLock`.
+
 Remaining families: progression rewards (`ActionAddXP`, `ActionAddSkillPoints`,
 `ActionAddPlayerLevel`, `ActionAddQuest`, `ActionCompleteChallenge`), world
 resets (`ActionPOIReset`, `ActionResetRegions`, `ActionResetSleepers`,

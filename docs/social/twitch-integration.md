@@ -260,6 +260,26 @@ client-side entitlement/cosmetic id, not a server config or data grant. What
 the server does not see: the account link, the grant list, or any new
 entitlement state.
 
+**Kraken account identity and login tickets (client-only).**
+`Platform.Kraken.UserIdentifierKraken` extends `PlatformUserIdentifierAbs`:
+`PlatformIdentifier` returns 8 (`EPlatformIdentifier.Kraken`),
+`PlatformIdentifierString` is `PlatformManager.PlatformStringFromEnum(8)`,
+`ReadablePlatformUserIdentifier` is the Kraken id, and `CombinedString` is the
+platform token plus `_` plus the Kraken id. `DecodeTicket` throws
+`NotImplementedException`, and `Equals` compares the readable id of another
+`UserIdentifierKraken`. Login tickets come from
+`Platform.Kraken.LoginTicketProviders`: the `IKrakenLoginTicketProvider`
+interface (with nested `AuthTicketDelegate`) and `SteamLoginTicketProvider`,
+`PsnLoginTicketProvider` and `XblLoginTicketProvider`. `Platform.Kraken.User`'s
+static constructor registers them in a dictionary keyed by
+`EPlatformIdentifier` (Steam, PSN, XBL). `RetrieveAuthTicket` calls
+`PlatformManager.NativePlatform.User.GetLoginTicketForWebApi`, then forwards the
+string ticket: Steam passes service identity `7DTD_KRAKEN`, PSN passes an empty
+identity, and XBL splits the returned `XBL3.0 x=...;...` string on `;` and puts
+the hash part in a `LoginData` dictionary under `User_Hash`. Because the Kraken
+user exists only on the client, these providers do not run on a dedicated
+server.
+
 ---
 
 ## 4. Dedicated relevance and residuals

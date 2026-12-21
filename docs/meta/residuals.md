@@ -87,13 +87,15 @@ For **dedicated managed** surfaces under the coverage bar (families 1-11 in
 | Tier | Count |
 |---|---:|
 | Reached game types | 3748 |
-| Narrated | 3703 (98.8%) |
-| Catalogued only | 2 |
-| Classified OOS | 8 |
-| **Unaccounted** | **35** |
+| Narrated | 3741 (99.8%) |
+| Catalogued only | 0 |
+| Classified OOS | 7 |
+| **Unaccounted** | **0** |
 
-Source: the committed V3.5.0 report, generated from the V3.5.0 assembly. The 35
-unaccounted types are the report's gap list.
+Source: the committed V3.5.0 report, generated from the V3.5.0 assembly. Both
+the reached unaccounted tier and the whole-assembly unreached gap list are empty
+(0 and 0); the 7 remaining non-narrated reached types are the classified
+out-of-scope tier.
 
 The dynamic-mesh server-call-site closure ([dynamic-mesh.md](../world/dynamic-mesh.md))
 and the drone-recovery path ([vehicles-drones-turrets.md](../gameplay/vehicles-drones-turrets.md),
@@ -160,12 +162,20 @@ These are **not** stock RE open items. They live in sibling TODO lists. Pointed 
 | `7dtd-server-apm` | Absolute forensic budgets under spawn (expected fail); disk ops | `7dtd-server-apm/TODO.md` |
 
 Managed RE stop condition: every reached game type narrated, catalogued or
-classified. The committed V3.5.0 report shows 35 unaccounted, so the condition
-is not met on that report; regenerate after the doc passes land (section 3). The
-non-IL table in section 1 is unchanged by that count.
+classified. The committed V3.5.0 report shows 0 unaccounted, 0 catalogued only,
+3741 narrated and 7 classified OOS, so the condition is met on that report. The
+whole-assembly view also has 0 unreached game types with no mention anywhere.
+The non-IL table in section 1 is unchanged by that count.
 
 ## Changelog
 
+- **2026-12-21:** Narrated the remaining 35 unaccounted reached game types and
+  the 2 catalogued-only reached types, and mentioned the 26 unreached game types
+  from the whole-assembly gap. `DlcOwnershipEventData` moved from classified to
+  narrated while adding the analytics payload records. New V3.5.0 report:
+  3748 reached game types, 3741 narrated (99.8%), 0 catalogued only, 7
+  classified, 0 unaccounted; whole-assembly 6042/6042 types and 2294/2294
+  unreached game types mentioned.
 - **2026-12-21:** V3.5.0 report numbers replace the 2026-11-05 V3.4.0 row:
   3748 reached game types, 3703 narrated (98.8%), 2 catalogued only, 8
   classified, 35 unaccounted. NetPackage row: 194 top-level types plus

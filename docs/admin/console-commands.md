@@ -283,6 +283,11 @@ mod. Mods can register additional commands at runtime above this baseline. The c
 enumerates every leaf ([../inventories/console-command-list.md](../inventories/console-command-list.md));
 this doc owns the framework, not each leaf command's full prose.
 
+`ConsoleCmdLogEnvironment` is the `logenv` command: it is allowed in the main
+menu (`get_AllowedInMainMenu` returns true) and `Execute` walks
+`Environment.GetEnvironmentVariables()`, logging every non-empty entry as
+`Environment variable '<key>' = '<value>'` through `Log::Out`.
+
 ---
 
 ## 6. Dedicated relevance and residuals

@@ -1190,7 +1190,8 @@ the editor, and any other command delegates to the owning feature's
 
 **TEFeatureDoor honk-open (reworked in V3.5.0 b16):** the door TE carries
 `PropHonkOpenType`/`PropHonkOpenDistance` properties parsed into
-`HonkOpenType` (enum: `None, Trader, TraderOuter, LandClaim, Both, All`) and
+the nested enum `HonkOpenTypes` (values: `None, Trader, TraderOuter, LandClaim, Both, All`)
+into `HonkOpenType` and
 `HonkOpenDistance` (`Single`).
 `SetBlockEntityData` (IL=100; was 104 on V3.4.0 b10) first calls
 `RemoveHonkController()` (`il/full-v3.5.0/_global/TEFeatureDoor.il.txt:424-434`),

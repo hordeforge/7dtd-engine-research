@@ -632,6 +632,19 @@ Material handling per SMR:
    every material with a `_ClipFPV` float gets it set to `1`, its submesh index is
    collected, and `RemoveFPViewObstructingGearPolygons(smr, indices)` (IL=226) runs.
 
+The skin-tone lookup is `SkinToneTable`, a Unity `ScriptableObject` loaded from
+`@:Entities/Player/Common/SkinToneTable.asset` by both
+`CharacterConstructUtils::Stitch` (IL=159) and `SDCSUtils::Stitch` (IL=223). It
+holds `TintPropertyId` (`Shader.PropertyToID("_Tint")`), the `tintableShaders`
+shader-name list, and `male` / `female` lists of nested `RaceSkinTones` records
+(`Race` plus a `Variants` list of `Color`). `TryGetTone(Archetype, out Color)`
+builds the key `{Male|Female}/{race}/{variant}` from the archetype and looks it
+up in a case-insensitive dictionary; `IsTintable(Material)` checks the material's
+shader name against `tintableShaders`. This is a render-only asset refreshed per
+spawn: the dedicated server runs the same `Stitch` call once through `EModelSDCS`
+and then discards the renderers with `ServerHelper.SetupForServer`; skin tone
+does not affect server gameplay.
+
 `RemoveFPViewObstructingGearPolygons` instantiates a private copy of the shared
 mesh and, per listed submesh, rebuilds the triangle list keeping only triangles
 where **at least one** of the three vertices has vertex-colour `r != 0`. So the

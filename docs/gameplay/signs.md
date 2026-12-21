@@ -478,6 +478,19 @@ keeps them per player and flushes them into the save directory:
 | `<saveGameDir>/deletedSigns.dat` (+ `.bak`) | `DeletedSignStore`: the deleted-sign id set, container version 1 |
 | `SignDataManager.sessionDeletedSignIds` | ids deleted during this session, in-memory only |
 
+`PlayerSignLibraryState` is the nested per-library state record behind that
+`playerSignStates` map. It holds `blobsByGuid : Dictionary<Guid, byte[]>`,
+`dirty`, `lastWriteTime` (unscaled time of the last write), `writeTask`
+(`TaskInfo`) and `writesBlocked`. A write is the nested
+`PlayerSignWriteRequest` record (`libraryId : string`, `image :
+PooledExpandableMemoryStream`): `SignDataManager.BeginPlayerSignWrite` clears
+`dirty`, stamps `lastWriteTime`, builds the store image from `blobsByGuid` with
+`PlayerSignStore.BuildImage`, fills the request and either calls
+`WritePlayerSignImage` inline or schedules it on `ThreadManager` through
+`PlayerSignWriteTask`; `WritePlayerSignImage` calls
+`PlayerSignStore.Write(libraryId, image)`, logs
+`Failed to write sign store for '{0}'` on failure and returns the pooled stream.
+
 Both files use the same container (`SignStoreIO`, header size 32):
 
 ```text
@@ -875,6 +888,16 @@ from Unity render/UI code; a headless server never executes them):
   editor, layer-settings and sharing-prompt controllers that decide what a
   player may see and copy (§5), and `SignTextureExporter` plus the debug console
   commands `signeditordebug`/`sed` and `signtexman`/`stm`.
+- `XUiC_SignEditorWindow` is the drawing editor window (77 reached methods): it
+  opens on a `SignData` or a `TEFeatureCanvas`, edits the layer tree, aspect,
+  warps, colors and history, and commits through
+  `SignDataManager.AddSignToLibrary` / `MarkSignDirty` / `TryDeleteSign`. Its
+  static `ShowDebugPanel` flag is toggled by the console command
+  `ConsoleCmdSignEditorDebug` (aliases `signeditordebug` and `sed`, client-only
+  because `get_IsExecuteOnClient` returns true, default permission level 1000).
+  Both types are coverage-census entries pulled in by devirtualized `callvirt`
+  over `XUiController` / `ConsoleCmdAbstract`; a dedicated server has no window
+  to open.
 
 Bake leaves: `SignBakeRequest` (ValueType: `{GroupIndex, Tier,
 GroupMinDistanceSquared}`; `CompareTo` sorts Tier ascending then group distance

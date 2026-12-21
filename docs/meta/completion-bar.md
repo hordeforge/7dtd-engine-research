@@ -20,10 +20,10 @@ drive unaccounted → 0 after each game patch or doc edit.
 **"100% of dedicated managed behaviour"** in this project means **A + B**.  
 It does **not** mean C (infinite), and does **not** mean D (impossible from IL alone).
 
-Narrating **100% of the 3692 game-type surface** (of 7451 all types incl. nested
-= ~49.6%) is the achieved, healthy end state: the larger base over-includes
-client UI and under-includes reflection; the remaining types are correctly
-**catalogued** or **classified OOS**, not unaccounted (unaccounted = 0).
+Narrating the **3748 game-type surface** (of 7585 all types incl. nested =
+~49.4%) is the achieved, healthy end state: the larger base over-includes
+client UI and under-includes reflection; the remaining reached types are
+correctly **classified OOS**, not unaccounted (unaccounted = 0).
 
 ---
 
@@ -48,22 +48,24 @@ For each unaccounted type:
 
 ---
 
-## 3. Current pin status (V3.2.0 b10, regenerate to refresh)
+## 3. Current pin status (V3.5.0 b16)
 
 | Check | How | Result |
 |---|---|---|
-| stock_facts vs live ASM | `make stock-check` | exit 0 (V 3.2.0 b10) |
-| Unaccounted reached types | `Coverage.exe` | **100%** accounted (3692 game types; narrated 3688 / catalogued 0 / classified 4) |
+| stock_facts vs live ASM | `make stock-check` | exit 0 (V 3.5.0 b16) |
+| Unaccounted reached types | `Coverage.exe` | **100%** accounted (3748 game types; narrated 3741 / catalogued 0 / classified 7 / unaccounted 0); whole-assembly unreached gap 0 |
 | Families 1-11 | coverage.md Status column | Closed |
 | Non-IL residuals | residuals.md §1 | Honest permanent list only |
-| Tier A+B | this doc | **Met** for V3.2.0 b10 managed dedi bar |
+| Tier A+B | this doc | **Met** for V3.5.0 b16 managed dedi bar |
 
 Optional depth (C) still open by design: rare NetPackage per-flag framing,
 full console-command prose beyond the catalog, TE subclass tick minutiae.
 
-**Last cleanup that hit unaccounted=0:** `HeartbeatEventData` / `Helper` /
-`TruncateStringSerializerConverter` classified OOS (client analytics; dedicated
-skips heartbeat); `ConsoleCmdLogEnvironment` (`logenv`) added to console catalog.
+**Last cleanup that hit unaccounted=0:** V3.5.0 b16 narration of the analytics
+payload and GameLog DTOs, Kraken identity/ticket providers, EOS server-list
+grouping helpers, sign editor/client command, `SkinToneTable`,
+`ItemValueExtensions`, `EnumBoxCache`, `AssetHandle`/`IAssetManager`,
+`MinEventActionDamage` and the remaining whole-assembly gap types.
 
 ### Tier-C depth progress (ongoing, never complete)
 

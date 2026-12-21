@@ -528,6 +528,16 @@ The remaining `MinEventAction*` and `Requirement*` leaves are catalogued in
 [../inventories/minevent-actions.md](../inventories/minevent-actions.md); this index names
 them for the coverage census with their base and key methods.
 
+`MinEventActionDamage` is the damage leaf: `ParseXmlAttribute` reads the `amount`
+attribute as a signed integer, or an `@cvar` name into `_refCvarName` with
+`_cvarRef = true`. `Execute` resolves the amount from the target's
+`Buffs.GetCustomVar(_refCvarName)` when `_cvarRef` is set, otherwise uses
+`_damageStrength`, then for every target constructs a `DamageSource` from the
+current event's `Buff.BuffClass.DamageSource` and `DamageType` with that
+`BuffClass` attached, and calls
+`Entity.DamageEntity(source, amount, false, 1f)`. It runs wherever the
+MinEvent controller fires, including dedicated server buffs and entity effects.
+
 | Leaf | base | key methods |
 |---|---|---|
 | `MinEventActionAddChatMessage` | MinEventActionTargetedBase | ParseXmlAttribute, Execute, CanExecute |
@@ -547,6 +557,7 @@ them for the coverage census with their base and key methods.
 | `MinEventActionAttachPrefabToHeldItem` | MinEventActionBase | Execute, ParseXmlAttribute, CanExecute |
 | `MinEventActionAwardQuestStat` | MinEventActionTargetedBase | ParseXmlAttribute, Execute, CanExecute |
 | `MinEventActionCVarLogValue` | MinEventActionTargetedBase | Execute, ParseXmlAttribute |
+| `MinEventActionDamage` | MinEventActionTargetedBase | Execute, ParseXmlAttribute |
 | `MinEventActionFadeOutSound` | MinEventActionSoundBase | Execute |
 | `MinEventActionGetBuffDuration` | MinEventActionTargetedBase | Execute, CanExecute, ParseXmlAttribute |
 | `MinEventActionLogItemData` | MinEventActionBase | Execute |

@@ -736,7 +736,8 @@ once when the batch ends.
 per-chunk `StateHistory<ChunkState>` plus three static timestamp/history
 dictionaries are gone, along with the timestamp accessors
 `SecondsSinceChunkStartedRegeneration` / `SecondsSinceChunkEndedRegeneration`.
-The replacement is the enum `ChunkCluster.ChunkRegenerationState` (Start 0,
+The replacement is the nested enum `ChunkRegenerationState` (declared on
+`ChunkCluster`; Start 0,
 FindingMeshLayer 1, GeneratingMeshLayer 2, AddingMeshLayer 3, Complete 4) and
 one per-cluster state cell plus timestamp protected by the per-instance monitor
 `regenerationThreadDiagnosticLock` (`il/full-v3.5.0/_global/ChunkCluster.il.txt:3`;

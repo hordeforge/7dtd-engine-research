@@ -550,6 +550,15 @@ handle, falling back to `@:Other/Items/Crafting/leather.fbx`. It is reached from
 `ItemClass.renderGameObject` through `DataLoader.LoadAsset` and never released it;
 b18 replaces that pinned cache with an acquire/instantiate/release cycle.
 
+`IAssetManager` is the interface, `AssetManager` its base implementation, and
+`AssetHandle`<T> the handle returned by `AcquireAsset<T>`: it holds `Uri`, the
+owning `manager` and a `LoadManager/AssetRequestTask<T>` `loadHandle`, exposes
+`Asset` (null/default when the task is gone), `IsValid`, `IsComplete`,
+`WaitForComplete`, `CreateInstance` (calls `UnityEngine.Object.Instantiate` then
+`AssetManager.TrackInstance`) and `Release` (logs
+`Failed to release asset {0}`, releases through the manager and clears
+`loadHandle`).
+
 **Dedicated classification:** the per-frame driver is real dedicated work
 (`gmUpdate` is unconditional), but the tracked-asset list is empty unless an item
 mesh is acquired, so the loop is O(0) on a server that renders nothing. Two of the
@@ -785,11 +794,22 @@ Small dedicated-relevant types that extend an already-owned subsystem:
   `_get_Keys/_get_Values` iterators reference it); `CollectionDebugWrapper<T>`
   (5) with its `ListDebugWrapper` / `DictionaryDebugWrapper` subclasses;
   `ParsingConverters` (7, color/action/string-list parsers) with its
-  `ParsingMethodCache` singleton; `SimplexNoise` (6) and the vendored
+  `ParsingMethodCache` singleton; `EnumBoxCache` (a per-enum static
+  `Dictionary<TEnum, object>` whose `Instance.GetBoxed` memoises boxed enum
+  values for the generated binding and parsing delegates in
+  `BindingMethodCache` / `ParsingMethodCache`); `BindingExpressionCache` (a
+  static `Dictionary<string, NCalc.Domain.LogicalExpression>` with
+  `GetExpression` / `compile`, no in-assembly caller); `SimplexNoise` (6) and the vendored
   `OpenSimplex2` / `OpenSimplex2S` noise stack (33 methods, with the
   field-only `LatticeVertex4D` helper); `IEnumerableExtensions` (3,
   `IsEmpty` / `Join`); `BinaryReaderExtensions` (1, `TryReadAllBytes`);
   `IdPalette` (3, a palette MonoBehaviour with `OnEnable`/`ResetStatic`).
+  Editor metadata and comparers with no runtime call site: `HideIfAttribute`
+  and `ShowIfAttribute` (Unity `PropertyAttribute` subclasses with
+  `ConditionField` / `CompareValue`), `InspectorReadOnlyAttribute` (an empty
+  `PropertyAttribute`), and `GameServerInfo`'s nested
+  `IpPortEqualityComparer` (an `IEqualityComparer<GameServerInfo>` over IP and
+  port with only its own static `Instance`).
   None are constructed or
   called by live server (or client) code; do not model them as part of any
   wire/file contract. (`UtilList<T>` is not dead but is reachable only from
