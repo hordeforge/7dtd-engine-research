@@ -82,9 +82,13 @@ def rebinds_args(tree: ast.AST) -> bool:
             )
             if named and not _from_parse_args(node.value):
                 return True
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            if node.target.id == "args" and not _from_parse_args(node.value):
-                return True
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "args"
+            and not _from_parse_args(node.value)
+        ):
+            return True
     return False
 
 

@@ -167,10 +167,11 @@ worldgen-progress:
 # Static analysis gate: same commands in CI (ci.yml lint job). ruff reads
 # ruff.toml and ty reads ty.toml at the repo root; format --check keeps the
 # tree formatter-clean; shellcheck runs at its strictest severity. The ruff and
-# ty binaries must match the CI pins (single source of truth:
-# .github/workflows/ci.yml), because their rules drift between releases.
+# yamllint binaries must match the CI pins (single source of truth:
+# .github/workflows/ci.yml), because their rules drift between releases. ty
+# runs through `uv check`, which downloads the ty version pinned in its line below.
 lint:
-	@for tool in ruff ty yamllint; do \
+	@for tool in ruff yamllint; do \
 	  expected=$$(sed -n "s/^ *uv tool install $$tool==\([0-9][0-9.]*\)/\1/p" "$(ROOT)/.github/workflows/ci.yml" | head -1); \
 	  if [ -z "$$expected" ]; then \
 	    echo "lint: cannot read the $$tool pin from .github/workflows/ci.yml" >&2; exit 2; \
@@ -183,12 +184,15 @@ lint:
 	    echo "lint: local $$tool $$actual != CI pin $$tool==$$expected; align both together (.github/workflows/ci.yml)" >&2; exit 2; \
 	  fi; \
 	done; \
+	command -v uv >/dev/null 2>&1 || { \
+	  echo "lint: uv not on PATH; it runs the type check: https://docs.astral.sh/uv/" >&2; exit 2; \
+	}; \
 	command -v shellcheck >/dev/null 2>&1 || { \
 	  echo "lint: shellcheck not on PATH; CI pins $(shell sed -n 's/^ *sc_ver=\([0-9][0-9.]*\)/\1/p' "$(ROOT)/.github/workflows/ci.yml" | head -1) (.github/workflows/ci.yml); any recent distro package is fine locally, e.g.: sudo apt install shellcheck" >&2; exit 2; \
 	}
 	ruff check .
 	ruff format --check .
-	git ls-files -z '*.py' | xargs -0 ty check
+	uv check --preview-features check-command --locked --ty-version 1.5.0
 	# -x: bounded-run.sh is sourced by the entry points, and shellcheck only
 	# follows a source directive when told to resolve it.
 	for f in $$(git ls-files '*.sh'); do shellcheck -x --severity=style "$$f"; done
