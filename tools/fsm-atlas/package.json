@@ -9,6 +9,7 @@
     "check": "bun run src/cli.ts check",
     "test": "bun test",
     "typecheck": "bun check --no-script",
+    "lint": "bun lint --no-script --deny-warnings src test",
     "fmt": "bun fmt --no-script src test",
     "fmt:check": "bun fmt --no-script --check src test"
   },

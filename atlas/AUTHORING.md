@@ -95,6 +95,8 @@ bun run validate <slice> # check one slice's machine files
 bun run check            # validate machines, sources, hierarchy and coverage
 bun run build            # regenerate atlas/ and the site in tools/fsm-atlas/dist
 bun run typecheck
+bun run lint
+bun run fmt:check
 bun test
 ```
 
