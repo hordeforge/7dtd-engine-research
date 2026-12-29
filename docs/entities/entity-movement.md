@@ -1,12 +1,12 @@
 # Entity movement: MoveHelper chain and physics surface
 
-**Owns:** the walker move chain and physics surface: `MoveHelper` -> `Entity::Move` -> CharacterController collision, gravity, friction.  
+**Owns:** walker steering, animation displacement, motor collision, gravity and friction.
+
 **Hub:** [`INDEX.md`](../INDEX.md).
 
-Stock entity movement for walkers (zombies, animals, traders): the AI
-`MoveHelper` -> `Entity::Move` -> CharacterController chain the dedicated
-server runs each tick, and the physics surface a clone must reproduce for the
-client-visible result (positions, falls, wall collisions). It also owns the
+For grounded walkers, `MoveHelper` supplies an animation command or a physics
+input. The character controller moves the entity using a displacement.
+This document also describes the
 one-time **setup** that builds that CharacterController: `Entity.InitPostCommon`
 -> `AddCharacterController()` constructs the grounding capsule from the model
 and drives it through a `KinematicCharacterMotor` (the Kinematic Character
@@ -150,20 +150,176 @@ or climb an entity, so capsule dimensions and motor configuration remain a
 separate concern from animation pose. The engine reads the capsule off an
 **active** `Physics` node and the motor binds that same capsule in its Awake.
 
-## Call chain (per tick, `OnUpdateLive`)
+## Grounded zombie speed and displacement
 
-```
-OnUpdateLive
- └─ MoveHelper.UpdateMoveHelper()          IL=1236  (behavior: stuck/jump/dig/swim)
-     └─ SetMoveForwardWithModifiers()      AI move input (per-class speeds, scaling)
-EntityAlive.MoveEntityHeaded(dir, abs)     IL=229   (motion integration + gates)
-EntityAlive.MoveEntityHeadedFlying(dir, abs) IL=53  (extracted in V3.4.0, used by drones)
- ├─ Entity.Move(dir, abs, velocity, max)   IL=138   (direction -> motion)
- └─ EntityAlive.DefaultMoveEntity()        IL=290   (friction, ground material)
-Entity.ccMove(vel)                         (motion * dt -> hitMove)
- └─ CharacterControllerAbstract.Move(hitMove)       (Unity CC collide-and-slide,
-                                                      stepOffset, gravity, onGround)
-```
+**Verified** in the [V3.5.0 b16 client](../meta/coverage.md) (Steam build
+`27246757`) using `DumpMethod`. The listed movement bodies also match the
+retained V3.4.0 b10 managed dump. The [dedicated change ledger](../inventories/v3.5.0-delta-ledger.md)
+records no change to those calculations. The offsets below are method-relative.
+
+The conversion to metres per second starts with the **displacement** sent to
+the motor. No fixed multiplier converts a zombie's XML `MoveSpeed` to that
+displacement. For an owning, grounded, non-swimming zombie outside a jump,
+ragdoll or hit override, the Animator supplies the horizontal step.
+`EntityClass::Init` (`IL_064B..0686`) reads `RootMotion` and
+`Entity::CopyPropertiesFromEntityClass` (`IL_0012..0018`) copies it. The
+client's `entityclasses.xml` enables it through inheritance on every record
+whose resolved `Class` is `EntityZombie` or `EntityZombieCop`. The flag
+alone cannot prove the active rig produces a nonzero delta.
+
+### Selecting the command
+
+`EntityZombie` derives from `EntityHuman`. Its speed selectors override the
+generic `EntityAlive` methods. `EntityAlive::CopyPropertiesFromEntityClass`
+(IL=1125, `IL_044C..04BD`) starts `MoveSpeed` at 1. Missing `MoveSpeedNight`
+and both missing aggro endpoints inherit the walk value. When the low end
+of `MoveSpeedRand` exceeds -1 the spawn rolls once in that range. For aggro
+minimums below 1 it adds the roll, floors at 0.1 and caps at the maximum
+(`IL_0533..05BE`). This changes the lower endpoint only.
+
+`EntityHuman::GetMoveSpeedAggro` (IL=136) chooses the first applicable
+[game preference](../inventories/gamestats-gameprefs.md) in this order
+(`IL_0000..006E`).
+
+| Condition | Preference |
+|---|---|
+| Blood moon | `ZombieBMMove` (75) |
+| Feral | `ZombieFeralMove` (74) |
+| Dark | `ZombieMoveNight` (73) |
+| Biome spawn in a storm outside Pine Forest | `ZombieBMMove` (75) |
+| Otherwise | `ZombieMove` (72) |
+
+With a smell target, the index becomes `max(index, AISmellMode - 1)`
+(`IL_0070..0090`, preference 282). Each [speed tier](../gameplay/sandbox-options-page.md#5-the-65-value-sets)
+selects a factor from the following arrays. `EntityHuman::.cctor` (IL=25)
+uses `RuntimeHelpers.InitializeArray`. Each `ldtoken` identifies five
+little-endian singles in the managed `FieldRVA` table. The table shows the
+decoded factors and the corresponding field store offsets.
+
+| Array | Walk | Jog | Run | Sprint | Nightmare | Token / store |
+|---|---:|---:|---:|---:|---:|---|
+| `moveSpeeds` | 0 | 0.35 | 0.7 | 1 | 1.35 | `IL_0007 / 0011` |
+| `moveRageSpeeds` | 0.75 | 0.8 | 0.9 | 1.15 | 1.7 | `IL_001D / 0027` |
+| `moveSuperRageSpeeds` | 0.88 | 0.92 | 1 | 1.2 | 1.7 | `IL_0033 / 003D` |
+
+For `moveSpeedRagePer` at or below zero use the normal factor. Up to and
+including 1, linearly blend normal to rage. Above 1 take the super-rage
+factor. For the result `k < 1` the command is `minAggro * (1-k) + maxAggro * k`.
+For `k >= 1` it is `maxAggro * k`. Apply `moveSpeedPatternScale`, then
+`RunSpeed` (passive 134). See `IL_0091..0135`. The pattern starts at scale 1
+(`EntityHuman::.ctor`, `IL_0001..0006`). `MoveSpeedPatternTick` (IL=46)
+steps through delay/scale pairs. `EntityZombieCop::GetMoveSpeedAggro`
+(IL=14) returns zero during the explosion countdown, the upper endpoint
+when primed, and otherwise delegates to this selector.
+
+`EntityHuman::GetMoveSpeed` (IL=89, `IL_0001..00C7`) has different priority.
+Blood moon uses night speed with passive 133. Otherwise a smell target,
+an affected storm or an alert uses the aggro result times 0.85, 0.8 or
+0.65 respectively, first match winning. Darkness then uses night speed
+with passive 133. Daytime uses walk speed with passive 135.
+`IsStormEffected` (IL=22) requires a biome spawn, a known biome other
+than Pine Forest and an active storm there.
+
+### From command to animation
+
+1. `EntityMoveHelper::UpdateMoveHelper` (IL=1236) starts the scale at 1
+   (`IL_0050..0055`). Turning, blockage, focus and injury can change it
+   (`IL_049B..053E`). The active path passes speed, scale, strafe angle and
+   climbing state at `IL_0DA7..0DC4`. `EntityAlive::SetMoveForwardWithModifiers`
+   (IL=64) uses a yaw-rotated unit forward direction and stores
+   `speedModifier = speed * scale`. When the old modifier exceeds 0.2 it
+   also rescales pending horizontal root motion by the new/old ratio
+   (`IL_0065..00A5`).
+2. `EntityAlive::OnUpdateLive` (IL=363, `IL_01A9..01D6`) temporarily
+   multiplies `landMovementFactor` (initially 0.1, `.ctor` at `IL_0025`)
+   by `GetSpeedModifier()` around `MoveEntityHeaded`. `EntityHuman` delegates
+   at `IL_0128` outside its walk-type-21 jump path.
+3. **After** the move, the owning root-motion branch of
+   `EntityAlive::MoveEntityHeaded` (IL=229, `IL_0163..0217`) computes the
+   dry-ground forward target. For a relative unit direction it is
+   `direction.z * 2.5 * landMovementFactor`, so straight ahead at unit
+   steering scale it is one quarter of the selected command. Directions
+   longer than one divide the factor by their magnitude. Above 0.3 immersion
+   the factor instead lerps toward `0.01 + (factor - 0.01) * 0.1`, using
+   `(immersion - 0.3) * 1.428571`. Swimming uses `5 * landMovementFactor`.
+4. With forward smoothing enabled, a target change greater than 0.05
+   refreshes the step to `abs(target - speedForward) / 0.18`
+   (`IL_021A..0258`). `EntityAlive::Update` (`IL_0015..0079`) moves toward
+   the target by step times frame delta. Below or at absolute speed 0.01942
+   it uses a starting step of 0.06935714. When the previous absolute speed
+   exceeded 0.01942 and the new absolute speed falls inside that band,
+   this update writes positive 0.01942.
+5. `AvatarZombieController::Update` (IL=197, `IL_0116..01B0`) sends
+   `speedForward` to `Forward` (hash assigned in `AvatarController::StaticInit`,
+   `IL_00F9..0103`). Without a movement-state override it compares **forward
+   squared** in order against aggro minimum squared, walk speed squared
+   and 0.001. Strictly exceeding a threshold chooses 3, 2 or 1 respectively,
+   otherwise 0. `EntityAlive::SetMovementState` (`IL_0016..005A`) also
+   includes the strafe component for the entity's own state.
+
+### From animation to distance
+
+`AvatarRootMotion::OnAnimatorMove` (`IL_0028`) calls
+`AvatarController::NotifyAnimatorMove` (`IL_0007`).
+`EntityAlive::NotifyRootMotion` (`IL_0002..0012`) adds each
+`Animator.deltaPosition` to the accumulator. At `IL_00CD..0130`,
+`MoveEntityHeaded` replaces the grounded horizontal motion with that sum,
+preserves the previous vertical component by addition, then clears the sum.
+`DefaultMoveEntity` skips `Entity::Move` on this grounded root-motion
+path (`IL_011C..016B`) and calls `entityCollision(motion)` at `IL_0295`
+before horizontal drag (`IL_0300..031E`).
+
+`Entity::entityCollision` (`IL_00EF..0103`) dispatches to `ccEntityCollision`
+with a character controller. `ccEntityCollisionStart` applies any slowdown
+to the displacement, stores `hitMove` and calls the controller's `Move`
+(`IL_0054..00E3`) unless stuck. `CharacterControllerKinematic::Move` divides
+the supplied displacement by 0.05 seconds to set `CC.vel` (`IL_0023..002E`).
+That is the requested velocity. Travel after collision requires measuring
+the resulting positions. The animator state, clip deltas and blending at
+a given input are **not decoded** by these methods. See the [live animator
+observations](entity-ai.md#addendum-2026-07-23-root-motion-delivery--the-enabled-toggle-wedge).
+
+### Forward blend points and clip speed
+
+**Verified** against the same V3.5.0 b16 client with `unityz show`. The
+`ZController` object (`-6455304815483538643`) in
+`zombies_assets_entities/zombies/common.bundle` maps each base-layer state
+through `m_BlendTreeConstantArray` and `m_AnimationClips` to file 7,
+`animations_assets_animations/zombie.bundle`. Bundle names are relative to
+`Data/Addressables/Standalone`. Both inputs were read from this build.
+
+The upright trees below have axes `(Strafe, Forward)`. Every point has
+`Strafe = 0`. The first three forward coordinates are 0 (idle), 0.01942
+(walk) and 0.3375 (run). T2, T3, T6 and T7 repeat their run clip at 0.65
+with node `m_Duration` about 0.666667 instead of 1. All six states have
+`m_Speed = 1`. Numbers beside the clip indices are the class-74
+`m_MuscleClip.m_AverageSpeed.z` measurements, rounded to six decimals.
+
+| State | Walk clip (index) | Forward rate | Run clip (index) | Forward rate |
+|---|---|---:|---|---:|
+| Fat Walk T1 | `walkForwardFat` (6) | 0.674211 | `runForwardFat` (7) | 2.932089 |
+| Fit Walk T2 | `walkForwardFit` (12) | 1.116125 | `runForwardFit` (13) | 4.154221 |
+| Twitch Walk T3 | `walkForwardA` (16) | 1.326758 | `runForwardA` (3) | 5.666387 |
+| Cripple Walk T5 | `walkForwardB` (20) | 0.825622 | `runForwardC` (21) | 3.440390 |
+| Insane Walk T6 | `walkForwardC` (23) | 1.098678 | `runForwardB` (24) | 4.074888 |
+| Relax Walk T7 | `walkForward` (2) | 0.515091 | `runForwardA` (3) | 5.666387 |
+
+Crawler Walk T21 has a separate idle and uses clip 9 (`runForward`,
+0.529032) at both 0.08 and 0.45. The second moving point has node
+`m_Duration = 0.5`.
+
+**Units and limits.** These are authored clip-space rates per second.
+For clip 3, `m_StopX.t.z - m_StartX.t.z` is 8.310702 and the clip lasts
+1.466667 seconds, consistent with the stored rate. That shortcut fails
+on clip 13, where 6.151529 over 1.333333 seconds gives 4.613647. The stored
+average is a separate field. None of these rates measures the retargeted
+actor on a particular avatar. An interpretation as world metres per second
+would assume unit scale, unchanged root projection, known playback speed
+and blend weights, and an unobstructed motor. The exact weights, per-avatar
+scale and distance after collision remain **not decoded**. The forward
+filter and consumption of a previously accumulated animation step explain
+why the command and displacement need not change together. The code does
+not establish a fixed end-to-end delay.
 
 `EntityMoveHelper_UpdateMoveHelper_il.txt` (deeper-v3.2.0) maps the behavior
 half: stuck checks (`ResetStuckCheck`), jump (`StartJump` when blocked up /
@@ -175,10 +331,13 @@ swim strokes, yaw slew (`SeekYaw` / `MoveTowardsAngle`), and 9
 
 ## Motion integration
 
-`Entity.Move` (Entity.il.txt:3694):
+For a grounded walker without root motion, `DefaultMoveEntity` passes
+`landMovementFactor * (0.163 / friction³)` into `Entity.Move`
+(`IL_0135..0166`). The latter (IL=138) handles the horizontal impulse.
 
 1. Zero the direction's y, normalize.
-2. `velocity = Clamp(maxVelocity - Dot(motion, dir), 0, maxVelocity)`.
+2. `velocity = Clamp(maxVelocity - Max(0, Dot(motion, dir)), 0, _velocity)`
+   (`IL_0038..005C` for absolute input, `IL_00EE..0112` for relative).
 3. `motion += dir * velocity` (per axis, `ConditionalScalePhysicsAddConstant`).
    The non-absolute variant decomposes dir into transform forward/right/up.
 
@@ -189,17 +348,11 @@ swim strokes, yaw slew (`SeekYaw` / `MoveTowardsAngle`), and 9
    the block at the feet (`block = GetBlock(floor(x), floor(bb.min.y), z)`;
    if air or `MaterialBlock.IsGroundCover`, re-read one below), then
    `friction = Clamp(1 - blockMaterial.Friction, 0.01, 1)`.
-3. Motion decay and gravity live in the per-tick integrator
-   (EntityAlive.il.txt:6330-6355): `motion.x *= friction`, `motion.z *=
-   friction`; `motion.y = (motion.y - World.Gravity) * 0.98` when not in an
-   elevator. `World.Gravity` cctor default = **0.08** blocks/tick
-   (World.il.txt:96). Effective vertical acceleration ~1.6 blocks/s^2 at 20
-   TPS with a self-cap around -3.9 blocks/s (the 0.98 drag).
-
-`ccMove` (Entity.il.txt:2780): `hitMove` scaled by `motionMultiplier` when
-`isMotionSlowedDown`; `IsStuck` teleports via PhysicsTransform, else
-`CharacterControllerAbstract.Move(hitMove)` returns `CollisionFlags` that
-feed `onGround` / `isCollidedHorizontally` / `isCollidedVertically`.
+3. The dry path multiplies horizontal motion by friction after collision.
+   Outside an elevator it subtracts `World.Gravity` from vertical motion
+   before applying the 0.98 drag (`IL_0300..0355`). The default gravity
+   decrement of 0.08 applies to a per-tick displacement (World.il.txt:96).
+   A swimming entity uses the separate branch at `IL_029B..02FE`.
 
 Two CharacterController implementations carry the collide-and-slide. An
 `EntityPlayer` gets `CharacterControllerUnity` (Unity's CC, read out of the
@@ -212,34 +365,10 @@ output is the entity position per tick, which the client interpolates.
 
 ### MoveEntityHeaded motion-lerp (landMovementFactor)
 
-`MoveEntityHeaded` (`EntityAlive::MoveEntityHeaded`, IL=229) is the
-ground-motion filter on top of `Entity.Move`, and it is where the
-generated-creature walk becomes erratic.
-The relevant constants, ordered as they apply:
-
-1. `landMovementFactor` is multiplied by **2.5** (IL_023E). When swimming the
-   multiplier is **5** (IL_029D).
-2. While `inWaterPercent > 0.3` (IL_024C), if `landMovementFactor > 0.01`
-   (IL_0255) it is lerped toward 0.01 by `(inWaterPercent - 0.3) * 1.428571`
-   (the partial-submersion water drag).
-3. Direction magnitude is normalized (a scaled direction is reduced to unit
-   length); `moveDirection.z * landMovementFactor` gives the forward speed.
-4. If `lerpForwardSpeed`, the stored `speedForwardTarget` follows the commanded
-   `moveDirection.z * landMovementFactor` with a step of
-   `abs(target - speedForward) / 0.18` (the /0.18 at IL_0314), otherwise
-   `speedForward` is set directly. `speedStrafe = moveDirection.x *
-   landMovementFactor`. Before `Entity.Move`, the non-`NoCollision` branch also
-   decays `motion *= ConditionalScalePhysicsMulConstant(0.546)` (IL_01DB).
-
-The **0.546** in the asset-pipeline analysis is a friction constant, and it is
-used in both methods: here in `MoveEntityHeaded` as the motion decay, and in
-`DefaultMoveEntity` as the on-ground base (see above). The four constants
-named there (0.546, 2.5, 0.3, 0.01) split across the two methods: 2.5 and
-0.3/0.01 are the `landMovementFactor` water branches here, and 0.546 is the
-friction constant (here and in `DefaultMoveEntity`). The instability the
-walk-entity case measures is these lerps working on a motor whose capsule is
-far larger than the creature's ground footprint, which is a motor/capsule
-interaction, not a `moveSpeed` value.
+The [animation command](#from-command-to-animation) follows the movement
+step. The separate flying helper uses 0.546 for damping on its colliding
+path. Its 0.12 and 0.35 speed scales apply to flight, so they cannot
+calibrate ground movement.
 
 ## Consumed by zdtd (surface parity)
 

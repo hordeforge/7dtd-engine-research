@@ -55,7 +55,7 @@ new number.
 
 ## Unreleased
 
-**34 commits after `v3.5.0` (2026-12-21) as of 2026-12-30.** The build retarget this
+**35 commits after `v3.5.0` (2026-12-21) as of 2026-12-30.** The build retarget this
 section described is published under the tag and in
 [`release-v3.5.0.md`](release-v3.5.0.md); what follows is post-cut bookkeeping.
 
@@ -77,6 +77,9 @@ section described is published under the tag and in
   fall damage through resistance and integer rounding.
 - The [ranged accuracy trace](../gameplay/items.md#42-representative-actions)
   separates stance multipliers, spread recovery and per-shot bloom.
+- The [zombie movement trace](../entities/entity-movement.md#grounded-zombie-speed-and-displacement)
+  identifies animation commands, forward blend positions, clip velocities
+  and where the motor receives its displacement.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.6.0`.
