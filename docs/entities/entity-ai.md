@@ -1938,6 +1938,9 @@ for non-swim.
 **`EAIManager.GetSeeDistance(seeEntity)` (IL=8):**
 `entity.GetDistance(seeEntity) - seeOffset` (used by stealth threshold path).
 
+The following selectors are the **base `EntityAlive`** methods. For
+`EntityZombie`, see the [`EntityHuman` overrides and speed tiers](entity-movement.md#selecting-the-command).
+
 **`GetMoveSpeed` (IL=45):** if blood moon or dark → passive **133** on
 `moveSpeedNight`; else passive **135** on `moveSpeed`.
 
@@ -2534,10 +2537,8 @@ jumpSwimDurationTicks`:
 walk type at or above 20). **It changes a pose, not a speed.** The whole dump has
 two call sites: `EntityAlive.ConditionalTriggerSleeperWakeUp` picks the sleeper
 pose from it (`IL_0032`), and `EModelBase` picks the get-up clip
-(`CrawlerGetUpChest` instead of `GetUpChest`/`GetUpBack`, `IL_0295`). No speed
-path consults it: a crawler's movement is the entity's own move speed through
-`GetPassiveEffectSpeedModifier`, so the slow look of a crawl is the animation,
-not a smaller number.
+(`CrawlerGetUpChest` instead of `GetUpChest`/`GetUpBack`, `IL_0295`). Neither speed selector consults this predicate. A different animation
+can still change the [root displacement](entity-movement.md#from-animation-to-distance).
 
 **`EndJump` (IL=21):** `jumpState=0`, `jumpIsMoving=false`; local avatar
 `StartAnimationJump(mode1)` (land).
@@ -2622,10 +2623,8 @@ path, first-person through the FP controller.
 `JumpMove`. The airborne branch is now the separate `MoveEntityHeadedFlying`
 (IL=53), reached when `IsFlyMode` is set, else `DefaultMoveEntity`
 (`il/full-v3.4.0/_global/EntityAlive.il.txt:6570`, dispatch at `:6686`, helper
-at `:6801`). Root-motion path: hit/ragdoll gates; apply
-`accumulatedRootMotion` via `Move` with passive speed modifiers (run scale
-0.12/0.35 residual); collision; friction 0.546; may
-`DefaultMoveEntity`. Non-root falls into DefaultMoveEntity.
+at `:6801`). The [grounded root-motion path](entity-movement.md#grounded-zombie-speed-and-displacement)
+consumes the animation delta before computing the next forward target.
 
 **`MoveEntityHeadedFlying` (IL=53):** instruction-for-instruction the old inline
 tail. Speed scale 0.12, or 0.35 while `MovementRunning`; `Entity.Move` unless
@@ -2642,10 +2641,9 @@ phase accumulated. `EntityAlive.OnUpdateLive` (IL=363,
 `il/full-v3.4.0/_global/EntityAlive.il.txt:4863`) still calls
 `MoveEntityHeaded` on every entity tick (`:5029`).
 
-**`DefaultMoveEntity` (IL=290 high-level):** ground friction **0.91** / air
-**0.546**; dead residual; underfoot block checks; jumpTicks uses
-`jumpMovementFactor` **0.163** path into `Move`; climb zeros some motion;
-`entityCollision`; gravity `World.Gravity * 0.025` on y; repeated 0.91 damp.
+**`DefaultMoveEntity` (IL=290).** See [motion integration](entity-movement.md#motion-integration)
+for the ground and air friction branches, player material overrides,
+swimming and the point where a grounded root-motion owner skips the impulse.
 
 **Player anti-stuck (`EntityPlayerLocal.pushOutOfBlocks`, IL=225 + 
 `shouldPushOutOfBlock` IL=50):** each frame the local player floors its
