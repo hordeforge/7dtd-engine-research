@@ -37,7 +37,7 @@ and b18 has no server-side item-movement gate behind the client craft.
 | `GetOutputItemClass` / output count | what is produced |
 | `craftingTier` + `GetCraftingTier(player)` | tool/skill tier gate; higher tier improves output quality (`ModifyValue`) |
 | `IsLearnable` / `IsUnlocked(player)` | progression gate (schematic / skill), see [§3](#3-recipe-unlock-progression) |
-| `CanCraft(itemStacks, entity, tier)` / `CanCraftAny` | the full validation predicate |
+| `CanCraft(itemStacks, entity, tier)` / `CanCraftAny` | ingredient checks at one tier or across tiers |
 | `Write` / `Read` | serialization (recipes can cross the wire) |
 
 `ModifyValue(passiveEffect, ..., craftingTier)` applies crafting-tier passive
@@ -110,10 +110,9 @@ Workstation config: `AddWorkstationData(data)` (IL=17) upserts into
 
 ## 2. Craft lifecycle (state machine)
 
-A craft is requested (player backpack or a workstation), validated by `CanCraft`,
-queued as a `RecipeQueueItem` with a craft time, and completed when the time
-elapses: the server consumes the ingredients, produces the output at the tier
-quality, and grants crafting XP (`AddCraftComplete`).
+A craft is requested for the backpack or a workstation. The Craft action checks
+the requirements, queues the recipe and withdraws the inputs on successful
+queueing. Completion produces the output and grants crafting XP (`AddCraftComplete`).
 
 **Craft time and the `CraftingTime` passive (V3.3.0 re-read).** The clock a
 recipe carries is `XUiM_Recipes.GetRecipeCraftTime` (IL=29): it evaluates
@@ -132,11 +131,11 @@ is the file's `craft_time`, and the fetched value is what the queue stores in
 ```mermaid
 stateDiagram-v2
   [*] --> Requested
-  Requested --> Rejected: CanCraft false (missing ingredients / locked / tier too low)
+  Requested --> Rejected: missing ingredients / locked / tier too low
   Requested --> Queued: valid -> RecipeQueueItem enqueued, ingredients reserved
   Queued --> Crafting: timePassed accumulates (workstation fuel / backpack)
   Crafting --> Complete: timePassed >= craftTime
-  Complete --> Output: consume ingredients, produce output(ModifyValue by tier), AddCraftComplete (XP)
+  Complete --> Output: produce output(ModifyValue by tier), AddCraftComplete (XP)
   Queued --> Cancelled: player cancels -> refund reserved ingredients
   Crafting --> Cancelled: cancel -> partial/refund
   Output --> [*]
@@ -144,9 +143,9 @@ stateDiagram-v2
   Cancelled --> [*]
 ```
 
-`CanCraft` checks three things: the ingredient stacks contain the required items
-and counts, the recipe is unlocked for the entity, and the available crafting tier
-meets the recipe's requirement. Workstation crafting runs the same queue inside the
+`ItemActionEntryCraft::RefreshEnabled` (IL=171) separately checks the unlock
+(`IL_0063`), calls `hasItems` (`IL_011C`) and rejects a selected tier above the
+player's (`IL_0133..0163`). Workstation crafting runs the same queue inside the
 workstation tile entity (`HandleRecipeQueue`, see
 [tile-entities-power.md](../gameplay/tile-entities-power.md)); backpack crafting runs it on the
 player.
@@ -208,25 +207,81 @@ attributes default to 20 and everything else to `MaxLevel`. `AddLevelRequirement
 fresh `LevelRequirement(level)`; `PostInit` (IL=14) sorts the requirements by
 level. `FireEvent` / `HasEvents` (IL=9 each) forward to the class `Effects`.
 
-**Validation predicates (V3.2.0 b9).** `Recipe.CanCraft(stacks, ea,
-craftingTier)` (IL=128) starts by caching `GetCraftingTier(player)` into the
-shared recipe's `craftingTier` field, clamped down when the passed
-`_craftingTier >= 0` is lower (a caller may force a lower tier). Each
-ingredient's required count is then resolved: with `UseIngredientModifier`,
-`count = EffectManager.GetValue(CraftingIngredientCount = 198, itemValue,
-count, ea, this, FastTags.Parse(itemName), ...)`, multiplied by
-`XUiM_Recipes.GetCraftingInputModifier(this)` and clamped to at least 1.
-The player's stacks are then scanned; a stack counts toward the ingredient
-only when it is **not** a modded item (`HasModSlots && HasMods` skips it)
-and its `type` matches - a modded weapon never serves as craft fodder.
-`count` is decremented by matching stacks' counts and any ingredient left
-unsatisfied returns false. `CanCraftAny` (IL=134) repeats the scan per tier,
-walking `GetCraftingTier(player)` down to 0, and returns true when any tier
-satisfies all ingredients (the UI "can craft" flag). `ContainsIngredients`
-(IL=39) is the loose filter: true when any ingredient's `type` matches any
-of the given item types, ignoring counts.
+### Ingredient counts, validation and tracking
 
-**Wire frames.** `Recipe.Write` (IL=56):
+**Evidence.** Offsets verified in the retained V3.4.0 b10 managed dump
+(`Constants::.cctor`, `IL_0013..0019`). The [V3.5.0 b16 delta ledger](../inventories/v3.5.0-delta-ledger.md)
+lists no body change for the calculations below. Continuity is inferred from
+that comparison. `XUiM_PlayerInventory::RemoveItems` itself changed from 56
+to 65 instructions. Its new internals are not decoded here.
+
+**Per craft.** `Recipe::CanCraft` (IL=128) stores `GetCraftingTier(player)`
+on the recipe and substitutes a lower requested tier unless it is exactly
+`-1` (`IL_0000..0021`). For each ingredient it starts with the integer stack
+count. `UseIngredientModifier=false` jumps directly to the stack check
+(`IL_003A..0047`). With modifiers enabled the order matters.
+
+1. `EffectManager.GetValue` takes `CraftingIngredientCount` (198), a null
+   item argument, the count as a float, the entity, the recipe, tags parsed
+   from the **ingredient name** and the tier. `conv.i4` truncates the result
+   toward zero (`IL_0049..007F`). Zero and negative results bypass scaling
+   and the minimum (`IL_0081..0083`).
+2. For a positive integer, multiply it as a float by
+   `XUiM_Recipes.GetCraftingInputModifier(recipe)`, truncate toward zero
+   **again**, then take `max(1, result)` (`IL_0085..0097`). For example,
+   an effect result of 2.9 and a factor of 1.5 yield 3 per craft. A
+   result of 0.9 becomes zero before multiplication, even at a factor of 3.
+3. A nonpositive requirement needs no stack. Otherwise subtract matching
+   item-type counts, skipping stacks with both mod slots and installed mods.
+   A positive remainder fails (`IL_0098..0108`). `ContainsIngredients`
+   (IL=39) only tests whether any type matches.
+
+**Sandbox input.** The global `CraftingInputModifier` defaults to 1. The
+`sandboxIgnore` tag forces the effective factor to 1. Otherwise the getter
+returns the global value (`XUiM_Recipes::.cctor`, `IL_000A..000F` and
+`IL_00F8..0102`, `GetCraftingInputModifier`, IL=9). [Option 98](../admin/sandbox-options.md)
+uses [SpeedValues](sandbox-options-page.md#5-the-65-value-sets), which includes
+zero and excludes negatives.
+
+| Caller | Decision |
+|---|---|
+| `Recipe::CanCraft` | Even a zero factor requires one when step 2 runs. `XUiC_ItemActionList::SetCraftingActionList` (IL=686, `IL_073F..074D`) uses this check for Scrap. |
+| `Recipe::CanCraftAny` (IL=134) | Try the player's tier down through zero. The two conversions are at `IL_0069` and `IL_007B`. Only a **positive global** modifier enables the minimum (`IL_007E..0094`). The first satisfied tier succeeds (`IL_0129..0139`). |
+| `ItemActionEntryCraft::hasItems` (IL=200) | Clear the temporary list. An effective factor of zero succeeds immediately, even before testing `UseIngredientModifier` (`IL_000E..0029`). Otherwise use raw counts when disabled (`IL_004B..0050`) or truncate at `IL_00AD` and `IL_00BE` with the same minimum rule as `CanCraftAny` (`IL_00C1..00D7`). |
+| `XUiC_RecipeTrackerIngredientsList::Update` (IL=211) | Use the raw count when disabled. Otherwise truncate at `IL_00FA` and `IL_0120`, with the same positive-global minimum rule (`IL_0108..0141`). Clear nonpositive entries (`IL_0146..0166`). |
+
+**Withdrawal.** For an ingredient with quality, `hasItems` substitutes one
+when the integer **before scaling** was exactly zero. It counts eligible
+matching stacks one at a time (`IL_00E4..01BD`). The final list and batch
+count go to the inventory and, where present, workstation checks
+(`IL_01DD..0229`). `XUiM_PlayerInventory::HasItems` (IL=55) multiplies the
+integer count by the batch at `IL_0011`. When the list is empty,
+`ItemActionEntryCraft::OnActivated` (IL=227) tries to queue the recipe
+and returns before withdrawal (`IL_012F..0154`).
+With inputs, successful queueing precedes the grid or inventory `RemoveItems`
+call (`IL_01B9..0215`).
+
+**Tracking.** `SetCraftingActionList` skips Track for an untrackable recipe
+or zero effective factor (`IL_027F..02A2`). `ItemActionEntryTrackRecipe::OnActivated`
+(IL=59, `IL_0035..00AB`) toggles off the same recipe and tier. A different
+pair sets the selected quality and resets the batch to one.
+`XUiC_RecipeTrackerWindow::RecipeTracker_OnTrackedRecipeChanged` (IL=16,
+`IL_001D..0027`) copies the tracked batch. `Update` (IL=72, `IL_0057..00D3`)
+passes it to the list and uses the tracked tier for a quality-bearing
+**output**, otherwise the player's crafting tier. The list snapshots that
+tier in `set_Recipe` (IL=20, `IL_0007..001A`) and recomputes it for `-1`
+(`Update`, `IL_0035..0061`). `XUiC_RecipeTrackerIngredientEntry::set_Ingredient`
+(IL=51, `IL_0007..0074`) clears material-based entries. For the others,
+completion means `held >= perCraft * batch`. `XUiM_PlayerInventory::GetItemCount(ItemValue)`
+(IL=19, `IL_0000..0022`) sums backpack and toolbelt with modded items excluded.
+
+The list's separate `GetActiveIngredientCount` (IL=99, `IL_0058..005D` and
+`IL_00A4..00DD`) counts positive adjusted requirements only. When modifiers
+are disabled it skips the increment, even though `Update` uses the raw counts.
+
+### Wire frames
+
+`Recipe.Write` (IL=56):
 `Version:u16, itemValueType:i32, count:i32, IsScrap:bool, craftingTime:f32,
 craftExpGain:i32, craftingArea:string` (null -> ""), then
 `ingredientCount:i32` and that many `ItemStack.Write` bodies. The craft-
@@ -394,10 +449,9 @@ regenerable and git-ignored per rule 2.
 
 ## 4. Dedicated relevance and residuals
 
-- **Split authority (see header):** `CanCraft` and the backpack craft queue run on
-  the client; the server owns the workstation TE queue and validates the resulting
-  inventory transaction (`TransactionalInventory` anti-dupe). Crafting is not fully
-  server-authoritative.
+- **Split authority (see header).** The client checks ingredients and runs the
+  backpack queue. The server owns the workstation tile entity's queue. See
+  [inventory transactions](items.md) for the inventory sync boundary.
 - **Residual / content:** `recipes.xml` (data); the crafting UI; skill/perk trees
   are progression content.
 
@@ -414,6 +468,9 @@ regenerable and git-ignored per rule 2.
 
 ## Changelog
 
+- **2026-12-29:** Verified ingredient truncation, zero-input branches, the
+  Craft action and tracker decisions against V3.4.0 b10 and checked the
+  [V3.5.0 b16 method changes](../inventories/v3.5.0-delta-ledger.md).
 - **2026-11-15:** The selected category draws nothing (all four button colours default to white
   and the selected sprite falls back to the default, `XUiV_Button::.ctor` IL=47,
   `updateCurrentSprite` IL=54); the header's `windowname` and `windowicon` follow the

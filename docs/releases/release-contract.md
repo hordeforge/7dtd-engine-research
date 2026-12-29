@@ -55,7 +55,7 @@ new number.
 
 ## Unreleased
 
-**25 commits after `v3.5.0` (2026-12-21) as of 2026-12-21.** The build retarget this
+**32 commits after `v3.5.0` (2026-12-21) as of 2026-12-30.** The build retarget this
 section described is published under the tag and in
 [`release-v3.5.0.md`](release-v3.5.0.md); what follows is post-cut bookkeeping.
 
@@ -68,6 +68,11 @@ section described is published under the tag and in
   live package-id measurement are committed with it.
 - The state machine atlas under `atlas/` and `tools/fsm-atlas/`, with the
   HordeForge Schematics branding on its GitHub Pages site.
+- The atlas build now uses Bun and the Python type check runs through uv.
+  The Pages and checkout actions were updated.
+- The [ingredient checks](../gameplay/crafting-recipes.md#ingredient-counts-validation-and-tracking)
+  trace how tier, sandbox input, integer rounding and batch selection affect
+  validation, crafting and the recipe tracker.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.6.0`.
