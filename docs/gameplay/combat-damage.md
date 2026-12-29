@@ -36,6 +36,74 @@ Sources that build a `DamageSource`: melee/ranged item actions
 (fall, suffocation, temperature), and MinEvent damage actions
 ([minevents.md](../content/minevents.md)).
 
+### Falling impact
+
+**Verified in the V3.5.0 b16 PC client**, Steam build `27246757`.
+The client `Assembly-CSharp.dll` is 12,038,144 bytes, SHA-256
+`fc9a4c122c3b7fadd16f8337df67f39877eb6d55eeab9ac6fe2c1e372000751f`.
+The offsets here come from that assembly's [method dumps](../meta/re-methodology.md#2-dump-a-method)
+and enum values from `EnumList`. This trace covers the player's
+`buffPlayerFallingDamage` action. Vehicle and NPC impacts, other builds and
+the dedicated binary are outside this verification.
+
+**The action truncates the impact value.** After the earlier speed adjustments,
+the client `Data/Config/buffs.xml:4575-4579` subtracts 0.189, multiplies by
+300 and requires `.impactSpeed >= 1`, alongside the
+[buff exclusions](buffs.md#13-v350-buff-data-rows-euthanizer-fall-damage-sprain-guards).
+`MinEventActionDamage.ParseXmlAttribute` at `IL_0015..0047` recognizes the
+`@` prefix on `amount` and keeps the variable name without it.
+`MinEventActionDamage.Execute` at `IL_001E..003F` reads the target's
+`EntityBuffs.GetCustomVar` as `System.Single` and applies `conv.i4` at `IL_0036`.
+This truncates toward zero for finite in-range amounts. The positive gate
+makes that the floor. At `IL_0077..0085` it calls `DamageEntity` with that
+integer, critical false and impulse scale 1, then discards the return value.
+The conversion leaves the CVar itself unchanged.
+
+**Armor depends on source.** In this buff, `buffs.xml:4447-4448` sets
+`damage_type` to `Falling` (15) and supplies no `damage_source`.
+`BuffsFromXml.ParseBuff` initializes the source to `Internal` (1) at
+`IL_029C..029E`. A nonempty `damage_source` can replace it at
+`IL_0365..0386`. The separate `damage_type` branch writes only the type
+at `IL_0390..03B1`. `MinEventActionDamage.Execute` reads both at
+`IL_0040..0060` and the two-argument `DamageSource` constructor stores them
+at `IL_002C` and `IL_0033`.
+
+`DamageSource.AffectedByArmor` at `IL_0000..0009` tests only whether the
+source equals `External` (0). This internal hit takes the branch at
+`EntityAlive.damageEntityLocal` `IL_0294..0299` past `Equipment.CalcDamage`
+to `IL_02D5`. It bypasses physical and elemental armor, including their
+`Utils.FastRoundToInt` calls. That helper widens to double and calls
+`System.Math.Round(Double)` (nearest, ties to even) at `IL_0001..0007`.
+The response's armor damage stays zero, skipping armor wear at
+`EntityAlive.ProcessDamageResponseLocal` `IL_00DE..00F0`. Equipment can
+still affect the earlier buff calculation. The impact bracing and boot
+checks subtract from `.impactSpeed` in `buffs.xml:4478-4499`.
+
+**General resistance still applies.** `EntityPlayer.DamageEntity` at
+`IL_0000..0022` requires `IsPlayerDamageEnabled` (21) and positive
+`IncomingDamageModifier`. It passes the strength through unchanged.
+Before the armor test, `EntityAlive.DamageEntity` uses the victim's
+`GeneralDamageResist` (passive 40) and its per-entity fractional carry.
+For example, `perkPainTolerance` in client `progression.xml:2228` supplies
+0.05 to 0.25 at ranks 1 to 5. These are fractions.
+
+| Client offsets | Operation, with integer action strength S |
+|---|---|
+| `IL_0150..017B` | Read passive 40 with base 0 and empty tags. Set R to the lesser of that value and 1. |
+| `IL_017C..0187` | Compute F = S × R + `accumulatedDamageResisted` in single precision. |
+| `IL_0189..0192` | Set the integer resisted amount N to `min(S, trunc(F))`. |
+| `IL_0194..01AC` | Save F − N as the new carry and pass S − N to `damageEntityLocal`. |
+
+For two impacts of 7.75 with R = 0.25 and zero initial carry, each action
+submits 7. The first resists 1 and carries 0.75. The second resists 2 and
+carries 0.5. The resulting strengths are 6 and 5. This is an arithmetic
+example. Actual local health loss also depends on the ordinary damage
+gates. In `EntityAlive.ProcessDamageResponseLocal`, players take the
+response strength at `IL_02F1..02FF`, bypassing enemy headshot rules.
+The `NegateDamageSelf` and `NegateDamageOther` checks at `IL_01AE..022A`
+can zero the loss at `IL_0771..077A`. The local, non-god-mode path
+subtracts the resulting integer from health at `IL_07A2..07B9`.
+
 ---
 
 ## 2. Damage application (state machine)
