@@ -86,6 +86,8 @@ buffs; `progression.xml` and `buffs.xml` are the two changed gameplay files).
   `value="@.impactSpeed"`. Its requirements are unchanged: `!HasBuff`
   `buffDrugOhShitzDrops,buffTwitchDontBreakLeg,buffDontBreakMyLeg,god`
   (`buffs.xml:4578`) and `CVarCompare` `.impactSpeed` GTE 1 (`:4579`).
+  See the [V3.5.0 client impact trace](combat-damage.md#falling-impact)
+  for the integer conversion, default damage source and resistance carry.
 - **Sprain/broken mutual exclusion.** `buffLegSprainedCHTrigger` now requires
   `!HasBuff buff="buffLegSprained,buffLegBroken,buffLegSplinted,buffLegCast"`
   (`buffs.xml:4646`, added `buffLegSprained`), and
