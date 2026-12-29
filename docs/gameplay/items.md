@@ -1222,22 +1222,45 @@ lastAccuracy * (rand.RandomFloat()*2 - 1)` and the vertical twin from passive
 `Euler(spreadV, spreadH, 0)` - the shot cone shrinks with `lastAccuracy`
 (the bloom-after-firing accuracy decay).
 
-**Accuracy state machine:** `updateAccuracy(data, isAimingGun,
-deltaTickTime)` (IL=175) re-derives the target accuracy factor every tick as
-a product of passive-effect multipliers - base passive **26** x 0.1 while
-aiming (or **25** x 1 hip); movement: standing still x passive **30** x 0.1,
-walking x **28**, running x **27**; crouching x **29** - then multiplies by
-passive **13** (Clamp01). `lastAccuracy` eases toward that target through
-`AccuracyExpDecay` (IL=29): with `dt = Clamp01(deltaTickTime)`,
-`decay = 9.1 * Clamp01(GetValue(passive 13, itemValue, 0.1))` (`9.1` is
-`AccuracyUpdateDecayConstant` from the cctor and `0.1` is the passive's own
-base) and the value snaps to the target once its distance from it is below
-1e-5. The per-shot bloom is `onHoldingEntityFired` (IL=74):
-`lastAccuracy = min(lastAccuracy * GetValue(IncrementalSpreadMultiplier = 14,
-itemValue, 1), 5)`, so firing multiplies the cone by the passive (a
-`perc_add -.15` row is x0.85) and the factor never exceeds 5. The result
-feeds the spread cone in `getDirectionRandomOffset` above, so aim steadies
-while aiming/crouching/still and blooms while moving or right after firing.
+**Accuracy state machine (V3.5.0 b16 client, build 27246757).** In
+`ItemActionRanged.OnHoldingUpdate` IL_012A..0130 the holder's `AimingGun`
+selects the first of three factors in `updateAccuracy` (IL=175). Multiply
+the resolved factors to obtain the target for `lastAccuracy`.
+
+| Step | Condition | Passive and original value passed to GetValue |
+|---|---|---|
+| IL_0018..0060 | Aiming or hip | 26 SpreadMultiplierAiming (0.1) or 25 SpreadMultiplierHip (1) |
+| IL_0061..00EA | Zero moveDirection, else MovementRunning, else walking | 30 SpreadMultiplierIdle (0.1), 27 SpreadMultiplierRunning (1) or 28 SpreadMultiplierWalking (1) |
+| IL_00EB..0116 | IsCrouching | 29 SpreadMultiplierCrouching (1), otherwise multiply by 1 |
+
+These original values are fallbacks. `EffectManager.GetValue` takes the
+held item's tags when the query passes none (IL_0057..0070) and evaluates
+entity class before item (IL_00ED..0142), then equipment, progression and
+buffs. The percentage starts at 1 and multiplies the resolved base once
+(IL_0000..0005, 03B8..03BA). Multiple `perc_add` rows add to this same
+percentage (`PassiveEffect.ModValue` IL_01B6..01BE for a constant).
+An ordinary multi-tag row matches **any** of the held tags once.
+`PassiveEffect..ctor` IL_0001..0002 sets `MatchAnyTags`. In `Parse`
+IL_03E9..0415 the presence of `match_all_tags` switches to all tags and
+`invert_tag_check` inverts the test (`hasMatchingTag`, IL=53).
+
+`entityclasses.xml` lines 387..394 give the player a base of 1 for each
+stance except running (1.05), and 1 for incremental spread. The pistol's
+`base_set` rows in `items.xml` replace aiming with 0.4 and leave idle at 1.
+For example, `progression.xml` line 2738's tagged Run and Gun rank 5
+changes stationary pistol hip fire to 0.75 and leaves aimed fire at 0.4.
+
+Handling controls the rate of change. IL_011D..015B resolves passive 13
+`WeaponHandling` (original 0.1) and clamps it to [0, 1]. Multiply this by
+9.1 (`.cctor` IL_000A..000F) for the decay rate. `AccuracyExpDecay`
+(IL=29) computes `next = target + (previous - target) * exp(-rate * Clamp01(dt))`
+in double precision after the single-precision subtraction, then rounds
+to single. At IL_001C..002E it returns the target if
+`abs(next - previous) < 1e-5`, otherwise `next`. This compares the change
+per update, so even a zero rate snaps to target. On firing,
+`onHoldingEntityFired` (IL=74) multiplies `lastAccuracy` by passive 14
+`IncrementalSpreadMultiplier` (original 1), capped at 5 for subsequent
+spread samples.
 
 **Throw family (V3.2.0 b9):** `ItemActionThrowAway.ExecuteAction`
 (IL=137) is the charge/release state machine: press latches

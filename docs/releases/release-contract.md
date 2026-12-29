@@ -55,7 +55,7 @@ new number.
 
 ## Unreleased
 
-**32 commits after `v3.5.0` (2026-12-21) as of 2026-12-30.** The build retarget this
+**34 commits after `v3.5.0` (2026-12-21) as of 2026-12-30.** The build retarget this
 section described is published under the tag and in
 [`release-v3.5.0.md`](release-v3.5.0.md); what follows is post-cut bookkeeping.
 
@@ -73,6 +73,10 @@ section described is published under the tag and in
 - The [ingredient checks](../gameplay/crafting-recipes.md#ingredient-counts-validation-and-tracking)
   trace how tier, sandbox input, integer rounding and batch selection affect
   validation, crafting and the recipe tracker.
+- The [impact trace](../gameplay/combat-damage.md#falling-impact) follows
+  fall damage through resistance and integer rounding.
+- The [ranged accuracy trace](../gameplay/items.md#42-representative-actions)
+  separates stance multipliers, spread recovery and per-shot bloom.
 
 The next cut is `v0.4.0` (tooling) unless the corpus is re-pinned to a new game
 build first, which would be `v3.6.0`.
